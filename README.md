@@ -50,7 +50,8 @@ equations alone.
 
 ## How to play
 
-1. Press **Play** on the title screen and meet the crowns, Zippy and Grumble.
+1. Press **Play** on the title screen and meet the crowns, Zippy and Grumble. (On the title screen, tap Zippy,
+   Grumble or the crown to hear them.)
 2. Watch the first two balances solved step by step, choosing what goes in each blank, then give
    Zippy the gold bar that matches the crown and tap a crown to swap it.
 3. On Balance 3, try a bar first: the right one is checked on the balance; a wrong one is worked

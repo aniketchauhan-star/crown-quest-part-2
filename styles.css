@@ -2687,6 +2687,26 @@ body.solving .eb-row.final {
   inset: 0;
   pointer-events: none;
 }
+/* Zippy, Grumble and the crown answer a tap once the opening is over (POKE in js/main.js; the crown hops
+   from its foot). Nothing else in the 3D scene takes a tap: its layers, each as big as the stage, and the
+   sun's rays would catch it first (as the scene drifts, a layer's edge can come in front of the wall), so
+   a tap anywhere else goes to the title itself, as before. */
+.t-cam {
+  pointer-events: none;
+}
+.t-zippy .sprite,
+.t-grumble .sprite,
+.t-crown {
+  pointer-events: auto;
+}
+#title.t-idle .t-zippy .sprite,
+#title.t-idle .t-grumble .sprite,
+#title.t-idle .t-crown {
+  cursor: pointer;
+}
+.t-crown img {
+  transform-origin: 50% 100%;
+}
 .t-leaf {
   position: absolute;
   width: 34px;

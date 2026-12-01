@@ -28,7 +28,7 @@
   // little in front of the wall), Zippy swings from his tail, smiles, blinks and waves, Grumble breathes
   // and yawns now and then, the sign and its ribbon sway a little on their vines, a shine runs over the
   // sign, the sun glows, the crown glints, fireflies drift and the fires flicker. A tap during the opening
-  // skips to its end.
+  // skips to its end (unless the opening was silent: that tap turns its sound on, see TITLE_SFX).
   // The pictures (art/ui/title *.png, made with docs/prompts/ChatGPT-Title-Screen-Prompt.md): the empty
   // temple (tPlate), the sign, its ribbon and the crown, each alone (tLogo, tRibbon, tCrown: x, y = its
   // top-left on the background, in the background's px; s = its scale there), put in place by
@@ -54,6 +54,7 @@
     fall: 2, // a big stretch: arms flung wide as he drops ("wheee!")
     caught: 4, // hee hee: giggling, legs kicking, as he bounces on the vine
     rest: 8, // a happy, open smile (6 is its blink: 6, 7 and 8 share one body)
+    wave: 5, // hello!
     idle: { frames: [5, 8, 6, 8, 6, 8, 6, 8], ms: [1600, 2600, 130, 2400, 120, 150, 120, 2500] }, // 5: hello! (a wave)
   };
   const GRUMBLE = {
@@ -70,6 +71,60 @@
       { transform: "scale(1)" },
     ],
     idle: { frames: [1, 2], ms: [8800, 1200] },
+  };
+  // The start screen's sounds (asked 2026-12-01: "add sound effects on a start screen also"). Browsers keep
+  // a page silent until its first tap, so the opening is often seen without its sounds: the first tap or
+  // key on the start screen turns the sound on, and a tap that does so during the opening lets it carry
+  // on, now with its sounds (once the sound is on, a tap skips it, as before). Then the idle life has its
+  // sounds, soft and only now and then (TITLE_SFX: Zippy giggles as he waves, every other wave, and
+  // Grumble's yawn is heard), and Zippy, Grumble and the crown answer a tap (POKE: each in turn with one
+  // of its moves; pose: the frame shown, sfx: its sound, volume 0..2; kf: how it moves, about the point
+  // it hangs or stands on).
+  const TITLE_SFX = {
+    wave: { name: "zippy.giggle", volume: 0.45, every: 2 },
+    yawn: { name: "grumble.yawn", volume: 0.5 },
+  };
+  const POKE = {
+    zippy: {
+      moves: [
+        { pose: 4, sfx: "zippy.giggle", volume: 0.9 }, // hee hee: he kicks his legs on the vine
+        { pose: 2, sfx: "zippy.whee", volume: 0.75 }, // arms flung wide: wheee!
+      ],
+      kf: [
+        { transform: "rotate(0)" },
+        { transform: "rotate(9deg)", offset: 0.3 },
+        { transform: "rotate(-5deg)", offset: 0.62 },
+        { transform: "rotate(2deg)", offset: 0.84 },
+        { transform: "rotate(0)" },
+      ],
+      ms: 560,
+    },
+    grumble: {
+      moves: [
+        { pose: 3, sfx: "grumble.boing", volume: 0.8 }, // Boing! he pops up
+        { pose: 4, sfx: "grumble.snort", volume: 0.9 }, // Grr: a cross snort
+      ],
+      kf: [
+        { transform: "translateY(0) scale(1)" },
+        { transform: "translateY(0) scale(1.07, .91)", offset: 0.18 },
+        { transform: "translateY(-20px) scale(.96, 1.08)", offset: 0.48 },
+        { transform: "translateY(0) scale(1.03, .97)", offset: 0.78 },
+        { transform: "translateY(0) scale(1)" },
+      ],
+      ms: 520,
+    },
+    crown: {
+      moves: [{ sfx: "crown.sparkle", volume: 0.8 }],
+      kf: [
+        { transform: "translateY(0) scale(1)" },
+        { transform: "translateY(-24px) scale(1.07)", offset: 0.42 },
+        { transform: "translateY(0) scale(1.02, .98)", offset: 0.8 },
+        { transform: "translateY(0) scale(1)" },
+      ],
+      ms: 480,
+    },
+    hold: 700, // how long Zippy's or Grumble's pose shows before his idle life goes on
+    gap: 250, // taps on one of them closer together than this (ms) are let go
   };
   // On the background (title background.png, in its px):
   const GRUMBLE_FRONT = [[840, 686], [1234, 686], [1238, 664], [1252, 654], [1290, 648], [1340, 645]]; // the ledge and the pedestal's corner in front of him (left to right)
@@ -119,6 +174,9 @@
       this.timers = [];
       this.played = false;
       this.words = [];
+      this.pokes = {}; // how many times each was tapped (POKE)
+      this.waves = 0; // Zippy's waves (TITLE_SFX)
+      this.woke = false; // a tap has turned the sound on (unmute)
       this.cam = CQ.el("div", "t-cam", root); // the camera's move in the opening (and its touch of zoom)
       this.drift = CQ.el("div", "t-drift", this.cam); // its slow turn afterwards
       this.tilt = CQ.el("div", "t-tilt", this.drift); // and its turn with the mouse
@@ -156,7 +214,8 @@
         wrap.style.transformOrigin = `${o.x.toFixed(1)}px ${o.y.toFixed(1)}px`;
         const sprite = new CQ.Sprite(wrap, "t-sprite", c.k);
         sprite.show(c.sheet, c.rest);
-        return { wrap, sprite };
+        sprite.el.style.transformOrigin = `${(at.x * c.k).toFixed(1)}px ${(at.y * c.k).toFixed(1)}px`; // (a tap's move: POKE)
+        return { wrap, sprite, c, at: 0 };
       };
       // Grumble stands in his doorway behind the ledge: he is only seen above it (a fixed clip, so he can
       // rise from behind it)
@@ -169,6 +228,7 @@
       const grumble = cast(GRUMBLE, "t-grumble", this.grumbleBay, st(GRUMBLE.feet.x, GRUMBLE.feet.y), { x: gs.ax, y: gs.ay });
       this.grumble = grumble.wrap;
       this.grumbleSprite = grumble.sprite;
+      this.cast = { grumble };
       // the beam of light the crown spins up in (seen only in the opening), from the top of the scene down
       // to the pedestal, behind the crown
       const cb = this.at("tCrown", 0.5, 1);
@@ -179,6 +239,7 @@
       const zippy = cast(ZIPPY, "t-zippy", this.card, st(ZIPPY.hook.x, ZIPPY.hook.y), ZIPPY.curl);
       this.zippy = zippy.wrap;
       this.zippySprite = zippy.sprite;
+      this.cast.zippy = zippy;
       // the fireflies drift in the air in front of the wall, and the sign stands a little in front of it
       // (each layer drawn so that, seen through the perspective, it is exactly in place at rest)
       const layer = (cls, z) => {
@@ -236,16 +297,23 @@
         const ny = Math.max(-1, Math.min(1, p.y / 540 - 1));
         this.tilt.style.transform = `rotateY(${(nx * 1.8).toFixed(2)}deg) rotateX(${(-ny * 1.2).toFixed(2)}deg)`;
       });
-      // a tap during the opening skips to its end
+      // a tap turns the sound on (TITLE_SFX); during the opening, once the sound is on, it skips to the
+      // opening's end; afterwards Zippy, Grumble and the crown answer it (POKE)
       root.addEventListener("pointerdown", (e) => {
-        if (this.playing && !e.target.closest(".start-btn")) this.finish();
+        const woke = this.unmute();
+        if (e.target.closest(".start-btn")) return;
+        if (this.playing) {
+          if (!woke) this.finish();
+        } else this.poke(e.target);
       });
       // Enter or Space does the same, then presses the play button (the keyboard's way in)
       this.onKey = (e) => {
         if ((e.key !== "Enter" && e.key !== " ") || this.going || (CQ.pauser && CQ.pauser.count)) return;
         e.preventDefault();
-        if (this.playing) this.finish();
-        else if (!this.startBtn.classList.contains("t-hidden")) this.startBtn.click();
+        const woke = this.unmute();
+        if (this.playing) {
+          if (!woke) this.finish();
+        } else if (!this.startBtn.classList.contains("t-hidden")) this.startBtn.click();
       };
       window.addEventListener("keydown", this.onKey);
       root.classList.add("t-waiting"); // before the opening: the characters wait, unseen, in the dark
@@ -497,19 +565,69 @@
       }, 1500);
     },
     // Zippy and Grumble in their places, and their idle life (ZIPPY.idle, GRUMBLE.idle; Grumble stretches
-    // tall as he yawns): none with Reduced motion, where the title stands still
+    // tall as he yawns), with their sounds (TITLE_SFX): none with Reduced motion, where the title stands still
     idle() {
-      [[this.zippySprite, ZIPPY], [this.grumbleSprite, GRUMBLE]].forEach(([s, c]) => {
-        s.stop();
-        s.show(c.sheet, c.rest);
-        if (CQ.motion.reduced) return;
-        s.play(c.sheet, c.idle.frames, c.idle.ms, {
-          loop: true,
-          onFrame: (f, i) =>
-            c === GRUMBLE && f === GRUMBLE.yawn &&
-            CQ.anim(this.grumble, GRUMBLE.stretch, { duration: GRUMBLE.idle.ms[i], easing: "ease-in-out", fill: "none", keep: false }),
-        });
+      this.idleOf(this.cast.zippy);
+      this.idleOf(this.cast.grumble);
+    },
+    idleOf({ sprite: s, c }) {
+      s.stop();
+      s.show(c.sheet, c.rest);
+      if (CQ.motion.reduced) return;
+      s.play(c.sheet, c.idle.frames, c.idle.ms, {
+        loop: true,
+        onFrame: (f, i) => {
+          if (c === ZIPPY && f === ZIPPY.wave && ++this.waves % TITLE_SFX.wave.every === 0) this.idleSfx(TITLE_SFX.wave);
+          if (c !== GRUMBLE || f !== GRUMBLE.yawn) return;
+          this.idleSfx(TITLE_SFX.yawn);
+          CQ.anim(this.grumble, GRUMBLE.stretch, { duration: GRUMBLE.idle.ms[i], easing: "ease-in-out", fill: "none", keep: false });
+        },
       });
+    },
+    // an idle sound: only once the sound is on and playing (never queued up while it is off, to come all
+    // at once with the first tap), and not while the title is being left
+    idleSfx(s) {
+      if (CQ.audio.state() === "running" && !document.hidden && !this.going) CQ.audio.play(s.name, { volume: s.volume });
+    },
+    // Turns the sound on (a tap or a key is the browser's leave to). True when this did it, so a tap
+    // during a silent opening lets the opening carry on with its sounds instead of skipping it. Only
+    // once (if the sound still can't start, the next tap skips), and not when there is no sound to turn
+    // on: ?sound=0, no Web Audio, or Sound effects off in the pause menu.
+    unmute() {
+      const off = CQ.audio.state() !== "running";
+      CQ.audio.init();
+      if (this.woke || !off || CQ.audio.state() === "none" || !CQ.audio.isEnabled("sfx")) return false;
+      return (this.woke = true);
+    },
+    // A tap on Zippy, Grumble or the crown, after the opening: it answers with its next move (POKE): a
+    // pose and a sound, and a little move (none with Reduced motion), then Zippy or Grumble goes back to
+    // his idle life.
+    poke(target) {
+      if (!this.done || this.going) return;
+      const who = ["zippy", "grumble", "crown"].find((k) => target.closest(".t-" + k));
+      if (!who) return;
+      const P = POKE[who];
+      const cast = this.cast[who] || (this.cast[who] = { at: 0 });
+      const now = performance.now();
+      if (now - cast.at < POKE.gap) return;
+      cast.at = now;
+      const n = (this.pokes[who] = (this.pokes[who] || 0) + 1);
+      const move = P.moves[(n - 1) % P.moves.length];
+      CQ.audio.play(move.sfx, { volume: move.volume });
+      const el = who === "crown" ? this.crown.firstChild : cast.sprite.el;
+      el.getAnimations().forEach((a) => a.cancel());
+      if (!CQ.motion.reduced) CQ.anim(el, P.kf, { duration: P.ms, easing: "ease-out", keep: false, essential: true });
+      if (who === "crown") {
+        const c = this.at("tCrown", 0.5, 0.5);
+        CQ.fx.sparkle(this.fx, c.x, c.y - 30, 12, 110);
+        CQ.fx.ring(this.fx, c.x, c.y, "#ffd84d");
+        return;
+      }
+      cast.sprite.stop();
+      cast.sprite.show(cast.c.sheet, move.pose);
+      clearTimeout(cast.back);
+      cast.back = setTimeout(() => !this.going && this.idleOf(cast), POKE.hold);
+      this.timers.push(cast.back);
     },
     // The play button starts the game: it is pressed in, then it ABSORBS the title (asked 2026-11-17:
     // "when i click on the play button then its absorb then smoothly transition to the game screen").
