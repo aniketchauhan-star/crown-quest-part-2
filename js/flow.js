@@ -1,0 +1,1234 @@
+/*
+ * Zippy's Crown Quest: the story.
+ * Checkpoints, save/continue, chapter jumps, and the script for the intro, the three balances, the
+ * equations (js/part2.js) and the finale. The words are in js/content.js.
+ */
+(function () {
+  "use strict";
+  const CQ = window.CQ;
+  const C = () => window.CONTENT;
+  const LV = () => C().levels;
+  const R = CQ.run;
+  const say = (id, o) => CQ.say(id, o);
+
+  // Part 2 ("The Balanced Treasure", storyboard of 2026-11-30): the intro, three balances with crowns on
+  // both pans (B1–B3), then five crowns won with equations alone (Q1–Q5), and the finale.
+  const ORDER = ["intro", "B1", "B2", "B3", "Q1", "Q2", "Q3", "Q4", "Q5", "finale"];
+  const CROWNS_AT = { intro: 0, B1: 0, B2: 1, B3: 2, Q1: 3, Q2: 4, Q3: 5, Q4: 6, Q5: 7, finale: 8 };
+  const LEVEL_OF = { intro: 1, B1: 1, B2: 2, B3: 3, Q1: 4, Q2: 5, Q3: 6, Q4: 7, Q5: 8, finale: 8 };
+  const SCENE_OF = { intro: "B1", B1: "B1", B2: "B2", B3: "B3", Q1: "B3", Q2: "B3", Q3: "B3", Q4: "B3", Q5: "B3", finale: "B3" };
+  const isEq = (cp) => /^Q\d$/.test(cp); // an equation with no balance (js/part2.js)
+  // The gold bars wait off screen until a question asks for them ("Which bar…", "Ready to try?")
+  const BARS_HIDDEN = ["intro", "B1", "B2", "B3", "Q1", "Q2", "Q3", "Q4", "Q5", "finale"];
+  // Where a level begins when a chapter is opened straight away (Grumble snores there; a level
+  // reached in the story gets its snores as Zippy peeks at him, see sneakBack)
+  const SNORE_AT = ["B1", "B2", "B3"];
+
+  CQ.gen = 0;
+
+  CQ.flow = {
+    started: false,
+    current: null,
+    jumping: false, // a Next-button jump is under way
+    arriving: false, // Zippy is sneaking back into a new level (see arrive)
+    // opts.noVeil: the title screen's own transition already covers the change
+    async goto(cp, opts) {
+      opts = opts || {};
+      if (!ORDER.includes(cp)) cp = "intro";
+      CQ.run.restart();
+      const veil = this.started && !opts.noVeil; // a chapter jump or a restart mid-game: dip softly to dark and back
+      this.started = true;
+      let start = ORDER.indexOf(cp);
+      this.handOver = null;
+      try {
+        if (veil) await R.when(CQ.veil.cover());
+        for (let i = start; i < ORDER.length; i++) {
+          const id = ORDER[i];
+          // a level won (he is wearing its crown) or a new room: Zippy swings off to the left and the light
+          // closes in on the tree and sleeping Grumble (no fade to dark: asked 2026-11-09); the next part
+          // is set up in the dimmed rest of the scene, and he peeks out and swings back into it
+          const change = i > start && (SCENE_OF[ORDER[i - 1]] !== SCENE_OF[id] || CQ.zippy.wearing);
+          // the step before left its screen for this one to take over as it is (an equation's board, into
+          // the next equation or the finale), rather than it being set up afresh
+          const carry = i > start && !change && this.handOver === id;
+          this.handOver = null;
+          // a moment before the next part (or before he swings off); not before the next equation or the
+          // finale, handed the board: the child tapped Next for it, and it comes at once
+          if (i > start && !(carry && (id === "finale" || isEq(id)))) await R.hold(CQ.PACE.between);
+          if (change) await outro();
+          this.current = id;
+          // no Next button: the quest moves on by itself; only the equations bring it in, each solved one
+          // waiting for its tap (asked 2026-11-23: "no need to tap always in the next button… need next
+          // button only 6 questions"). A test build (?qa=1) keeps it, to jump ahead.
+          CQ.next.showNext(CQ.qa && id !== "finale");
+          CQ.nav.show(true); // the screens list and replay, top left
+          CQ.nav.setCurrent(id);
+          CQ.store.set("progress", { cp: id });
+          resetScene(id, { animate: change, keepSpot: change, carry });
+          if (i === start && SNORE_AT.includes(id)) CQ.grumble.snore(1); // a level begins: he snores once
+          if (veil && i === start) CQ.veil.reveal();
+          if (change) await arrive();
+          // (a level won goes on by itself after a pause, Zippy swinging off: no tap on Next. The design
+          // review's wait on a glowing Next was taken out on 2026-11-23, the same day)
+          await STEPS[id]();
+        }
+      } catch (e) {
+        if (!(e instanceof CQ.CancelError)) console.error(e);
+      }
+    },
+    // Start a chapter from its beginning (menu, chapter links, Play again).
+    chapter(cp, opts) {
+      return this.goto(cp, opts);
+    },
+    skipIntro() {
+      CQ.audio.stopSpeech();
+      this.goto("B1");
+    },
+    // The Next button when no line is on: the start of the next part of the quest. While Zippy is
+    // arriving in a level, it starts that level at once instead (skipping only his entrance).
+    next() {
+      const i = ORDER.indexOf(this.current);
+      if (i < 0 || i >= ORDER.length - 1 || this.jumping) return;
+      this.jumping = true; // one jump per tap, even when tapped twice quickly
+      setTimeout(() => (this.jumping = false), 1500);
+      this.chapter(this.arriving ? this.current : ORDER[i + 1]);
+    },
+  };
+
+  // ------------------------------------------------------------------ scene reset for a checkpoint
+  // opts.carry: the screen the step before left is taken over as it is (an equation's board, into the next
+  // equation, or the last one into the finale: the board and the blur behind it stay, for the next one to
+  // clear or the finale to lift)
+  function resetScene(cp, opts) {
+    opts = opts || {};
+    const carry = !!opts.carry;
+    const finale = cp === "finale";
+    CQ.gen++;
+    CQ.stopTweens();
+    CQ.audio.stopSpeech();
+    CQ.ui.reset({ keepSpot: opts.keepSpot, keepSoft: carry ? "activity" : null });
+    // (a Choose box's row of tiles left out, Part 2: js/part2.js; and its tap-here hand)
+    document.querySelectorAll(".p2-tiles, .p2-strip, .p2-shelf").forEach((e) => e.remove());
+    CQ.idle.disarm();
+    document.querySelectorAll(carry ? ".activity:not(.handover)" : ".activity").forEach((e) => e.remove());
+    CQ.world.drag.querySelectorAll(".wlabel, .ledge, .ledge-bar, .flyer").forEach((e) => e.remove());
+    if (!carry) CQ.camera.set(960, 540, 1);
+    // The finale is only the jungle and Zippy dancing: the balance, Grumble, the bars and the hanging
+    // Zippy are gone from its first moment,
+    // however it is reached (asked 2026-11-19: the last balance showed a moment before "Mission Complete!")
+    // (since 2026-11-23 the finale keeps sleeping Grumble: design review, "Story payoff. Bring back Grumble
+    // and the scale…"; the level balance it put faint behind Zippy was taken off again, user 2026-11-25;
+    // and Grumble too, same day: "Remove the grumble from here. No need grumble")
+    [
+      [CQ.world.balanceLayer, "0"],
+      [CQ.world.grumbleLayer, "0"],
+      [CQ.world.barLayer, "0"],
+      [CQ.world.zippyLayer, "0"],
+    ].forEach(([l, op]) => (l.style.opacity = finale ? op : ""));
+    CQ.world.dark.style.opacity = 0;
+    CQ.screen.shade("dark", false);
+    CQ.Give.disable();
+    CQ.Give.busy = false;
+    CQ.Give.heldBar = null;
+    CQ.dropRing.hide();
+    CQ.peek.hide();
+    CQ.zippy.reset();
+    if (carry) CQ.zippy.setVisible(false); // (unseen under the board's dark)
+    CQ.grumble.hush();
+    CQ.grumble.squash.style.transform = "";
+    CQ.grumble.sleep();
+    CQ.hud.setCrowns(CROWNS_AT[cp] || 0);
+    CQ.hud.setLevel(LEVEL_OF[cp] || 1);
+    const intro = cp === "intro";
+    CQ.audio.music(intro ? "title" : "game");
+    CQ.audio.ambience(true);
+    const lv = LV()[SCENE_OF[cp]];
+    if (!carry) CQ.balance.setup(lv); // (handed over, it is already set up, in sight)
+    // a new level's crown, coins and gold bars are simply there when it begins (set up behind the fade):
+    // nothing pops in by magic
+    CQ.bars.setup(lv.bars);
+    CQ.bars.setVisible(!BARS_HIDDEN.includes(cp));
+    if (!carry && (isEq(cp) || finale)) {
+      // Balance 3 won (behind the equations' board): a 5 bar where Zippy's crown was
+      const p = lv.pans.left;
+      CQ.balance.setPan("left", [{ type: "bar", value: lv.crown, slot: "main" }].concat(CQ.panSpecs({ crowns: p.crowns - 1, coins: p.coins })));
+      CQ.balance.evaluate({ instant: true });
+    }
+    CQ.balance.setSign(lv.eq);
+  }
+
+  // ------------------------------------------------------------------ small helpers
+  // When the voice of the line (text) gets to str, as it begins its last word (the question bar follows
+  // the voice word by word: CQ.caption.when); at once if the line doesn't have str, at the latest after
+  // 15 s, or as soon as the line has been skipped.
+  function untilSaid(text, str) {
+    return CQ.caption.when(text, str);
+  }
+  // fn when the voice gets there, unless the quest has moved on to another part meanwhile
+  function onSaid(text, str, fn) {
+    const gen = CQ.gen;
+    untilSaid(text, str).then(() => gen === CQ.gen && fn());
+  }
+  // On-pan sizes in stage pixels (Level 9 draws its crowns and bars smaller; a heavier crown is bigger).
+  const barPx = () => CQ.L.PAN_BAR_PX * CQ.balance.itemK;
+  const crownPx = () => CQ.balance.crownW() * CQ.BAL.S;
+  const panNumPx = (item) => parseFloat(getComputedStyle(item.el.querySelector(".num")).fontSize) * CQ.BAL.S; // a pan bar's number
+  function worldLabel(html, x, y, cls) {
+    const e = CQ.el("div", "wlabel " + (cls || ""), CQ.world.drag, html);
+    CQ.pos(e, x, y);
+    CQ.anim(e, [{ transform: "translate(-50%,-50%) scale(.2)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1 }], {
+      duration: 420,
+      easing: CQ.EASE.back,
+    });
+    CQ.audio.play("ui.pop");
+    return e;
+  }
+  // A label that stays just above a thing on a pan, wherever the beam takes it (design review, 2026-11-23:
+  // "the floating x x labels aren't attached to anything… pin the labels to each crown")
+  // (its words kept off the pan's ropes and on the screen, wherever the beam takes them: "x = ?" over the
+  // first crown ran into its rope, asked 2026-11-30: "where this type of overlapping come please fix that")
+  function pinLabel(e, it, dy) {
+    const side = CQ.balance.sideOf(it), c0 = CQ.balance.itemCenter(it);
+    const f = fitLabel(e, side, c0.x, c0.y + dy);
+    const w = e.offsetWidth, h = e.offsetHeight, ly = dy - f.up; // (measured once: its size stays)
+    const place = () => {
+      const c = CQ.balance.itemCenter(it), v = onScreen();
+      const x = offRopes(side, c.x, c.y + ly, w, h);
+      CQ.pos(e, Math.min(Math.max(x, v.l + w / 2), v.r - w / 2), c.y + ly);
+    };
+    place(); // in place before it is first drawn
+    const off = CQ.ticker.add(() => {
+      if (!e.isConnected) return off();
+      place();
+    });
+    return e;
+  }
+  // The screen in stage px (a near-16:9 screen cuts up to 1.5% off each side, 29 px: CQ.stage), with a
+  // little air: a label stays inside it.
+  const EDGE = 36;
+  function onScreen() {
+    const a = CQ.camera.toWorld({ x: EDGE, y: EDGE }), b = CQ.camera.toWorld({ x: CQ.W - EDGE, y: CQ.H - EDGE });
+    return { l: a.x, r: b.x };
+  }
+  // Where a label by a thing on a pan fits, clear of the ropes and inside the screen. Where both can't be
+  // had at its place and size (the balance at the screen's edge, beside the equation, with "x = ?" over
+  // its first crown), it rises a little (at most 36 px) and is drawn a little smaller (never under 70 %),
+  // the least it takes. Sets its size; returns its x and how far it rose.
+  function fitLabel(e, side, x, y) {
+    const w = e.offsetWidth, h = e.offsetHeight, v = onScreen();
+    for (const k of [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7]) {
+      for (const up of [0, 12, 24, 36]) {
+        const kw = w * k, kh = h * k, ly = y - up;
+        const sx = Math.min(Math.max(offRopes(side, x, ly, kw, kh), v.l + kw / 2), v.r - kw / 2);
+        if (Math.abs(offRopes(side, sx, ly, kw, kh) - sx) > 0.5) continue; // the screen's edge pushed it onto a rope
+        if (k < 1) e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * k + "px";
+        return { x: sx, up };
+      }
+    }
+    e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * 0.7 + "px"; // (no room at all: off the ropes first)
+    return { x: offRopes(side, x, y - 36, w * 0.7, h * 0.7), up: 36 };
+  }
+  // x for a label (w × h, its middle at x, y, stage px) by a pan's ropes (CQ.BAL.ROPE), moved as little as
+  // it takes to leave 10 px of air between its words and either rope: a label beside the ropes stays
+  // outside them, one between them stays between them.
+  function offRopes(side, x, y, w, h) {
+    const R = CQ.BAL.ROPE, S = CQ.BAL.S, end = CQ.balance.ends[side]; // the pan's hanging point
+    const top = y - h / 2, bot = y + h / 2;
+    if (bot < end.y + R.top * S) return x; // above where the ropes part
+    const rope = (wy, sgn) => end.x + sgn * (R.slope * Math.max(0, (wy - end.y) / S) + R.x0) * S; // a rope's middle at height wy
+    const air = R.half * S + 10 + w / 2;
+    const lTop = rope(top, -1), lBot = rope(bot, -1), rTop = rope(top, 1), rBot = rope(bot, 1);
+    if (x < (lTop + lBot) / 2) return Math.min(x, lBot - air); // left of the left rope (it slants out as it goes down)
+    if (x > (rTop + rBot) / 2) return Math.max(x, rBot + air); // right of the right rope
+    return Math.min(Math.max(x, lTop + air), rTop - air); // between them
+  }
+  // A label over a thing popped up to be looked at (.pan-item.demo-pop in styles.css: lifted 110 balance
+  // px and drawn 2.2 times as big, about its middle): centred just above the popped thing, clear of it,
+  // where only the sky is behind it (asked 2026-11-30: "fix the overlapping of text and coin"; the "1 unit"
+  // tag was placed from the coin's place on the pan, so the popped coin grew over it, and beside it a
+  // pan's rope or the post runs through the words). Placed before it pops in.
+  const POP = { up: 110, scale: 2.2 }; // as .pan-item.demo-pop
+  function popLabel(html, it, cls, gap) {
+    const S = CQ.BAL.S, c = CQ.balance.itemCenter(it);
+    const top = c.y - POP.up * S - (it.h * POP.scale * S) / 2; // the popped thing's top edge
+    const e = worldLabel(html, c.x, top, cls);
+    const y = top - (gap || 14) - e.offsetHeight / 2; // (its size, measured before it is drawn)
+    const f = fitLabel(e, CQ.balance.sideOf(it), c.x, y);
+    CQ.pos(e, f.x, y - f.up);
+    return e;
+  }
+  function removeLabel(e) {
+    if (!e) return;
+    CQ.anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).then(() => e.remove());
+  }
+  // A level is won: Zippy swings off on his vine, out of the picture, wearing the crown he won (and
+  // waving goodbye), and the screen fades to dark.
+  async function outro() {
+    const z = CQ.zippy;
+    CQ.caption.hide();
+    CQ.hand.stop();
+    CQ.idle.disarm();
+    z.pose("swing");
+    CQ.audio.play("zippy.whee");
+    setTimeout(() => CQ.audio.play("slide.up"), 300);
+    await dodging(R.when(z.swingAway()));
+    // no fade to dark (asked 2026-11-09: "no need to come screen of transition"): the light closes in on
+    // the tree and sleeping Grumble, the rest of the scene dims and blurs, and the next level is set up
+    // there, unseen, while Zippy peeks out (arrive)
+    await R.when(spotTree());
+  }
+  // the spotlight on the tree trunk (where Zippy peeks out) and sleeping Grumble; the background with the
+  // tree and the peek, and Grumble, stay sharp
+  function spotTree() {
+    return CQ.spot.on({ x: 300, y: 640 }, 360, [CQ.world.decor, CQ.world.grumbleLayer]);
+  }
+  // The next level is ready in the dimmed scene. Under the spotlight Zippy's head peeks out from behind
+  // the tree (is Grumble still asleep?) and blinks at him, then the light opens up as he swings back in
+  // on his vine, and the new level is simply there.
+  async function arrive() {
+    const z = CQ.zippy;
+    CQ.flow.arriving = true;
+    try {
+      z.offstage();
+      await R.wait(500);
+      await sneakBack({ lift: true });
+      z.pose("idle");
+    } finally {
+      CQ.flow.arriving = false;
+    }
+  }
+  // Zippy's smiling head leans out from behind the tree trunk ("hmm?"), blinks at Grumble twice with a
+  // funny "bwip-bwip" (asked 2026-11-09), ducks back, and he swings in. opts.comic: words to pop up
+  // beside his head; opts.pose and opts.sound: how he swings in; opts.lift: the spotlight opens up then.
+  async function sneakBack(opts) {
+    opts = opts || {};
+    const z = CQ.zippy;
+    CQ.grumble.snore(1); // is he still asleep? A snore says yes
+    await R.when(CQ.peek.out(700));
+    CQ.audio.play("zippy.hmm");
+    if (opts.comic) {
+      const pc = CQ.peek.center();
+      CQ.comic(opts.comic, { x: pc.x + 150, y: pc.y - 95 }, { color: "yellow", size: 56, dur: 1500 });
+    }
+    await R.wait(900);
+    await R.when(CQ.peek.blink(2));
+    await R.wait(opts.comic ? 700 : 500);
+    // he's snoring! back behind the tree... and here comes Zippy
+    await R.when(CQ.peek.back(380));
+    if (opts.lift) CQ.spot.off();
+    await R.wait(380);
+    z.pose(opts.pose || "swing");
+    CQ.audio.play(opts.sound || "zippy.whee");
+    if (opts.giggle) setTimeout(() => CQ.audio.play("zippy.giggle"), 700);
+    await dodging(R.when(z.swingBack()));
+  }
+  // while Zippy swings past the top left corner, its buttons fade back (CQ.nav.dodge)
+  async function dodging(p) {
+    CQ.nav.dodge(true);
+    try {
+      return await p;
+    } finally {
+      CQ.nav.dodge(false);
+    }
+  }
+  // "Look here!" (CQ.focus): what a line is about glows softly, and the rest of the scene fades back a
+  // little and blurs, the whole balance staying bright. look(what) moves the glow there; look(null)
+  // ends it.
+  function look(what, opts) {
+    if (!what) return CQ.focus.off();
+    CQ.focus.on(what, opts);
+  }
+  // what to look at (functions: the pans' contents change while they are looked at)
+  const panEls = (side) => () => [CQ.balance.sides[side].g.querySelector(".bal-plate")].concat(CQ.balance.items[side].filter((it) => !it.ghost).map((it) => it.el));
+  const bothPans = () => panEls("left")().concat(panEls("right")());
+  const barEls = () => CQ.bars.list.reduce((a, bar) => a.concat(bar.slot, bar.ped), []);
+  // The treasure room's alarm: it rings whenever the balance tips.
+  function ringAlarm(volume) {
+    CQ.audio.play("alarm", { volume: volume || 1 });
+    CQ.comic(C().grumble.alarm, { x: CQ.L.BX, y: CQ.L.PIVOT_Y - 130 }, { color: "yellow", size: 64, dur: 1300 });
+  }
+  // Hint: hand drags from a bar to Zippy. Returns the gesture (it settles when the hand is done).
+  function demoGive(v) {
+    const bar = CQ.bars.get(v);
+    // too late: a bar was given meanwhile, or the swap has begun
+    if (!bar || bar.state !== "idle" || (CQ.zippy.held && CQ.zippy.held.type === "bar") || CQ.Give.busy || !CQ.Give.allowed) return null;
+    const from = CQ.camera.toScreen(CQ.bars.center(v));
+    const to = CQ.camera.toScreen(CQ.zippy.holdPoint("zippy_swap", 1)); // into his open hands
+    return CQ.hand.drag(from, to, 2, { carry: () => CQ.bars.carried(v), carryScale: CQ.zippy.barBox(1).w / CQ.L.BAR_W });
+  }
+  // As the child picks up a bar (design review, 2026-11-23): the coins counted by a hint go back to plain
+  // gold ("Coins stay in the counting style… Reset them to gold"), and a line about the bar before goes
+  // ("Old subtitles stay on screen… Clear or replace the subtitle when the state changes").
+  let feedback = null; // the text of the last "that bar was wrong" line, while it may still be up
+  function onPick() {
+    CQ.balance.clearCounts();
+    if (feedback && CQ.caption.text === feedback) CQ.caption.hide();
+    feedback = null;
+  }
+  // a line about a wrong bar (or a hint), said; it goes when the next bar is picked up
+  function sayFeedback(id, o) {
+    feedback = CQ.T(id, o && o.vars);
+    return say(id, o);
+  }
+  // The gold bars bright, the rest of the scene calm behind them for a moment, as the child's turn begins
+  // (design review, 2026-11-23: "The dim and blur on 'Which bar should Zippy choose?' works well. Use it
+  // every time a question is asked, not just the first time").
+  function askBars() {
+    look(barEls, { quiet: true });
+    CQ.focus.offAfter(2400);
+  }
+  // The child gives one of `values` to Zippy. Resolves with the value once he has caught it.
+  // A child who does nothing for a while gets the hand showing how, and only that: the instruction is
+  // not said again (review, 2026-11-07: "do not repeat the instruction. Give hand nudge only"). The hand
+  // shows the first bar still on its stand.
+  function giveBar(values) {
+    CQ.balance.counting = true; // coins can be tapped to count them while the child decides
+    CQ.idle.arm(() => {
+      const v = values.find((x) => CQ.bars.get(x) && CQ.bars.get(x).state === "idle");
+      if (v != null) demoGive(v);
+    }, 8000);
+    CQ.Give.onPick = onPick;
+    const given = R.when(
+      new Promise((res) =>
+        CQ.Give.enable(values, (v) => {
+          CQ.Give.disable();
+          CQ.bars.clearGlow();
+          CQ.idle.disarm();
+          res(v);
+        })
+      )
+    );
+    return given;
+  }
+  async function tossTried(v) {
+    const z = CQ.zippy;
+    const bar = CQ.Give.heldBar || CQ.bars.get(v);
+    if (z.held && z.held.type === "bar") {
+      z.pose("giveBack"); // "not this one": he holds it out to give it back
+      await R.wait(450);
+    }
+    const from = z.barBox(); // from his hands, before he lets go
+    z.setHeld(null);
+    z.pose("idle");
+    if (bar) await R.when(CQ.Give.tossBack(bar, { tried: true, from, scaleFrom: from.w / CQ.L.BAR_W }));
+  }
+
+  // ------------------------------------------------------------------ the swap
+  // the view during the swap: a little closer, on Zippy and the balance (its left pan, where the crown
+  // is, a little left of the middle; his vine and Grumble stay in the picture)
+  const SWAP_VIEW = { x: 990, y: 530, z: 1.18 };
+  // Zippy swings over with the bar held out in both fists and stops with it just above the crown. He
+  // lets go (the bar drops into the crown's place) as the crown jumps up into his hands: he lifts it up
+  // in both hands, or, when the balance is about to tip, clutches it in fright.
+  // (pick: the crown the child tapped, Part 2: tapCrown; otherwise the first on the left pan)
+  async function swapOnPan(v, pick) {
+    const z = CQ.zippy;
+    const b = CQ.balance;
+    CQ.hand.stop();
+    CQ.idle.disarm();
+    CQ.caption.hide();
+    // he and the crown stay in front of the balance all the way, even when it is still lifted over a
+    // look (asked 2026-11-17: they went behind it)
+    z.front(true);
+    const crown = pick && b.items.left.includes(pick) ? pick : b.find("left", (it) => it.type === "crown" && !it.ghost);
+    const target = b.itemCenter(crown);
+    // the view comes a little closer to Zippy and the balance for the swap (asked 2026-11-09: "when
+    // monkey change the crown then slightly zoom to the monkey and balance"), and goes back out as he
+    // swings home, so what happens next (he wins, or the alarm wakes Grumble) is seen in full
+    CQ.camera.to(SWAP_VIEW.x, SWAP_VIEW.y, SWAP_VIEW.z, 750);
+    z.pose("reachBar"); // leaning down with the bar held out below him
+    CQ.audio.play("zippy.whee", { volume: 0.6 });
+    // he swings over until the bar, as he puts it down, is just above the crown (a big crown is taller)
+    await R.when(z.swingTo({ x: target.x, y: target.y - (crown.h * CQ.BAL.S) / 2 - 27 }, 600, z.barOffset(7)));
+    z.pose("putDown");
+    await R.wait(120);
+    // the swap: the bar drops from his hands into the crown's place, the crown jumps up into his hands
+    const barFrom = z.barBox(7);
+    const handNum = parseFloat(z.heldEl.style.fontSize) || 0; // the number printed on the bar in his hands
+    z.setHeld(null);
+    z.pose("exchange");
+    crown.el.style.visibility = "hidden";
+    const crownPxWas = crownPx();
+    const panLook = getComputedStyle(crown.el).filter; // it leaves the plate looking as it did there
+    const barItem = b.replaceItem(crown, { type: "bar", value: v, slot: "main" }); // the bar lands standing on the plate
+    const barTo = b.itemCenter(barItem);
+    const level = b.mass("left") === b.mass("right"); // (the bar already counts in the crown's place)
+    const hands = z.crownInHands(!level); // where his crown sheet (or his scared one) draws the crown
+    CQ.audio.play("ui.swoosh");
+    await R.when(
+      Promise.all([
+        CQ.fly(CQ.world.drag, CQ.barFlyer(v, barPx()), barFrom, barTo, {
+          duration: 300,
+          arc: 0,
+          scaleFrom: barFrom.w / barPx(),
+          filterTo: getComputedStyle(barItem.el).filter,
+          numFrom: handNum ? handNum / (barFrom.w / barPx()) : 0,
+          numTo: panNumPx(barItem),
+        }),
+        CQ.fly(CQ.world.drag, CQ.crownFlyer(crownPxWas), target, hands, {
+          duration: 340,
+          arc: -40,
+          scaleTo: hands.w / crownPxWas,
+          spin: hands.tilt,
+          filterFrom: panLook,
+        }),
+      ])
+    );
+    CQ.audio.play("bar.place");
+    barItem.el.style.visibility = "";
+    if (level) {
+      z.setHeld({ type: "crown" });
+      z.pose("lift"); // he lifts it up in both hands (his crown sheet draws it)
+    } else {
+      z.pose("crownUhOh"); // uh-oh! (his scared sheet draws the crown in his hands)
+      CQ.audio.play("zippy.eek");
+    }
+    const d = b.evaluate();
+    CQ.track("answer", { level: CQ.flow.current, swap: v, correct: d === 0 });
+    await R.wait(d === 0 ? 450 : 250); // (a moment close up: he lifts it high, or uh-oh)
+    // he swings back with the crown, so the child can watch the balance, and the view goes back out
+    CQ.camera.to(960, 540, 1, d === 0 ? 900 : 650);
+    await R.when(z.home(d === 0 ? 620 : 460));
+    z.front(false); // (home, clear of the balance)
+    if (d === 0) z.pose("ooh");
+    return { d, barItem };
+  }
+  // The crown Zippy holds is collected: "ooh!", he lifts it up and puts it on his own head, and wears it
+  // while he celebrates and swings away.
+  async function collectCrown() {
+    const z = CQ.zippy;
+    const b = CQ.balance;
+    b.wobble();
+    CQ.audio.play("balance.level");
+    b.flashEmblem();
+    z.pose("ooh");
+    await R.wait(380);
+    z.setHeld(null); // from here on, the crown is drawn in his crown sheet
+    z.pose("crownLift");
+    CQ.audio.play("ui.swoosh");
+    await R.wait(480);
+    z.pose("crownOn");
+    await R.wait(320);
+    z.wear(true);
+    z.pose("wow");
+    const hp = z.headPoint();
+    CQ.fx.sparkle(CQ.world.fx, hp.x, hp.y, 16, 100);
+    CQ.audio.play("crown.sparkle");
+    CQ.audio.play("correct");
+    CQ.hud.crowns++;
+    await R.wait(700);
+    z.pose("proud");
+    await R.wait(450);
+  }
+  // Equal masses: celebration. He puts the crown on and laughs; the level's own line follows (barAndSwap). (Until
+  // 2026-11-19 he said "Hee hee! Sleep tight, Grumble!" after the laugh, with a snore from Grumble, and
+  // the narrator went on with "Perfect! Both weigh 7 units!" in Levels 1–3 and "It worked! Another
+  // crown collected…" in Level 8: the user asked for the Woohoo line alone.)
+  // A first-try win is celebrated more (design review, 2026-11-23: "First-try success and third-try success
+  // look the same. Reward first-try wins with more (stars, a bigger Zippy celebration, a coin burst)"):
+  // the fanfare, a ring of stars round him, coins bursting up from the balance, and more confetti. (The
+  // level's three stars under the question bar, 3 for a first try, 2 for a second, 1 after that, counted
+  // in the finale, were taken off the same day: user, 2026-11-23, "remove this text and the stars".)
+  async function celebrate(o) {
+    o = o || {};
+    const z = CQ.zippy;
+    await collectCrown(); // he puts the crown on, and keeps it on until he swings away
+    if (o.firstTry) {
+      const hp = z.headPoint();
+      CQ.audio.play("fanfare", { volume: 0.8 });
+      CQ.fx.stars(CQ.world.fx, hp.x, hp.y + 40, 10);
+      CQ.fx.coins(CQ.world.fx, CQ.L.BX, CQ.L.PIVOT_Y + 120, 14);
+      CQ.fx.confetti(CQ.world.fx, 960, 380, 50);
+    }
+    // He has won the crown: he laughs, in his own recorded laugh (asked 2026-11-09: "use this voice when
+    // monkey win"), and only for as long as the laugh is heard (review, 2026-11-18: "Reduce the timing
+    // of Zippy's laugh when Zippy collects the crown"), then stands proud, wearing it, while the line is
+    // heard.
+    const laugh = ((C().audio && C().audio.winLaugh) || 1.2) * 1000;
+    z.pose("laugh");
+    CQ.audio.play("zippy.win", { volume: 1.3 });
+    CQ.fx.confetti(CQ.world.fx, 700, 420, o.firstTry ? 70 : 44);
+    CQ.audio.play("confetti");
+    await R.wait(laugh);
+    z.pose("idle");
+    CQ.track("level_complete", { level: CQ.hud.crowns });
+  }
+  // Unequal masses: the alarm rings and Grumble wakes up. With a fright, Zippy lets go: the crown jumps
+  // back onto the pan and the wrong bar goes back to its own stand (marked Tried); Zippy runs off the
+  // screen. Grumble stands a moment, yawns and (after a soft fade: a little later) is asleep again. Zippy's
+  // smiling head peeks out from behind the tree, "hmm?", ducks back, then he swings back in.
+  async function wakeAndUndo(v, barItem) {
+    const z = CQ.zippy;
+    const b = CQ.balance;
+    const gen = CQ.gen;
+    ringAlarm();
+    z.pose("crownNervous"); // he clutches the crown while the alarm rings
+    await R.wait(600);
+    await R.when(
+      CQ.grumble.wakeUp({
+        onStand: () => z.pose("crownHide"), // Grumble gets up: Zippy hides behind the crown
+        onRoar: () => z.pose("crownEek"), // ROAR! a jolt of fright, the crown up high
+        afterRoar: async () => {
+          if (gen !== CQ.gen) return;
+          // "here, take it back!": the crown jumps out of his hands back onto the pan, and the bar goes
+          // home to its stand
+          z.pose("crownSorry");
+          await R.wait(420);
+          if (gen !== CQ.gen) return;
+          const barAt = b.itemCenter(barItem); // the wrong bar flies home from here
+          const barLook = getComputedStyle(barItem.el).filter;
+          const barNum = panNumPx(barItem);
+          const hand = z.holdPoint(); // the crown in his hands, in this frame
+          const crownFrom = z.heldCrownW() / crownPx();
+          const bar = CQ.Give.heldBar || CQ.bars.get(v);
+          z.pose("shock");
+          z.setHeld(null);
+          // The crown flies back to its own place on the plate (it is taller than the bar, so it stands
+          // higher) and lands exactly where it stays, looking as it does on the plate. The wrong bar
+          // stays on the plate until the crown has nearly landed, then hops off home to its stand: the
+          // plate is never empty and nothing jumps.
+          const crownItem = b.replaceItem(barItem, { type: "crown" }, true);
+          const crownLook = getComputedStyle(crownItem.el).filter;
+          CQ.audio.play("zippy.eek");
+          const landing = CQ.fly(CQ.world.drag, CQ.crownFlyer(crownPx()), hand, b.itemCenter(crownItem), {
+            duration: 780,
+            arc: -100,
+            soft: true,
+            scaleFrom: crownFrom,
+            filterFrom: crownLook,
+            filterTo: crownLook,
+          });
+          await R.wait(540);
+          if (gen !== CQ.gen) return;
+          barItem.el.remove();
+          const s0 = barPx() / CQ.L.BAR_W;
+          const home = bar ? CQ.Give.tossBack(bar, { tried: true, from: barAt, scaleFrom: s0, filterFrom: barLook, numFrom: barNum / s0 }) : null;
+          await landing;
+          if (gen !== CQ.gen) return;
+          crownItem.el.style.visibility = "";
+          b.evaluate();
+          await home;
+          if (gen !== CQ.gen) return;
+          // ...and he swings away to the left!
+          z.pose("hide");
+          CQ.audio.play("slide.up");
+          await dodging(z.swingAway());
+        },
+      })
+    );
+    // no fade (asked 2026-11-09): Grumble has gone back to sleep in plain view; a moment later only
+    // Zippy's smiling head leans out from behind the tree: is he asleep? He blinks at him, then swings
+    // back in.
+    await R.wait(900);
+    await sneakBack({ comic: "Hmm?", pose: "cheeky", sound: "slide.down", giggle: true });
+    z.pose("idle"); // and straight on to the hint
+  }
+
+  // ------------------------------------------------------------------ INTRO (storyboard slides 2–4)
+  // The jungle fades in round Grumble's snore and Zippy drops in. "Whoa! Look at all those crowns!": two
+  // shelves of crowns pop up, one after another. "Zippy wants to collect them. But wait!": the shelves go,
+  // and the light comes onto sleeping Grumble, his name beside him. "The guardian only allows fair swaps.
+  // Can you help Zippy?": the balance glows, crowns on both its pans, and the gold bars rise a moment.
+  async function runIntro() {
+    const z = CQ.zippy;
+    const g = CQ.grumble;
+    const b = CQ.balance;
+    CQ.ui.skip.classList.remove("hidden");
+    z.setVisible(false);
+    CQ.world.dark.style.opacity = 0.92;
+    CQ.screen.shade("dark", 2);
+    CQ.camera.set(600, 400, 1.3); // the corner Zippy drops into
+    g.snore(1, 1.2); // Grumble's snoring is heard in the dark, then the jungle fades in
+    await R.wait(1300);
+    CQ.world.darkness(0, 1400);
+    await R.wait(800);
+    const drop = z.dropIn();
+    await R.wait(650);
+    await R.when(drop);
+    z.pose("celebrate");
+    CQ.audio.play("zippy.giggle");
+    await R.when(CQ.camera.to(960, 540, 1, 1100));
+    z.pose("idle");
+    // "Whoa! Look at all those crowns!"
+    const t1 = CQ.T("intro-1");
+    const shelf = crownShelf();
+    const said1 = say("intro-1", { advance: "auto", pause: 1100 });
+    await R.when(untilSaid(t1, "Whoa"));
+    z.pose("wow");
+    await R.when(untilSaid(t1, "those crowns"));
+    CQ.focus.dimAll();
+    await R.when(shelfIn(shelf));
+    await said1;
+    // "Zippy wants to collect them. But wait!"
+    const t2 = CQ.T("intro-2");
+    const said2 = say("intro-2", { advance: "auto", pause: 700 });
+    await R.when(untilSaid(t2, "Zippy wants"));
+    z.pose("celebrate");
+    await R.when(untilSaid(t2, "But wait"));
+    shelfOut(shelf);
+    look(null);
+    z.pose("look");
+    CQ.audio.play("zippy.gulp");
+    CQ.spot.on(() => g.center(), 430, CQ.world.grumbleLayer);
+    const gp = CQ.camera.toScreen(g.center());
+    const burst = CQ.nameBurst(C().names.grumble, C().names.grumbleTag, gp.x + 560, gp.y - 190, "purple");
+    await said2;
+    await CQ.hideBurst(burst);
+    CQ.spot.off();
+    // "The guardian only allows fair swaps. Can you help Zippy?"
+    const t3 = CQ.T("intro-3");
+    const said3 = say("intro-3", { advance: "auto", pause: 900 });
+    await R.when(untilSaid(t3, "fair swaps"));
+    look(bothPans);
+    b.glowSides(true);
+    CQ.bars.setVisible(true, 500);
+    await R.when(untilSaid(t3, "help Zippy"));
+    b.glowSides(false);
+    look(null);
+    z.pose("celebrate");
+    CQ.audio.play("zippy.giggle");
+    await said3;
+    CQ.bars.setVisible(false, 400);
+    z.pose("idle");
+    CQ.ui.skip.classList.add("hidden");
+  }
+  // Two wooden shelves of crowns over the scene (slide 2), each crown popping up in turn.
+  function crownShelf() {
+    const e = CQ.el("div", "p2-shelf", CQ.ui.layer);
+    e.setAttribute("aria-hidden", "true");
+    for (let r = 0; r < 2; r++) {
+      const row = CQ.el("div", "p2-shelf-row", e);
+      for (let i = 0; i < 5; i++) CQ.img("crown", "p2-shelf-crown", row);
+      CQ.el("div", "p2-plank", row);
+    }
+    CQ.hideNow([...e.querySelectorAll(".p2-shelf-crown, .p2-plank")]);
+    return e;
+  }
+  async function shelfIn(e) {
+    const planks = [...e.querySelectorAll(".p2-plank")];
+    planks.forEach((p) => CQ.anim(p, [{ opacity: 0, transform: "scaleX(.6)" }, { opacity: 1, transform: "scaleX(1)" }], { duration: 380, easing: CQ.EASE.out }));
+    CQ.audio.play("crown.sparkle");
+    const crowns = [...e.querySelectorAll(".p2-shelf-crown")];
+    await Promise.all(
+      crowns.map((c, i) =>
+        CQ.anim(c, [{ opacity: 0, transform: "translateY(24px) scale(.5)" }, { opacity: 1, transform: "translateY(0) scale(1)" }], { duration: 420, delay: 120 + i * 70, easing: CQ.EASE.back })
+      )
+    );
+    const r = e.getBoundingClientRect();
+    if (r.width) {
+      const c = CQ.stage.toStage(r.left + r.width / 2, r.top + r.height / 2);
+      CQ.fx.sparkle(CQ.ui.layer, c.x, c.y, 16, 260);
+    }
+  }
+  function shelfOut(e) {
+    CQ.anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: CQ.EASE.in, essential: true }).then(() => e.remove());
+  }
+
+  // ------------------------------------------------------------------ PART 2: the balances (slides 5–59)
+  // While the balance is talked about the view glides in on it, in the middle of the screen; once the
+  // equation is written it stands at the left, the working at the right (CQ.eqBoard), as in Part 1.
+  const LEARN_VIEW = { x: CQ.L.BX, y: CQ.L.PIVOT_Y - (CQ.L.PIVOT_Y - 597) * CQ.BAL.GROW, z: 1.2 / CQ.BAL.GROW };
+  const SIDES = ["left", "right"];
+  // a pan's crowns or coins still on it (not on their way off)
+  const onPan = (side, type) => CQ.balance.items[side].filter((it) => it.type === type && !it.ghost && !it.leaving);
+  // n of them: the last ones (the crowns at the right of the row, the coins at the top of the pile)
+  const lastOf = (side, type, n) => (n ? onPan(side, type).slice(-n) : []);
+  // { crowns: [left, right], coins: [left, right] } -> those things on the pans
+  const thingsOf = (spec) =>
+    SIDES.reduce((a, side, k) => a.concat(lastOf(side, "crown", (spec.crowns || [])[k] || 0), lastOf(side, "coin", (spec.coins || [])[k] || 0)), []);
+  // The pans' things glide from where they stand to where change() puts them (both pans together).
+  function glidePans(change) {
+    const b = CQ.balance;
+    const was = new Map(SIDES.reduce((a, side) => a.concat(b.items[side].map((it) => [it, { x: it.x, y: it.y }])), []));
+    change();
+    SIDES.forEach((side) => {
+      b.layout(side);
+      b.items[side].forEach((it) => {
+        const p = was.get(it);
+        if (!p || (p.x === it.x && p.y === it.y)) return;
+        CQ.anim(it.el, [{ translate: `${p.x - it.x}px ${p.y - it.y}px` }, { translate: "0px 0px" }], { duration: 520, easing: CQ.EASE.out, keep: false });
+      });
+    });
+  }
+  // The same things off both pans: they rise and fade, what stays closes up, and the balance, the same
+  // taken from each side, stays level (its hub flashes).
+  async function takeOff(things) {
+    const b = CQ.balance;
+    if (!things.length) return;
+    things.forEach((it) => (it.leaving = true));
+    CQ.audio.play("ui.swoosh");
+    await R.when(
+      Promise.all(
+        things.map((it, i) =>
+          CQ.anim(it.el, [{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 -110px" }], { duration: 560, delay: i * 45, easing: CQ.EASE.in, essential: true })
+        )
+      )
+    );
+    glidePans(() => things.forEach((it) => b.removeItem(it)));
+    b.evaluate();
+    b.flashEmblem();
+    CQ.audio.play("balance.level");
+    await R.wait(560);
+  }
+  // Both sides shared into two equal groups: the crowns set a little apart, each lit in a colour of its
+  // own, and each pan's coins in two piles, lit in the same two colours (as Part 1's Level 9 paired a
+  // crown with its 7 bar). The balance stays level.
+  function makeGroups() {
+    CQ.audio.play("ui.swoosh");
+    glidePans(() =>
+      SIDES.forEach((side) => {
+        const coins = onPan(side, "coin");
+        coins.forEach((c, i) => {
+          c.grp = i < coins.length / 2 ? "a" : "b";
+          c.el.classList.add("grp-" + c.grp);
+        });
+        const crowns = onPan(side, "crown");
+        crowns.forEach((c, i) => {
+          const g = i < crowns.length / 2 ? "a" : "b";
+          c.el.classList.add("grp-" + g);
+          c.el.style.marginLeft = crowns.length > 1 ? (g === "a" ? -14 : 14) + "px" : "";
+        });
+      })
+    );
+  }
+  // One group stays on each pan (x = 4: one crown balances 4 coins): the other group rises away, and the
+  // groups' colours go.
+  async function keepOneGroup() {
+    const b = CQ.balance;
+    const gone = SIDES.reduce((a, side) => a.concat(b.items[side].filter((it) => it.el.classList.contains("grp-b"))), []);
+    await takeOff(gone);
+    glidePans(() =>
+      SIDES.forEach((side) =>
+        b.items[side].forEach((it) => {
+          it.grp = null;
+          it.el.classList.remove("grp-a", "grp-b");
+          it.el.style.marginLeft = "";
+        })
+      )
+    );
+  }
+  function glowThings(spec) {
+    thingsOf(spec).forEach((it) => it.el.classList.add("glow"));
+  }
+  // The pans' things fade out and change, and fade back in (the check's gold bars in the crowns' places,
+  // and the crowns back again).
+  async function swapPans(change) {
+    const b = CQ.balance;
+    const hosts = SIDES.map((side) => b.sides[side].items);
+    await R.when(Promise.all(hosts.map((h) => CQ.anim(h, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: CQ.EASE.in, essential: true }))));
+    change();
+    b.evaluate({ instant: true });
+    await R.when(Promise.all(hosts.map((h) => CQ.anim(h, [{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: CQ.EASE.out, essential: true }))));
+  }
+  const setPans = (L, bar) => SIDES.forEach((side) => CQ.balance.setPan(side, CQ.panSpecs(L.pans[side], bar)));
+
+  // A row of the working with a blank (□): written in, then the blank is a Choose box (js/part2.js,
+  // CQ.choose) the child picks from until right; the answer stays in the row (final: it is x, green).
+  async function askOnBoard(st) {
+    const eb = CQ.eqBoard;
+    CQ.caption.hide();
+    await R.when(eb.set(st.ask));
+    const row = eb.el.lastElementChild;
+    // (the row as wide as it will be once answered, so its = stays under the others)
+    row.eqText = st.ask.replace("□", st.answer);
+    const f = eb.fit([...eb.el.children].map((r) => [r.eqText || "", r.classList.contains("final")]));
+    eb.size = f.size;
+    eb.cols(f);
+    const at = [...row.querySelectorAll(".wch")].find((c) => c.textContent === "□");
+    const blank = CQ.chooseBlank();
+    if (at) at.replaceWith(blank);
+    else row.appendChild(blank);
+    await R.when(CQ.choose(blank, st.options, st.answer).promise);
+    if (st.final) {
+      // x found, the last answer of the set: praise, over a shower of confetti from the answer (the
+      // learning-section skill; CQ.choose has already chimed it right)
+      row.classList.add("final");
+      const c = CQ.centerOf(row);
+      CQ.fx.confetti(CQ.ui.layer, c ? c.x : 1300, c ? c.y : 420, 44);
+      CQ.audio.play("confetti");
+    }
+    await R.wait(500);
+  }
+  // The steps of a balance's solving (content.js, levels: solve), each mark on the words that name it
+  // (the learning-section skill: "a mark lands as the line that names it is said, never a beat earlier";
+  // "one thing at a time"): what the line is about lights up (on glowOn, or as the line begins), its row
+  // of working is written (on rowOn, or as the line begins), and only once the row is in does the balance
+  // do what the row says, on its own words: both sides shared into two groups (groupsOn), or the same
+  // taken off both pans (removeOn; with none, once the line is said). One beat after another.
+  async function solveOnBalance(steps) {
+    const eb = CQ.eqBoard;
+    const b = CQ.balance;
+    for (const st of steps) {
+      if (st.ask) {
+        await askOnBoard(st);
+        if (st.keepOne) await keepOneGroup();
+        continue;
+      }
+      const text = CQ.T(st.say);
+      const said = say(st.say, { advance: "auto", pause: 450 });
+      const on = (str) => (str ? R.when(untilSaid(text, str)) : null);
+      if (st.glow) {
+        await on(st.glowOn);
+        glowThings(st.glow);
+      }
+      if (st.row) {
+        await on(st.rowOn);
+        await R.when(eb.set(st.row));
+      }
+      if (st.groups) {
+        await on(st.groupsOn);
+        makeGroups();
+      }
+      if (st.remove && st.removeOn) {
+        await on(st.removeOn);
+        b.clearGlow();
+        await takeOff(thingsOf(st.remove));
+      }
+      await said;
+      if (st.remove && !st.removeOn) {
+        b.clearGlow();
+        await takeOff(thingsOf(st.remove));
+      }
+      b.clearGlow();
+    }
+  }
+  // The check (slides 25–26, 40–41, 57): the balance as it began, with a gold bar of x's units in each
+  // crown's place, as the line says so (checkOn: "Let's check!"; Balance 3 has no line, so at once); then
+  // the equation and the working of both sides written; then "Both sides weigh 14 units…", both pans
+  // glowing on "Both sides", the hub flashing.
+  async function checkOnBalance(L) {
+    const b = CQ.balance;
+    const eb = CQ.eqBoard;
+    const k = L.check;
+    const said = k.say ? say(k.say, { advance: "auto", pause: 300 }) : null;
+    if (k.say && k.checkOn) await R.when(untilSaid(CQ.T(k.say), k.checkOn));
+    await swapPans(() => setPans(L, L.crown));
+    await R.when(eb.show(L.eq));
+    for (const r of k.rows) await R.when(eb.set(r));
+    if (said) await said;
+    const done = CQ.T(k.done);
+    const saidDone = say(k.done, { advance: "auto", pause: 900 });
+    onSaid(done, "Both sides", () => {
+      b.glowSides(true);
+      b.flashEmblem();
+      CQ.audio.play("balance.level");
+    });
+    await saidDone;
+    b.glowSides(false);
+  }
+  // Back to the scene: the crowns back on the pans, the working gone, the view back out.
+  async function backToScene(L) {
+    await swapPans(() => setPans(L));
+    CQ.balance.setSign(L.eq);
+    await R.when(CQ.eqBoard.close());
+  }
+  // "…Tap a crown to swap it.": the left pan's crowns glow and wait for a tap (or Enter); the hand shows
+  // it if the child waits. Resolves with the crown tapped.
+  function tapCrown() {
+    const b = CQ.balance;
+    return R.when(
+      new Promise((res) => {
+        const crowns = onPan("left", "crown");
+        const offs = [];
+        const done = (it) => {
+          offs.forEach((f) => f());
+          b.clearGlow();
+          CQ.idle.disarm();
+          CQ.hand.stop();
+          res(it);
+        };
+        crowns.forEach((it) => {
+          const el = it.el;
+          const tap = (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            CQ.audio.play("ui.tap");
+            done(it);
+          };
+          const key = (e) => (e.key === "Enter" || e.key === " ") && tap(e);
+          el.classList.add("glow", "p2-tap");
+          el.setAttribute("role", "button");
+          el.setAttribute("aria-label", C().ui.tapCrown);
+          el.tabIndex = 0;
+          el.addEventListener("pointerdown", tap);
+          el.addEventListener("keydown", key);
+          offs.push(() => {
+            el.removeEventListener("pointerdown", tap);
+            el.removeEventListener("keydown", key);
+            el.classList.remove("p2-tap");
+            el.removeAttribute("role");
+            el.removeAttribute("aria-label");
+            el.tabIndex = -1;
+          });
+        });
+        CQ.idle.arm(() => {
+          const c = crowns.find((it) => it.el.isConnected);
+          if (c) CQ.hand.tapAt(CQ.camera.toScreen(b.itemCenter(c)));
+        }, 6000);
+      })
+    );
+  }
+  // The 5 bar flies into Zippy's hands by itself ("The 5-unit bar matches.", Balance 3 solved together).
+  function handBar(v) {
+    const bar = CQ.bars.get(v);
+    CQ.bars.setVisible(true, 300);
+    return R.when(
+      new Promise((res) => {
+        CQ.Give.enable([v], (got) => {
+          CQ.Give.disable();
+          res(got);
+        });
+        CQ.Give.catch(bar);
+      })
+    );
+  }
+  // Which bar? The child gives Zippy a bar, the line says it is ready (L.ready), the child taps a crown
+  // and he swaps them. Level: he wins the crown (L.won). Tipped: the alarm wakes the guardian, the crown
+  // comes back and the bar goes home, marked Tried, and the child tries another. o.given: a bar already in
+  // his hands; o.helped: the crown was found together (no first-try fanfare).
+  async function barAndSwap(L, o) {
+    o = o || {};
+    const b = CQ.balance;
+    let misses = 0;
+    let v = o.given;
+    if (v == null && L.ask) {
+      const q = CQ.T(L.ask);
+      onSaid(q, "Which bar", () => {
+        CQ.bars.setVisible(true, 500);
+        askBars();
+      });
+      say(L.ask, { advance: "none" });
+    }
+    for (;;) {
+      if (v == null) v = await giveBar(L.bars.filter((x) => CQ.bars.get(x).state !== "tried"));
+      CQ.focus.off();
+      b.counting = false;
+      b.clearCounts();
+      say(L.ready, { vars: { v }, advance: "none" });
+      const crown = await tapCrown();
+      const { d, barItem } = await swapOnPan(v, crown);
+      if (d === 0) {
+        CQ.Give.useHeld();
+        await celebrate({ firstTry: misses === 0 && !o.helped });
+        await say(L.won, { advance: "auto" });
+        return;
+      }
+      await wakeAndUndo(v, barItem); // the alarm wakes the guardian; the bar is back on its stand, marked Tried
+      misses++;
+      CQ.track("hint_shown", { level: L.n, tier: misses });
+      sayFeedback("wrong-bar", { advance: "none" });
+      askBars();
+      v = null;
+    }
+  }
+
+  // Balance 1 (slides 5–29): the balance talked through, in the middle of the screen, then written as an
+  // equation and solved beside the working, checked, and swapped.
+  async function runB1() {
+    const L = LV().B1;
+    const z = CQ.zippy;
+    const b = CQ.balance;
+    const eb = CQ.eqBoard;
+    z.pose("curious");
+    await R.when(CQ.camera.to(LEARN_VIEW.x, LEARN_VIEW.y, LEARN_VIEW.z, 1100));
+    // just below a pan, a little out from the middle, so its words stand clear of the leaves at the post's foot
+    const under = (side) => ({ x: b.ends[side].x + (side === "left" ? -28 : 28), y: b.ends[side].y + CQ.BAL.PAN_BOTTOM * CQ.BAL.S + 50 });
+    const isCrown = (it) => it.type === "crown";
+    const isCoin = (it) => it.type === "coin";
+    const labelAt = (side, html, cls) => {
+      const p = under(side);
+      return worldLabel(html, p.x, p.y, cls);
+    };
+    // "Look! Crowns and coins on both sides.": the crowns glow on "Crowns", then the coins (and only
+    // they) on "coins", and the pans are named on "both sides" as the glow goes (the learning-section
+    // skill: one thing lit at a time)
+    const t1 = CQ.T("b1-1");
+    const said1 = say("b1-1");
+    await R.when(untilSaid(t1, "Crowns"));
+    SIDES.forEach((s) => b.glowItems(s, isCrown));
+    await R.when(untilSaid(t1, "and coins"));
+    b.clearGlow();
+    SIDES.forEach((s) => b.glowItems(s, isCoin));
+    await R.when(untilSaid(t1, "both sides"));
+    b.clearGlow();
+    let names = SIDES.map((s) => labelAt(s, C().ui[s === "left" ? "leftSide" : "rightSide"], "unit-tag"));
+    await said1;
+    // "Each crown has a mass. Let's call it x."
+    const t2 = CQ.T("b1-2");
+    const said2 = say("b1-2");
+    await R.when(untilSaid(t2, "Each crown"));
+    SIDES.forEach((s) => b.glowItems(s, isCrown));
+    look(() => SIDES.reduce((a, s) => a.concat(onPan(s, "crown").map((it) => it.el)), []));
+    await said2;
+    b.clearGlow();
+    // "Each coin weighs 1 unit. That's our clue!": one coin pops up, "1 unit" just above it
+    const coin = onPan("left", "coin").slice(-1)[0];
+    const t3 = CQ.T("b1-3");
+    const said3 = say("b1-3");
+    await R.when(untilSaid(t3, "Each coin"));
+    coin.el.classList.add("demo-pop", "glow");
+    look([coin.el]);
+    CQ.audio.play("coin.clink", { index: 3 });
+    await R.when(untilSaid(t3, "1 unit"));
+    const unit = popLabel(C().ui.unit, coin, "unit-tag"); // over the popped coin, clear of it
+    look([coin.el, unit]);
+    await said3;
+    coin.el.classList.remove("demo-pop", "glow");
+    removeLabel(unit);
+    // "Each crown has mass x.": an x over the first crown
+    const crown0 = onPan("left", "crown")[0];
+    const t4 = CQ.T("b1-4");
+    const said4 = say("b1-4");
+    await R.when(untilSaid(t4, "mass x"));
+    crown0.el.classList.add("glow");
+    const dy = -(crown0.h * CQ.BAL.S) / 2 - 34;
+    const c0 = b.itemCenter(crown0);
+    const xTag = pinLabel(worldLabel('<i class="v">x</i>', c0.x, c0.y + dy, "xlabel small"), crown0, dy);
+    look(() => [crown0.el, xTag]);
+    await said4;
+    crown0.el.classList.remove("glow");
+    // "Three crowns and two coins. That makes 3x + 2.": the left pan's crowns, then its coins (each lit
+    // alone), then 3x + 2 under it in place of "Left side", the pan still in view
+    const t5 = CQ.T("b1-5");
+    const said5 = say("b1-5");
+    look(panEls("left"));
+    await R.when(untilSaid(t5, "Three crowns"));
+    b.glowItems("left", isCrown);
+    await R.when(untilSaid(t5, "two coins"));
+    b.clearGlow();
+    b.glowItems("left", isCoin);
+    await R.when(untilSaid(t5, "makes 3x"));
+    b.clearGlow();
+    removeLabel(names[0]);
+    names[0] = labelAt("left", CQ.rich("3x + 2"), "xlabel");
+    await said5;
+    // "On this side, one crown and ten coins make x + 10." (the same, on the right)
+    const t6 = CQ.T("b1-6");
+    const said6 = say("b1-6");
+    look(panEls("right"));
+    await R.when(untilSaid(t6, "one crown"));
+    b.glowItems("right", isCrown);
+    await R.when(untilSaid(t6, "ten coins"));
+    b.clearGlow();
+    b.glowItems("right", isCoin);
+    await R.when(untilSaid(t6, "make x"));
+    b.clearGlow();
+    removeLabel(names[1]);
+    names[1] = labelAt("right", CQ.rich("x + 10"), "xlabel seven");
+    await said6;
+    // "Both sides have equal mass.": both pans glow on "Both sides"; on "equal" their glow hands over to
+    // the level beam
+    const t7 = CQ.T("b1-7");
+    const said7 = say("b1-7");
+    look(bothPans);
+    await R.when(untilSaid(t7, "Both sides"));
+    b.glowSides(true);
+    await R.when(untilSaid(t7, "equal"));
+    b.glowSides(false);
+    b.beam.classList.add("eq-lit");
+    b.flashEmblem();
+    CQ.audio.play("balance.level");
+    await said7;
+    b.glowSides(false);
+    b.beam.classList.remove("eq-lit");
+    look(null);
+    // "So, we write 3x + 2 = x + 10.": the balance goes to the left and the equation is written at the right
+    const t8 = CQ.T("b1-8");
+    const said8 = say("b1-8", { hold: 1200 });
+    names.concat(xTag).forEach(removeLabel);
+    z.pose("idle");
+    await R.when(eb.open());
+    await R.when(untilSaid(t8, "we write"));
+    await R.when(eb.show(L.eq));
+    await said8;
+    // "So, how much does one crown weigh?": the first crown, x = ? over it
+    const t9 = CQ.T("b1-9");
+    const said9 = say("b1-9");
+    await R.when(untilSaid(t9, "one crown"));
+    crown0.el.classList.add("glow");
+    const c1 = b.itemCenter(crown0);
+    const q = pinLabel(worldLabel(CQ.rich("x = ?"), c1.x, c1.y + dy, "xlabel small"), crown0, dy);
+    await said9;
+    crown0.el.classList.remove("glow");
+    removeLabel(q);
+    await solveOnBalance(L.solve);
+    await checkOnBalance(L);
+    await backToScene(L);
+    await barAndSwap(L);
+  }
+  // Balance 2 (slides 30–44): the equation from the start, beside the balance.
+  async function runB2() {
+    const L = LV().B2;
+    const eb = CQ.eqBoard;
+    const said = say(L.intro);
+    await R.when(eb.open());
+    await R.when(eb.show(L.eq));
+    await said;
+    await solveOnBalance(L.solve);
+    await checkOnBalance(L);
+    await backToScene(L);
+    await barAndSwap(L);
+  }
+  // Balance 3 (slides 45–59): the child tries a bar first, the equation under the question bar. The right
+  // bar: checked on the balance, then swapped. Another: "Not quite!", Zippy hands it back (Tried), and the
+  // balance is solved together, checked, and the 5 bar comes to his hands by itself.
+  async function runB3() {
+    const L = LV().B3;
+    const eb = CQ.eqBoard;
+    const strip = CQ.el("div", "p2-strip", CQ.ui.layer, CQ.rich(L.eq));
+    CQ.anim(strip, [{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration: 420, easing: CQ.EASE.out, keep: false });
+    const t = CQ.T(L.intro);
+    onSaid(t, "Ready", () => {
+      CQ.bars.setVisible(true, 500);
+      askBars();
+    });
+    say(L.intro, { advance: "none" });
+    const v = await giveBar(L.bars);
+    CQ.focus.off();
+    const right = v === L.crown;
+    if (!right) {
+      CQ.track("answer", { level: L.n, bar: v, correct: false });
+      CQ.answer.wrong(null);
+      CQ.grumble.stir();
+      await tossTried(v);
+      await say(L.wrong, { advance: "auto" });
+    }
+    CQ.anim(strip, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, essential: true }).then(() => strip.remove());
+    await R.when(eb.open());
+    if (!right) {
+      await R.when(eb.show(L.eq));
+      await solveOnBalance(L.solve);
+    }
+    await checkOnBalance(L);
+    await backToScene(L);
+    if (!right) await handBar(L.crown);
+    await barAndSwap(L, { given: L.crown, helped: !right });
+  }
+
+  // ------------------------------------------------------------------ PART 2: just equations (slides 60–126)
+  // Each crown is an equation, on a board of its own (js/part2.js); the board of one is handed to the next.
+  async function runEquation(i) {
+    await CQ.activityEquation(i);
+  }
+
+  // ------------------------------------------------------------------ FINALE
+  // Only the jungle and Zippy dancing (js/activities.js): the scene fades away round him
+  async function runFinale() {
+    CQ.track("game_complete", {});
+    await CQ.activityFinale();
+  }
+
+  const STEPS = {
+    intro: runIntro,
+    B1: runB1,
+    B2: runB2,
+    B3: runB3,
+    Q1: () => runEquation(0),
+    Q2: () => runEquation(1),
+    Q3: () => runEquation(2),
+    Q4: () => runEquation(3),
+    Q5: () => runEquation(4),
+    finale: runFinale,
+  };
+  CQ.flow.ORDER = ORDER;
+})();

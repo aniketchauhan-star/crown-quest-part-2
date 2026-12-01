@@ -1,0 +1,225 @@
+/*
+ * Zippy's Crown Quest, Part 2 ("The Balanced Treasure"): the styles of what Part 2 adds (js/part2.js and
+ * the balances in js/flow.js). Everything else is in styles.css. Motion is transform and opacity only.
+ */
+
+/* ------------------------------------------------------------------ intro: "Look at all those crowns!" */
+/* (over the balance's middle, CQ.L.BX: clear of Zippy hanging at the left, x 360–525) */
+.p2-shelf {
+  position: absolute;
+  left: 1085px;
+  top: 205px;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  z-index: 30;
+  pointer-events: none;
+}
+.p2-shelf-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 36px;
+  padding: 0 46px 20px;
+}
+.p2-shelf-crown {
+  width: 150px;
+  height: auto;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.35));
+}
+/* a wooden shelf under each row of crowns */
+.p2-plank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  z-index: -1;
+  border: 4px solid var(--wood-rim);
+  border-radius: 10px;
+  background: linear-gradient(var(--wood), var(--wood-d));
+  box-shadow: 0 10px 14px rgba(0, 0, 0, 0.35);
+  transform-origin: 50% 50%;
+}
+
+/* ------------------------------------------------------------------ Balance 3: the equation above the balance */
+.p2-strip {
+  position: absolute;
+  left: 1085px; /* the balance's middle (CQ.L.BX) */
+  top: 222px;
+  translate: -50% -50%;
+  font: 800 78px/1.1 var(--font);
+  color: var(--scene-ink);
+  text-shadow: var(--scene-line);
+  white-space: nowrap;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ a crown to tap ("Tap a crown to swap it.") */
+.pan-item.p2-tap {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pan-item.p2-tap:focus-visible {
+  outline: 6px solid var(--focus);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+/* ------------------------------------------------------------------ the Choose box of a blank
+   Part 1's answer box and its golden tiles (asked 2026-11-30: "make this like part 1 drop down its look
+   bad"; js/part2.js, CQ.choose, and js/tiles.js): the dashed box with its ?, the gold arrow nodding under
+   it, the tiles that drop out of it, are Part 1's (styles.css: .pr-box, .nt-*). Here only what Part 2
+   adds: the row of tiles floats under the box in the screen's own layer, and a tile is as wide as its
+   answer (3x + 6, 0.2x + 24): Part 1's golden tile cut down its middle, its two halves at the tile's ends
+   and the picture's own middle (its colours, top to bottom, measured on it) running between them, so a
+   short answer's tile is Part 1's exactly and a long one's only grows longer, its corners and rim kept. */
+.p2-tiles {
+  position: absolute;
+  z-index: 60;
+  pointer-events: auto;
+}
+/* the box takes its tap wherever it stands (the balances' equation board beside the balance takes none) */
+.p2-box {
+  pointer-events: auto;
+}
+.p2-tiles .nt-slot {
+  width: auto;
+  min-width: 124px;
+}
+.p2-tiles .nt-tile {
+  position: relative;
+  inset: auto;
+  min-width: 124px;
+  height: 100%;
+  padding: 8px 30px 0;
+  background: linear-gradient(
+      transparent 2.5%,
+      #311000 2.5%,
+      #3a1500 5.4%,
+      #ffe417 6.8%,
+      #f6df46 12.1%,
+      #fff67f 12.9%,
+      #fbee63 15.9%,
+      #fcdd25 17%,
+      #fcdd25 34%,
+      #fdcd10 48.5%,
+      #fbc307 75.8%,
+      #ffd31f 84.8%,
+      #c24d00 86.4%,
+      #c16100 90.2%,
+      #faa500 91.7%,
+      #f6b026 93.2%,
+      #260300 94.7%,
+      #3a1400 97%,
+      transparent 98.5%
+    )
+    center / calc(100% - 100px) 100% no-repeat;
+}
+.p2-tiles .nt-tile::before,
+.p2-tiles .nt-tile::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 62px;
+  z-index: -1;
+  background: url(assets/elements/tile.webp) no-repeat;
+  background-size: 124px 100%;
+  pointer-events: none;
+}
+.p2-tiles .nt-tile::before {
+  left: 0;
+  background-position: left top;
+}
+.p2-tiles .nt-tile::after {
+  right: 0;
+  background-position: right top;
+}
+/* (its answer is one piece: the tile centres it) */
+.nt-face {
+  white-space: nowrap;
+}
+.p2-tiles .nt-tile .frac {
+  font-size: 0.62em;
+}
+/* the answer chosen, standing in the row in the box's place */
+.p2-ans {
+  display: inline-block;
+}
+
+/* ------------------------------------------------------------------ just equations: the board */
+.p2-board .p2-main {
+  position: absolute;
+  inset: 30px 40px 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+}
+.p2-work {
+  font-size: 80px; /* (js/part2.js sizes it to fit the rows) */
+}
+/* the strip kept free under the rows for a Choose box's answer tiles while an equation is worked through
+   (js/part2.js, ROOM: this and the column's gap over it) */
+.p2-room {
+  flex: none;
+  height: 140px;
+}
+/* a blank in a row, before its Choose box takes its place: the box's own width, so the row is measured
+   as wide as it will be */
+.p2-slot {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.2em;
+  border: 5px solid transparent;
+}
+/* the step being worked: teal, like the storyboard's; the steps before it step back; the equation stays bright */
+.pr-row.p2-now > * {
+  color: #7fe3f0;
+}
+.pr-row.p2-done > * {
+  opacity: 0.6;
+}
+.pr-row.p2-eq > * {
+  color: #fffaf0;
+  opacity: 1;
+}
+/* x, found: green, like Part 1's practice (over the teal of the step being worked) */
+.pr-row.final.p2-now > *,
+.pr-row.final.p2-done > * {
+  color: var(--scene-ok);
+  opacity: 1;
+}
+.p2-note {
+  font: 800 44px/1.2 var(--font);
+  color: #fffaf0;
+  text-align: center;
+}
+.p2-note:empty {
+  display: none;
+}
+/* the crowns won with equations, in a row at the board's foot (slide 71: the crown beside Zippy) */
+.p2-tally {
+  position: absolute;
+  left: 40px;
+  bottom: 28px;
+  display: flex;
+  gap: 12px;
+  pointer-events: none;
+}
+.p2-tally-crown {
+  width: 78px;
+  height: auto;
+  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.4));
+}
+.p2-help {
+  position: absolute;
+  right: 34px;
+  bottom: 26px;
+  min-width: 200px;
+  font-size: 44px;
+}

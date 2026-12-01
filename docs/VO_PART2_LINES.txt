@@ -1,0 +1,151 @@
+ZIPPY'S CROWN QUEST, PART 2: EVERY VOICE LINE
+==============================================
+
+86 lines, in the order the game says them (storyboard Zippy_Crown_Quest_II,
+taken from js/content.js, so each line is word for word what the screen shows).
+
+HOW TO MAKE THEM
+
+Studio:   Ai Wala Human By Aamir, tab "Batch Generation"
+          https://ai-wala-human-by-aamir-809572708022.asia-southeast1.run.app/
+Voice:    Female Teacher (Standard)
+Language: Hindi   (the words stay English, read with an Indian accent)
+Format:   .MP3
+Columns:  Text Column = text, Filename Column = filename
+Concurrency: 1 (Safest)
+
+Easiest: upload docs/VO_PART2_batch.xlsx (the same lines, one row each: filename + text),
+then Download All (.zip) and give me the zip. Each file is named by its id (vo501.mp3 ...),
+so I can put every clip on its line by itself.
+
+The studio's limit is about 48 lines per 15 minutes, so this list takes two goes
+(rows 1-45, then the rest, or Retry All Failed after a 429 "Too many requests").
+
+Paste the SPOKEN text, not the line on screen: numbers are written as English words
+and Zippy as ज़िप्पी, so the voice doesn't read a number in Hindi or say "Jippy".
+
+------------------------------------------------------------------------------
+ 1. vo501   Whoa! Look at all those crowns!
+ 2. vo502   ज़िप्पी wants to collect them. But wait!
+             (on screen: Zippy wants to collect them. But wait!)
+ 3. vo503   The guardian only allows fair swaps. Can you help ज़िप्पी?
+             (on screen: The guardian only allows fair swaps. Can you help Zippy?)
+ 4. vo504   Look! Crowns and coins on both sides.
+ 5. vo505   Each crown has a mass. Let's call it x.
+ 6. vo506   Each coin weighs one unit. That's our clue!
+             (on screen: Each coin weighs 1 unit. That's our clue!)
+ 7. vo507   Each crown has mass x.
+ 8. vo508   Three crowns and two coins. That makes three x plus two.
+             (on screen: Three crowns and two coins. That makes 3x + 2.)
+ 9. vo509   On this side, one crown and ten coins make x plus ten.
+             (on screen: On this side, one crown and ten coins make x + 10.)
+10. vo510   Both sides have equal mass.
+11. vo511   So, we write three x plus two equals x plus ten.
+             (on screen: So, we write 3x + 2 = x + 10.)
+12. vo512   So, how much does one crown weigh?
+13. vo513   A crown on each side!
+14. vo514   What if we remove one from both?
+15. vo515   Two extra coins remain.
+16. vo516   Let's remove two from each side.
+17. vo517   Let's split both sides into two equal groups.
+18. vo518   We found it! One crown weighs four units.
+             (on screen: We found it! One crown weighs 4 units.)
+19. vo519   Will the guardian accept our answer? Let's check!
+20. vo520   Both sides weigh fourteen units. It's a fair swap!
+             (on screen: Both sides weigh 14 units. It's a fair swap!)
+21. vo521   ज़िप्पी knows the mass now. Which bar should he choose?
+             (on screen: Zippy knows the mass now. Which bar should he choose?)
+22. vo522   The three-unit bar is ready. Tap a crown to swap it.
+             (on screen: The 3-unit bar is ready. Tap a crown to swap it.)
+23. vo523   The four-unit bar is ready. Tap a crown to swap it.
+             (on screen: The 4-unit bar is ready. Tap a crown to swap it.)
+24. vo524   The five-unit bar is ready. Tap a crown to swap it.
+             (on screen: The 5-unit bar is ready. Tap a crown to swap it.)
+25. vo525   The balance stays level! ज़िप्पी collects a crown!
+             (on screen: The balance stays level! Zippy collects a crown!)
+26. vo526   Another balance! Can we find this crown's mass?
+27. vo527   Two crowns appear on both sides. Let's remove these two.
+28. vo528   Now, let's remove the three coins from both sides.
+             (on screen: Now, let's remove the 3 coins from both sides.)
+29. vo529   Let's make two equal groups.
+30. vo530   The crown weighs four units.
+             (on screen: The crown weighs 4 units.)
+31. vo531   Before the swap, let's make sure it balances.
+32. vo532   Both sides weigh nineteen units. We've got it!
+             (on screen: Both sides weigh 19 units. We've got it!)
+33. vo533   Which bar will help ज़िप्पी collect this crown?
+             (on screen: Which bar will help Zippy collect this crown?)
+34. vo534   Now tap a crown to complete the swap.
+35. vo535   Another fair swap! ज़िप्पी collects the crown!
+             (on screen: Another fair swap! Zippy collects the crown!)
+36. vo536   One more crown to collect! Ready to try?
+37. vo537   Not quite! Let's work out the mass together.
+38. vo538   There's a crown on each side. Remove one from both.
+39. vo539   Now, let's remove the two coins on both sides.
+40. vo540   Two crowns remain. How can we share the coins equally?
+41. vo541   Divide both sides by two.
+42. vo542   Both sides weigh seventeen units. Our answer works!
+             (on screen: Both sides weigh 17 units. Our answer works!)
+43. vo543   The five-unit bar matches. Tap a crown to swap it.
+             (on screen: The 5-unit bar matches. Tap a crown to swap it.)
+44. vo544   Yes! Another crown for ज़िप्पी!
+             (on screen: Yes! Another crown for Zippy!)
+45. vo403   Oops! The balance tipped. Try another bar!
+             (Part 1 has this line in the man's voice; this remakes it in hers)
+46. vo545   We've used balances to find the mass. Can we do it with just equations?
+47. vo546   The guardian has another crown. Find x to make a fair swap!
+48. vo547   Not quite! Let's work through this one together.
+49. vo548   Let's work through this one together.
+50. vo549   We have x on both sides. What if we subtract two x?
+             (on screen: We have x on both sides. What if we subtract 2x?)
+51. vo550   Now, let's subtract three from both sides.
+             (on screen: Now, let's subtract 3 from both sides.)
+52. vo551   Three x remain. Let's divide both sides by three.
+53. vo552   Both sides equal thirteen. We've found the right value!
+             (on screen: Both sides equal 13. We've found the right value!)
+54. vo553   This crown comes with brackets! Can we still find x?
+55. vo554   Not quite! Let's work through the brackets together.
+56. vo555   Let's work through the brackets together.
+57. vo556   Multiply both terms inside the bracket by three.
+             (on screen: Multiply both terms inside the bracket by 3.)
+58. vo557   There's x on both sides. Let's subtract x.
+59. vo558   Now subtract six from both sides.
+60. vo559   Two x remain. Divide both sides by two.
+61. vo560   Both sides match. The guardian approves the swap!
+62. vo561   A minus sign before the bracket! Look carefully.
+63. vo562   Not quite! Multiply both terms in the bracket by minus two.
+             (on screen: Not quite! Multiply both terms in the bracket by −2.)
+64. vo563   Multiply both terms in the bracket by minus two.
+             (on screen: Multiply both terms in the bracket by −2.)
+65. vo564   Now subtract x from both sides.
+66. vo565   Remove six from both sides.
+67. vo566   Both sides equal twelve. The guardian approves!
+             (on screen: Both sides equal 12. The guardian approves!)
+68. vo567   This crown has fractions. Can we find its mass?
+69. vo568   Not quite! Let's simplify the fractions together.
+70. vo569   Let's simplify the fractions together.
+71. vo570   The denominators are three and five. Multiply both sides by fifteen.
+             (on screen: The denominators are 3 and 5. Multiply both sides by 15.)
+72. vo571   Now subtract three x from both sides.
+             (on screen: Now subtract 3x from both sides.)
+73. vo572   Add five to both sides.
+74. vo573   Both sides equal two. The guardian approves!
+             (on screen: Both sides equal 2. The guardian approves!)
+75. vo574   Decimals this time! Can we find the crown's mass?
+76. vo575   Not quite! Let's make these numbers easier to work with.
+77. vo576   Let's make these numbers easier to work with.
+78. vo577   Multiply both sides by ten to get whole-number coefficients.
+             (on screen: Multiply both sides by 10 to get whole-number coefficients.)
+79. vo578   Multiply each term on both sides by ten.
+             (on screen: Multiply each term on both sides by 10.)
+80. vo579   Now subtract two x from both sides.
+             (on screen: Now subtract 2x from both sides.)
+81. vo580   Combine the x terms. What do we get?
+82. vo581   Next, subtract twelve from both sides.
+83. vo582   Three x remain. Divide both sides by three.
+84. vo583   One last step! Choose the value of x.
+85. vo584   Both sides equal three point two. The swap is fair!
+             (on screen: Both sides equal 3.2. The swap is fair!)
+86. vo585   We did it! ज़िप्पी has collected every crown!
+             (on screen: We did it! Zippy has collected every crown!)
+------------------------------------------------------------------------------
