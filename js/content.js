@@ -194,14 +194,18 @@ window.CONTENT = {
    * each pan to begin with (crowns and 1-unit coins). bars = the three gold bars. itemScale = smaller
    * crowns so three or four fit a pan. eq = the balance's equation.
    * solve = the steps worked on the balance, beside the working, one after another, each mark on the
-   * words of its line that name it (the learning-section skill: nothing appears before it is spoken of):
-   *   say: the line; glow: { crowns: [left, right], coins: [left, right] } lit while it is said (glowOn:
-   *   from those words; otherwise as the line begins); row: written in the working (rowOn: as the voice
-   *   says those words; otherwise as the line begins); then, once the row is in, groups: both sides shared
-   *   into two equal groups (groupsOn: on those words); remove: taken off both pans (removeOn: on those
-   *   words; otherwise once the line is said); ask: a row with a blank (□) and its Choose list (options,
-   *   answer); final: that row is the answer; keepOne: once it is answered, one group stays on each pan.
-   *   A cue (…On) is an exact piece of the line's words; the mark comes as the voice begins its last word.
+   * words of its line that name it (the learning-section skill: nothing appears before it is spoken of;
+   * asked 2026-12-01: "the audio will say X, then X come"):
+   *   say: the line; glow: { crowns: [left, right], coins: [left, right] } lit on glowOn (keep: still lit
+   *   into the next line, which is about the same things); count: those lit one after another, as if
+   *   counted, on countOn (what was lit before goes off); row: written in the working on rowOn; groups: both
+   *   sides shared into two equal groups, the left pan on groupsOn and the right one on groupsRightOn;
+   *   remove: taken off both pans on removeOn (otherwise once the line is said); ask: a row with a blank
+   *   (□) and its Choose list (options, answer); final: that row is the answer; keepOne: once it is
+   *   answered, one group stays on each pan.
+   *   A cue (…On) is an exact piece of the line's words; the mark comes as the voice begins its last word
+   *   (with no cue, or one the line doesn't have, as the voice begins the line). Each mark waits for its
+   *   own words, never for the mark before it, so the row can still be being written as the pans move.
    *   (A row the storyboard shows a slide early, "3x + 2 − x = x + 10 − x" with "A crown on each side!",
    *   is written with the line that names its step, "What if we remove one from both?")
    * check = the answer put back in: a bar of x's units in each crown's place (checkOn: as the line says
@@ -212,56 +216,59 @@ window.CONTENT = {
    * tapOn = the words of `ready` on which the crowns light up and wait for the tap ("Tap a crown"), and
    * eqOn (Balance 3) = the words of its first line on which its equation is written over the balance: things
    * come one by one, each on its words (asked 2026-12-01: "show them one by one so that user can understand
-   * everything easily"). Like every cue, an exact piece of the line (change it with the line's words).
+   * everything easily"). barOn (Balance 3, worked out together) = the words of `ready` on which the 5 bar
+   * flies to Zippy's hands. levelOn / crownOn = the words of `won` on which the balance chimes level, and
+   * on which Zippy puts the crown on (the line is said as he does it, then he laughs). Like every cue, an
+   * exact piece of the line (change it with the line's words).
    */
   levels: {
     B1: {
       n: 1, crown: 4, itemScale: 0.8, bars: [3, 4, 5], eq: "3x + 2 = x + 10",
       pans: { left: { crowns: 3, coins: 2 }, right: { crowns: 1, coins: 10 } },
       solve: [
-        { say: "b1-10", glow: { crowns: [1, 1] } },
-        { say: "b1-11", glow: { crowns: [1, 1] }, row: "3x + 2 {{− x}} = x + 10 {{− x}}", rowOn: "remove one", remove: { crowns: [1, 1] }, removeOn: "from both" },
+        { say: "b1-10", glow: { crowns: [1, 1] }, glowOn: "A crown", keep: true },
+        { say: "b1-11", row: "3x + 2 {{− x}} = x + 10 {{− x}}", rowOn: "remove one", remove: { crowns: [1, 1] }, removeOn: "from both" },
         { ask: "□ + 2 = 10", options: ["4x", "2x"], answer: "2x" },
-        { say: "b1-12", glow: { coins: [2, 2] } },
-        { say: "b1-13", glow: { coins: [2, 2] }, row: "2x + 2 {{− 2}} = 10 {{− 2}}", rowOn: "remove two", remove: { coins: [2, 2] }, removeOn: "from each" },
+        { say: "b1-12", glow: { coins: [2, 2] }, glowOn: "extra coins", keep: true },
+        { say: "b1-13", row: "2x + 2 {{− 2}} = 10 {{− 2}}", rowOn: "remove two", remove: { coins: [2, 2] }, removeOn: "from each" },
         { ask: "2x = □", options: ["12", "8"], answer: "8" },
-        { say: "b1-14", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "split", groups: true, groupsOn: "two equal" },
+        { say: "b1-14", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "split", groups: true, groupsOn: "two equal", groupsRightOn: "equal groups" },
         { ask: "x = □", options: ["4", "8"], answer: "4", final: true, keepOne: true },
-        { say: "b1-15" },
+        { say: "b1-15", glow: { crowns: [1, 0] }, glowOn: "One crown", count: { coins: [0, 4] }, countOn: "weighs 4" },
       ],
       check: { say: "b1-16", checkOn: "Let's check", rows: ["LHS = 3 × 4 + 2 = 14", "RHS = 4 + 10 = 14"], done: "b1-17" },
-      ask: "b1-18", ready: "b1-ready", tapOn: "Tap a crown", won: "b1-won",
+      ask: "b1-18", ready: "b1-ready", tapOn: "Tap a crown", won: "b1-won", levelOn: "stays level", crownOn: "Zippy collects",
     },
     B2: {
       n: 2, crown: 4, itemScale: 0.7, bars: [3, 4, 5], eq: "4x + 3 = 2x + 11", intro: "b2-1",
       pans: { left: { crowns: 4, coins: 3 }, right: { crowns: 2, coins: 11 } },
       solve: [
-        { say: "b2-2", glow: { crowns: [2, 2] }, row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}", rowOn: "remove these", remove: { crowns: [2, 2] }, removeOn: "these two" },
+        { say: "b2-2", glow: { crowns: [2, 2] }, glowOn: "Two crowns", row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}", rowOn: "remove these", remove: { crowns: [2, 2] }, removeOn: "these two" },
         { ask: "□ + 3 = 11", options: ["6x", "2x"], answer: "2x" },
-        { say: "b2-3", glow: { coins: [3, 3] }, glowOn: "3 coins", row: "2x + 3 {{− 3}} = 11 {{− 3}}", rowOn: "from both", remove: { coins: [3, 3] }, removeOn: "from both" },
+        { say: "b2-3", glow: { coins: [3, 3] }, glowOn: "3 coins", row: "2x + 3 {{− 3}} = 11 {{− 3}}", rowOn: "from both", remove: { coins: [3, 3] }, removeOn: "both sides" },
         { ask: "2x = □", options: ["14", "8"], answer: "8" },
-        { say: "b2-4", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "make two", groups: true, groupsOn: "two equal" },
+        { say: "b2-4", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "make two", groups: true, groupsOn: "two equal", groupsRightOn: "equal groups" },
         { ask: "x = □", options: ["4", "8"], answer: "4", final: true, keepOne: true },
-        { say: "b2-5" },
+        { say: "b2-5", glow: { crowns: [1, 0] }, glowOn: "The crown", count: { coins: [0, 4] }, countOn: "weighs 4" },
       ],
       check: { say: "b2-6", checkOn: "make sure", rows: ["LHS = 4 × 4 + 3 = 19", "RHS = 2 × 4 + 11 = 19"], done: "b2-7" },
-      ask: "b2-8", ready: "b2-ready", tapOn: "tap a crown", won: "b2-won",
+      ask: "b2-8", ready: "b2-ready", tapOn: "tap a crown", won: "b2-won", levelOn: "fair swap", crownOn: "Zippy collects",
     },
     // the child tries a bar first (intro); a wrong one: "Not quite!" (wrong) and the balance is solved together
     B3: {
       n: 3, crown: 5, itemScale: 0.78, bars: [4, 5, 7], eq: "3x + 2 = x + 12", intro: "b3-1", eqOn: "One more crown", wrong: "b3-wrong", tryFirst: true,
       pans: { left: { crowns: 3, coins: 2 }, right: { crowns: 1, coins: 12 } },
       solve: [
-        { say: "b3-2", glow: { crowns: [1, 1] }, row: "3x + 2 {{− x}} = x + 12 {{− x}}", rowOn: "Remove one", remove: { crowns: [1, 1] }, removeOn: "from both" },
+        { say: "b3-2", glow: { crowns: [1, 1] }, glowOn: "a crown", row: "3x + 2 {{− x}} = x + 12 {{− x}}", rowOn: "Remove one", remove: { crowns: [1, 1] }, removeOn: "from both" },
         { ask: "□ + 2 = 12", options: ["4x", "2x"], answer: "2x" },
-        { say: "b3-3", glow: { coins: [2, 2] }, glowOn: "two coins", row: "2x + 2 {{− 2}} = 12 {{− 2}}", rowOn: "on both", remove: { coins: [2, 2] }, removeOn: "on both" },
+        { say: "b3-3", glow: { coins: [2, 2] }, glowOn: "two coins", row: "2x + 2 {{− 2}} = 12 {{− 2}}", rowOn: "on both", remove: { coins: [2, 2] }, removeOn: "both sides" },
         { ask: "2x = □", options: ["14", "10"], answer: "10" },
-        { say: "b3-4", groups: true, groupsOn: "share" },
-        { say: "b3-5", row: "2x {{÷ 2}} = 10 {{÷ 2}}" },
+        { say: "b3-4", glow: { crowns: [2, 0] }, glowOn: "Two crowns", groups: true, groupsOn: "share", groupsRightOn: "the coins" },
+        { say: "b3-5", row: "2x {{÷ 2}} = 10 {{÷ 2}}", rowOn: "Divide both" },
         { ask: "x = □", options: ["5", "10"], answer: "5", final: true, keepOne: true },
       ],
       check: { rows: ["3 × 5 + 2 = 5 + 12", "17 = 17"], done: "b3-6" },
-      ready: "b3-ready", tapOn: "Tap a crown", won: "b3-won",
+      ready: "b3-ready", barOn: "5-unit bar", tapOn: "Tap a crown", won: "b3-won", levelOn: "Yes", crownOn: "Another crown",
     },
   },
 
@@ -270,14 +277,18 @@ window.CONTENT = {
    * chooses x (ask: the line, choices); a wrong value works through it together (wrong: the line, then
    * steps). A step: say (its line), row (written under the rows before; rowOn: as
    * the voice says those words of the line, the ones that name the step, otherwise as the line begins),
-   * ask (a row with a blank, □, and its Choose list: options, answer), final (the answer row). done: the line
-   * as the crown is won (the crown comes on its second sentence; no "Check: …" note on the board). intro: a line before the board's first equation.
+   * ask (a row with a blank, □, and its Choose list: options, answer), final (the answer row). The first
+   * step may say the wrong line itself (say: the same key as wrong), so that its row comes on that line's
+   * words ("…Multiply both terms in the bracket by −2." writes 5x − 2x + 6 = x + 10 on "by −2"; it used to
+   * come after the line). done: the line
+   * as the crown is won (the crown comes on its second sentence; no "Check: …" note on the board). intro: a line before the board's first equation
+   * (introOn: the words on which the board comes, "just equations"; the balances are lit on "balances").
    * eqOn: the words of `ask` on which the equation is written, as the line names it ("another crown",
    * "brackets"…), not as the line begins (asked 2026-12-01: "show them one by one"); an exact piece of the line.
    */
   equations: [
     {
-      id: "Q1", intro: "q-intro", eq: "2x + 9 = 5x + 3", ask: "q1-ask", eqOn: "another crown", choices: ["−2", "2", "4"], x: "2", wrong: "q1-wrong",
+      id: "Q1", intro: "q-intro", introOn: "just equations", eq: "2x + 9 = 5x + 3", ask: "q1-ask", eqOn: "another crown", choices: ["−2", "2", "4"], x: "2", wrong: "q1-wrong",
       steps: [
         { say: "q1-1", row: "2x + 9 {{− 2x}} = 5x + 3 {{− 2x}}", rowOn: "subtract 2x" },
         { ask: "9 = □", options: ["7x + 3", "3x + 3"], answer: "3x + 3" },
@@ -304,7 +315,7 @@ window.CONTENT = {
     {
       id: "Q3", eq: "5x − 2(x − 3) = x + 10", ask: "q3-ask", eqOn: "minus sign", choices: ["−2", "2", "4"], x: "2", wrong: "q3-wrong",
       steps: [
-        { row: "5x − 2x + 6 = x + 10" },
+        { say: "q3-wrong", row: "5x − 2x + 6 = x + 10", rowOn: "by −2" },
         { ask: "□ = x + 10", options: ["3x − 6", "3x + 6"], answer: "3x + 6" },
         { say: "q3-1", row: "3x + 6 {{− x}} = x + 10 {{− x}}", rowOn: "subtract x" },
         { row: "2x + 6 = 10" },
@@ -336,7 +347,7 @@ window.CONTENT = {
         { say: "q5-1", row: "10(0.5x + 1.2) = 10(0.2x + 2.4)", rowOn: "Multiply both" },
         { say: "q5-2", ask: "5x + 12 = □", options: ["0.2x + 24", "2x + 24"], answer: "2x + 24" },
         { say: "q5-3", row: "5x + 12 {{− 2x}} = 2x + 24 {{− 2x}}", rowOn: "subtract 2x" },
-        { say: "q5-4", row: "3x + 12 = 24", rowOn: "x terms" },
+        { say: "q5-4", row: "3x + 12 = 24", rowOn: "we get" },
         { say: "q5-5", row: "3x + 12 {{− 12}} = 24 {{− 12}}", rowOn: "subtract twelve" },
         { row: "3x = 12" },
         { say: "q5-6", row: "3x {{÷ 3}} = 12 {{÷ 3}}", rowOn: "Divide both" },

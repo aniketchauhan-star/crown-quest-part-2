@@ -144,6 +144,10 @@
     CQ.audio.ambience(true);
     const lv = LV()[SCENE_OF[cp]];
     if (!carry) CQ.balance.setup(lv); // (handed over, it is already set up, in sight)
+    // (a jump made while a line had the pans lit in their sides' colours, or the level beam lit, leaves
+    // neither lit: the plates and the beam stay from one screen to the next)
+    CQ.balance.glowSides(false);
+    if (CQ.balance.beam) CQ.balance.beam.classList.remove("eq-lit");
     // a new level's crown, coins and gold bars are simply there when it begins (set up behind the fade):
     // nothing pops in by magic
     CQ.bars.setup(lv.bars);
@@ -159,8 +163,10 @@
 
   // ------------------------------------------------------------------ small helpers
   // When the voice of the line (text) gets to str, as it begins its last word (the question bar follows
-  // the voice word by word: CQ.caption.when); at once if the line doesn't have str, at the latest after
-  // 15 s, or as soon as the line has been skipped.
+  // the voice word by word: CQ.caption.when); as the voice begins the line if str is missing (or not in
+  // the line), at the latest after 15 s, or as soon as the line has been skipped. Every beat waits for
+  // its own words this way, never for the beat before it to finish (asked 2026-12-01: "the audio will
+  // say X, then X come"): the voice is the clock.
   function untilSaid(text, str) {
     return CQ.caption.when(text, str);
   }
@@ -560,16 +566,23 @@
     if (d === 0) z.pose("ooh");
     return { d, barItem };
   }
-  // The crown Zippy holds is collected: "ooh!", he lifts it up and puts it on his own head, and wears it
-  // while he celebrates and swings away.
-  async function collectCrown() {
+  // The crown Zippy holds is collected, on the words of the level's line that name it (L.won, asked
+  // 2026-12-01: "the audio will say X, then X come"; the line used to come only after all of it): on
+  // levelOn ("The balance stays level!", "Another fair swap!", "Yes!") the balance wobbles, chimes and its
+  // hub flashes, Zippy "ooh!"; on crownOn ("Zippy collects a crown!", "Another crown for Zippy!") he lifts
+  // the crown up and puts it on his own head, and wears it while he celebrates and swings away. Resolves
+  // with { said }, the line's promise (the line may still be being said).
+  async function collectCrown(L) {
     const z = CQ.zippy;
     const b = CQ.balance;
+    const text = CQ.T(L.won);
+    const said = say(L.won, { advance: "auto", pause: 300 });
+    await R.when(untilSaid(text, L.levelOn));
     b.wobble();
     CQ.audio.play("balance.level");
     b.flashEmblem();
     z.pose("ooh");
-    await R.wait(380);
+    await R.when(untilSaid(text, L.crownOn));
     z.setHeld(null); // from here on, the crown is drawn in his crown sheet
     z.pose("crownLift");
     CQ.audio.play("ui.swoosh");
@@ -586,21 +599,23 @@
     CQ.hud.crowns++;
     await R.wait(700);
     z.pose("proud");
-    await R.wait(450);
+    return { said };
   }
-  // Equal masses: celebration. He puts the crown on and laughs; the level's own line follows (barAndSwap). (Until
-  // 2026-11-19 he said "Hee hee! Sleep tight, Grumble!" after the laugh, with a snore from Grumble, and
-  // the narrator went on with "Perfect! Both weigh 7 units!" in Levels 1–3 and "It worked! Another
-  // crown collected…" in Level 8: the user asked for the Woohoo line alone.)
+  // Equal masses: celebration. The level's own line is said as he puts the crown on (collectCrown), and
+  // once it has been said he laughs. (Until 2026-12-01 he put the crown on and laughed first, and the line
+  // came after it all. Until 2026-11-19 he said "Hee hee! Sleep tight, Grumble!" after the laugh, with a
+  // snore from Grumble, and the narrator went on with "Perfect! Both weigh 7 units!" in Levels 1–3 and
+  // "It worked! Another crown collected…" in Level 8: the user asked for the Woohoo line alone.)
   // A first-try win is celebrated more (design review, 2026-11-23: "First-try success and third-try success
   // look the same. Reward first-try wins with more (stars, a bigger Zippy celebration, a coin burst)"):
   // the fanfare, a ring of stars round him, coins bursting up from the balance, and more confetti. (The
   // level's three stars under the question bar, 3 for a first try, 2 for a second, 1 after that, counted
   // in the finale, were taken off the same day: user, 2026-11-23, "remove this text and the stars".)
-  async function celebrate(o) {
+  async function celebrate(L, o) {
     o = o || {};
     const z = CQ.zippy;
-    await collectCrown(); // he puts the crown on, and keeps it on until he swings away
+    const { said } = await collectCrown(L); // he puts the crown on, and keeps it on until he swings away
+    await R.when(CQ.turn.quiet()); // (the line said: never a laugh over the voice)
     if (o.firstTry) {
       const hp = z.headPoint();
       CQ.audio.play("fanfare", { volume: 0.8 });
@@ -610,14 +625,13 @@
     }
     // He has won the crown: he laughs, in his own recorded laugh (asked 2026-11-09: "use this voice when
     // monkey win"), and only for as long as the laugh is heard (review, 2026-11-18: "Reduce the timing
-    // of Zippy's laugh when Zippy collects the crown"), then stands proud, wearing it, while the line is
-    // heard.
+    // of Zippy's laugh when Zippy collects the crown"), then stands, wearing it.
     const laugh = ((C().audio && C().audio.winLaugh) || 1.2) * 1000;
     z.pose("laugh");
     CQ.audio.play("zippy.win", { volume: 1.3 });
     CQ.fx.confetti(CQ.world.fx, 700, 420, o.firstTry ? 70 : 44);
     CQ.audio.play("confetti");
-    await R.wait(laugh);
+    await Promise.all([said, R.wait(laugh)]);
     z.pose("idle");
     CQ.track("level_complete", { level: CQ.hud.crowns });
   }
@@ -698,7 +712,7 @@
   // ------------------------------------------------------------------ INTRO (storyboard slides 2–4)
   // The jungle fades in round Grumble's snore and Zippy drops in. "Whoa! Look at all those crowns!": the
   // crowns on the balance's pans light up one after another. "The guardian only allows fair swaps. Can you
-  // help Zippy?": the light comes onto sleeping Grumble, his name beside him; on "fair" it goes and the
+  // help Zippy?": on "guardian" the light comes onto sleeping Grumble, his name beside him; on "fair" it goes and the
   // balance's two pans light up, each in its side's colour; on "swaps" the gold bars rise a moment, one
   // thing after another (asked 2026-12-01: "show them one by one"; they all came at once on "fair
   // swaps"). (Until 2026-12-01 two shelves of crowns popped up over the scene on "those crowns", with
@@ -735,9 +749,12 @@
     await oneByOne(SIDES.reduce((a, side) => a.concat(onPan(side, "crown")), []), (it) => lit1.push(it.el), CQ.PACE.each);
     await said1;
     look(null);
-    // "The guardian only allows fair swaps. Can you help Zippy?": the guardian, Grumble, in the light
+    // "The guardian only allows fair swaps. Can you help Zippy?": on "guardian", the guardian, Grumble, in
+    // the light, his name beside him, and Zippy gulps (they came as the line was asked for, before its
+    // voice had begun: asked 2026-12-01, "the audio will say X, then X come")
     const t3 = CQ.T("intro-3");
     const said3 = say("intro-3", { advance: "auto", pause: 900 });
+    await R.when(untilSaid(t3, "guardian"));
     z.pose("look");
     CQ.audio.play("zippy.gulp");
     CQ.spot.on(() => g.center(), 430, CQ.world.grumbleLayer);
@@ -813,10 +830,12 @@
   // Both sides shared into two equal groups: the crowns set a little apart, each lit in a colour of its
   // own, and each pan's coins in two piles, lit in the same two colours (as Part 1's Level 9 paired a
   // crown with its 7 bar). The balance stays level. One pan at a time: the left one, then a moment later
-  // the right one (asked 2026-12-01: "show them one by one"; both pans used to split at once).
-  async function makeGroups() {
+  // the right one (asked 2026-12-01: "show them one by one"; both pans used to split at once), on its own
+  // words when the line names it (rightWhen: "…two equal groups", "…share the coins…"), a moment after
+  // the left one at the soonest.
+  async function makeGroups(rightWhen) {
     for (const side of SIDES) {
-      if (side !== SIDES[0]) await R.wait(CQ.PACE.side);
+      if (side !== SIDES[0]) await (rightWhen ? Promise.all([rightWhen(), R.wait(CQ.PACE.side / 2)]) : R.wait(CQ.PACE.side));
       CQ.audio.play("ui.swoosh");
       glidePans(() => {
         const coins = onPan(side, "coin");
@@ -893,10 +912,15 @@
   }
   // The steps of a balance's solving (content.js, levels: solve), each mark on the words that name it
   // (the learning-section skill: "a mark lands as the line that names it is said, never a beat earlier";
-  // "one thing at a time"): what the line is about lights up (on glowOn, or as the line begins), its row
-  // of working is written (on rowOn, or as the line begins), and only once the row is in does the balance
-  // do what the row says, on its own words: both sides shared into two groups (groupsOn), or the same
-  // taken off both pans (removeOn; with none, once the line is said). One beat after another.
+  // "one thing at a time"): what the line is about lights up (glowOn), things are counted (countOn), its
+  // row of working is written (rowOn), both sides are shared into two groups (groupsOn, the right pan on
+  // groupsRightOn), the same is taken off both pans (removeOn; with none, once the line is said). Each
+  // beat waits for its own words and nothing else (asked 2026-12-01: "the audio will say X, then X come";
+  // until then the balance waited for the row to be written, so "…remove one from both?" took the crowns
+  // off a second after the line had ended, and a beat with no words came before the voice had begun).
+  // Words close together bring their things close together: the row writes on while the pans move. What
+  // a step lights goes off as the next thing is named, or as the step ends (keep: it stays lit into the
+  // next line, which is about the same things: "A crown on each side!" / "What if we remove one…").
   async function solveOnBalance(steps) {
     const eb = CQ.eqBoard;
     const b = CQ.balance;
@@ -908,30 +932,37 @@
       }
       const text = CQ.T(st.say);
       const said = say(st.say, { advance: "auto", pause: 450 });
-      const on = (str) => (str ? R.when(untilSaid(text, str)) : null);
-      if (st.glow) {
-        await on(st.glowOn);
-        glowThings(st.glow);
-      }
-      if (st.row) {
-        await on(st.rowOn);
-        await R.when(eb.set(st.row));
-      }
-      if (st.groups) {
-        await on(st.groupsOn);
-        await makeGroups();
-      }
-      if (st.remove && st.removeOn) {
-        await on(st.removeOn);
-        b.clearGlow();
-        await takeOff(thingsOf(st.remove));
-      }
-      await said;
+      const on = (str) => R.when(untilSaid(text, str)); // (no words: as the voice begins the line)
+      const beats = [said];
+      const beat = (str, fn) => beats.push(on(str).then(fn));
+      if (st.glow)
+        beat(st.glowOn, () => {
+          b.clearGlow();
+          glowThings(st.glow);
+        });
+      if (st.count)
+        beat(st.countOn, () => {
+          b.clearGlow();
+          const list = thingsOf(st.count);
+          return oneByOne(list, lightUp, list.length > 5 ? CQ.PACE.count : CQ.PACE.each);
+        });
+      if (st.row) beat(st.rowOn, () => R.when(eb.set(st.row)));
+      if (st.groups)
+        beat(st.groupsOn, () => {
+          b.clearGlow();
+          return makeGroups(st.groupsRightOn ? () => on(st.groupsRightOn) : null);
+        });
+      if (st.remove && st.removeOn)
+        beat(st.removeOn, () => {
+          b.clearGlow();
+          return takeOff(thingsOf(st.remove));
+        });
+      await Promise.all(beats);
       if (st.remove && !st.removeOn) {
         b.clearGlow();
         await takeOff(thingsOf(st.remove));
       }
-      b.clearGlow();
+      if (!st.keep) b.clearGlow();
     }
   }
   // A pan's crowns, one after another, each making way for a gold bar of x's units (the check: x = 4 put
@@ -1077,8 +1108,9 @@
   }
   // Which bar? The child gives Zippy a bar, the line says it is ready (L.ready), the child taps a crown
   // and he swaps them. Level: he wins the crown (L.won). Tipped: the alarm wakes the guardian, the crown
-  // comes back and the bar goes home, marked Tried, and the child tries another. o.given: a bar already in
-  // his hands; o.helped: the crown was found together (no first-try fanfare).
+  // comes back and the bar goes home, marked Tried, and the child tries another. o.given: the bar to swap
+  // (already in his hands, or, with o.hand, flying to them as L.ready names it); o.helped: the crown was
+  // found together (no first-try fanfare).
   async function barAndSwap(L, o) {
     o = o || {};
     const b = CQ.balance;
@@ -1092,28 +1124,36 @@
       });
       say(L.ask, { advance: "none" });
     }
+    let hand = !!o.hand;
     for (;;) {
       if (v == null) v = await giveBar(L.bars.filter((x) => CQ.bars.get(x).state !== "tried"));
       CQ.focus.off();
       b.counting = false;
       b.clearCounts();
+      const ready = CQ.T(L.ready, { v });
       say(L.ready, { vars: { v }, advance: "none" });
+      // o.hand (Balance 3 worked out together): the bar flies to his hands by itself as the line names it
+      // (barOn: "The 5-unit bar…"; until 2026-12-01 it came before the line)
+      const caught = hand ? R.when(untilSaid(ready, L.barOn)).then(() => handBar(v)) : null;
+      hand = false;
       // the crowns light up, waiting for the tap, as the line asks for it ("…Tap a crown…": tapOn), not
       // while it is still saying the bar is ready (asked 2026-12-01: "show them one by one")
-      await R.when(untilSaid(CQ.T(L.ready, { v }), L.tapOn));
+      await R.when(untilSaid(ready, L.tapOn));
+      if (caught) await caught;
       const crown = await tapCrown();
       const { d, barItem } = await swapOnPan(v, crown);
       if (d === 0) {
         CQ.Give.useHeld();
-        await celebrate({ firstTry: misses === 0 && !o.helped });
-        await say(L.won, { advance: "auto" });
+        await celebrate(L, { firstTry: misses === 0 && !o.helped }); // (with the level's line, L.won)
         return;
       }
       await wakeAndUndo(v, barItem); // the alarm wakes the guardian; the bar is back on its stand, marked Tried
       misses++;
       CQ.track("hint_shown", { level: L.n, tier: misses });
+      // "Oops! The balance tipped. Try another bar!": the bars come into the light as it says "another
+      // bar" (they used to as the line was asked for, before its voice)
+      onSaid(CQ.T("wrong-bar"), "another bar", askBars);
       sayFeedback("wrong-bar", { advance: "none" });
-      askBars();
       v = null;
     }
   }
@@ -1156,14 +1196,24 @@
     const names = [];
     await oneByOne(SIDES, (s) => names.push(labelAt(s, C().ui[s === "left" ? "leftSide" : "rightSide"], "unit-tag")), CQ.PACE.side);
     await said1;
-    // "Each crown has a mass. Let's call it x.": on "Each crown" the crowns light up one after another
+    // "Each crown has a mass. Let's call it x.": on "Each crown" the crowns light up one after another;
+    // on "x" the first crown alone is lit, with an x over it (nothing came with "x" until 2026-12-01:
+    // "the audio will say X, then X come"), as a coin is shown with its "1 unit" next
+    const crown0 = onPan("left", "crown")[0];
+    const dy = -(crown0.h * CQ.BAL.S) / 2 - 34; // (a label over a crown, clear of it)
     const t2 = CQ.T("b1-2");
     const said2 = say("b1-2");
     await R.when(untilSaid(t2, "Each crown"));
     look(() => []);
     await oneByOne(crownsOf(), lightUp, CQ.PACE.each);
+    await R.when(untilSaid(t2, "call it x"));
+    b.clearGlow();
+    crown0.el.classList.add("glow");
+    const c0 = b.itemCenter(crown0);
+    const xName = pinLabel(worldLabel(CQ.rich("x"), c0.x, c0.y + dy, "xlabel small"), crown0, dy);
     await said2;
     b.clearGlow();
+    removeLabel(xName);
     // "Each coin weighs 1 unit. That's our clue!": one coin pops up, "1 unit" just above it
     const coin = onPan("left", "coin").slice(-1)[0];
     const t3 = CQ.T("b1-3");
@@ -1182,8 +1232,6 @@
     // three, then the right pan's one), each crown lit as its x comes and the one before going back to
     // plain (it used to be the first crown's x alone). The x stands on the plate's front, just under its
     // crown: over the crowns, between the ropes, there is room for only one label (two x's ran together)
-    const crown0 = onPan("left", "crown")[0];
-    const dy = -(crown0.h * CQ.BAL.S) / 2 - 34;
     const dyUnder = (crown0.h * CQ.BAL.S) / 2 + 30;
     const xTags = [];
     const t4 = CQ.T("b1-4");
@@ -1225,13 +1273,18 @@
     names[0].more();
     await said5;
     b.clearGlow();
-    // "On this side, one crown and ten coins make x + 10.": the same on the right pan, its ten coins
+    // "On this side, one crown and ten coins make x + 10.": on "this side" the right pan lights up in its
+    // side's colour (nothing came with it until 2026-12-01: "the audio will say X, then X come"); then
+    // the same as on the left pan, its name going as its crown lights up on "one crown", its ten coins
     // counted one after another (quicker), then "x" with its crown and "+ 10" with its coins
     const t6 = CQ.T("b1-6");
     const said6 = say("b1-6");
     look(() => []);
-    removeLabel(names[1]);
+    await R.when(untilSaid(t6, "this side"));
+    b.glowSides(true, "right");
     await R.when(untilSaid(t6, "one crown"));
+    b.glowSides(false);
+    removeLabel(names[1]);
     b.glowItems("right", isCrown);
     await R.when(untilSaid(t6, "ten coins"));
     b.clearGlow();
@@ -1262,14 +1315,15 @@
     b.glowSides(false);
     b.beam.classList.remove("eq-lit");
     look(null);
-    // "So, we write 3x + 2 = x + 10.": the balance goes to the left and the equation is written at the right
+    // "So, we write 3x + 2 = x + 10.": the balance goes to the left, and the equation is written at the
+    // right as it is said: "3x + 2" with "3x + 2", "=" with "equals", "x + 10" with "x + 10" (CQ.writeAlong;
+    // until 2026-12-01 all of it was written while the voice was still saying "3x + 2")
     const t8 = CQ.T("b1-8");
     const said8 = say("b1-8", { hold: 1200 });
     names.concat(xTags).forEach(removeLabel);
     z.pose("idle");
     await R.when(eb.open());
-    await R.when(untilSaid(t8, "we write"));
-    await R.when(eb.show(L.eq));
+    await R.when(eb.show(L.eq, { along: t8 }));
     await said8;
     // "So, how much does one crown weigh?": the first crown, x = ? over it
     const t9 = CQ.T("b1-9");
@@ -1300,7 +1354,7 @@
     const said = say(L.intro);
     await R.when(untilSaid(t, "Another balance"));
     look(() => []);
-    await R.when(untilSaid(t, "crown's mass"));
+    await R.when(untilSaid(t, "this crown's"));
     await oneByOne(SIDES.reduce((a, s) => a.concat(onPan(s, "crown")), []), lightUp, CQ.PACE.each);
     await said;
     b.clearGlow();
@@ -1314,7 +1368,8 @@
   }
   // Balance 3 (slides 45–59): the child tries a bar first, the equation under the question bar. The right
   // bar: checked on the balance, then swapped. Another: "Not quite!", Zippy hands it back (Tried), and the
-  // balance is solved together, checked, and the 5 bar comes to his hands by itself.
+  // balance is solved together, checked, and the 5 bar comes to his hands by itself as the line says
+  // "The 5-unit bar…".
   async function runB3() {
     const L = LV().B3;
     const eb = CQ.eqBoard;
@@ -1352,8 +1407,7 @@
     }
     await checkOnBalance(L);
     await backToScene(L);
-    if (!right) await handBar(L.crown);
-    await barAndSwap(L, { given: L.crown, helped: !right });
+    await barAndSwap(L, { given: L.crown, helped: !right, hand: !right });
   }
 
   // ------------------------------------------------------------------ PART 2: just equations (slides 60–126)

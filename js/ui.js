@@ -221,9 +221,14 @@
   // "seven", "LHS" is "L H S", "=" is "equals"), about a fifth of a second each, and a pause after a full
   // stop or a comma. For a line read by the device voice when it doesn't say where it is, and for a line
   // shown without a voice. (The recordings have their own word timings: tools/vo_timing.py, which works
-  // them out the same way when it has to guess.) The device voice's own speed is learnt as it speaks.
+  // them out the same way when it has to guess.) The device voice's own speed is learnt as it speaks,
+  // from each line it says in full (a line cut short, skipped on, would teach it a speed it never had),
+  // the first line it says counting for more, and it is kept for the next time (CQ.store, "voiceUnit"):
+  // a voice that doesn't say where it is (Chrome's Google voices, on a Chromebook) has its first lines'
+  // things come on their words too, not up to half a second early, as with the guess it began from.
   CQ.voiceTime = {
-    unit: 0.2, // s per unit
+    unit: 0.2, // s per unit (the guess, until the device voice has been heard: see below)
+    learnt: 0, // lines it has been learnt from (1: as good as learnt, from the speed kept last time)
     ones: "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "),
     tens: "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" "),
     numberWords(n) {
@@ -295,16 +300,26 @@
       out.end = t;
       return out;
     },
-    // the device voice took secs to say text: its speed, learnt a little at a time
+    // the device voice took secs to say all of text: its speed, learnt a little at a time (the first
+    // line, while the speed is still the guess, counts for more)
     learn(text, secs) {
       const words = String(text).trim().split(/\s+/);
       const units = words.reduce((u, w) => u + this.weight(w), 0);
       const pauses = words.reduce((p, w) => p + this.pauseAfter(w), 0);
       if (!(units > 3) || !(secs > 0.5)) return;
       const u = (secs - pauses) / units;
-      this.unit = CQ.clamp(0.7 * this.unit + 0.3 * u, 0.12, 0.4);
+      const k = this.learnt++ ? 0.3 : 0.6;
+      this.unit = CQ.clamp((1 - k) * this.unit + k * u, 0.12, 0.4);
+      CQ.store.set("voiceUnit", Math.round(this.unit * 1000) / 1000);
     },
   };
+  (() => {
+    const kept = Number(CQ.store.get("voiceUnit", 0));
+    if (kept >= 0.12 && kept <= 0.4) {
+      CQ.voiceTime.unit = kept;
+      CQ.voiceTime.learnt = 1;
+    }
+  })();
   // The words of a line: where each starts and ends in it (split at spaces, as its timings are).
   function wordsOf(text) {
     const out = [];
@@ -627,9 +642,10 @@
       const step = () => {
         if (n !== this.line || !start) return;
         const now = performance.now();
-        // the device voice doesn't say which word it is on (some don't): by how long its words take
+        // the device voice doesn't say which word it is on (some don't): by how long its words take (with
+        // no LEAD: a guess that runs early brings things in before their words)
         if (!byWords) {
-          const T = (now - start) / 1000 + LEAD;
+          const T = (now - start) / 1000;
           let k = -1;
           while (k + 1 < plan.length && T >= plan[k + 1]) k++;
           if (k >= 0) reach(k);
@@ -654,7 +670,8 @@
           reach(toShown(ev.charIndex));
         } else if (ev.type === "end") {
           over = true;
-          if (start && pass === undefined) CQ.voiceTime.learn(text, (performance.now() - start) / 1000);
+          // (only a line said in full teaches the voice's speed: not one cut short or skipped on)
+          if (start && pass === undefined && ev.whole) CQ.voiceTime.learn(text, (performance.now() - start) / 1000);
         }
       });
     },
@@ -673,12 +690,14 @@
     },
     // Resolves when the voice of the line `text` gets to str (as it begins its last word), with that line
     // on screen (the one there now, or the next to come); or once the line has gone (skipped on); or after
-    // 15 s at the latest. At once if the line doesn't have str.
+    // 15 s at the latest. No str (or words the line doesn't have): as the voice begins the line, never
+    // before it (a line can start late: it waits for Grumble's snore to end; asked 2026-12-01, "the audio
+    // will say X, then X come": until then such a beat came as soon as the line was asked for, before its
+    // voice had begun).
     when(text, str) {
       text = String(text);
       const at = str ? text.indexOf(str) : -1;
-      if (at < 0) return Promise.resolve();
-      const target = wordAt(wordsOf(text), at + String(str).replace(/\s+$/, "").length - 1);
+      const target = at < 0 ? 0 : wordAt(wordsOf(text), at + String(str).replace(/\s+$/, "").length - 1);
       const from = this.line;
       const t0 = performance.now();
       return new Promise((res) => {
@@ -1818,9 +1837,9 @@
       await CQ.camera.to(960, 540, 1, 1300);
     },
     // The first row of the working (a fresh board).
-    show(text) {
+    show(text, opts) {
       this.el.innerHTML = "";
-      return this.set(text);
+      return this.set(text, opts);
     },
     // The rows so far fade away together, each from how it looks now, and the board is empty (the working
     // of a balance done with, before its check is written: one thing after another, never a blink).
@@ -1835,6 +1854,11 @@
     // showed it (asked 2026-12-01: "the LHS and RHS should same part 1… smaller than equation"): smaller,
     // starting at the equation's left edge, in its side's colour and lit as it is written; the equation
     // stays bright over it, and the side before it fades back a little (styles.css, .eb-row.side).
+    // opts.along: the text of the line being said, when it reads the row out word for word ("So, we
+    // write 3x + 2 = x + 10."): each part of the row is written as the voice says it, "3x + 2" with
+    // "3x + 2", "=" with "equals", "x + 10" with "x + 10" (CQ.writeAlong; asked 2026-12-01, "the audio will
+    // say X, then X come"), not at the pen's own pace, which had the whole row written while the voice
+    // was still saying "3x + 2".
     set(text, opts) {
       const side = (opts && opts.side) || null;
       if (this.isOpen) this.el.classList.remove("hidden");
@@ -1876,13 +1900,16 @@
           glide = 380;
         }
       });
+      const along = opts && opts.along && String(opts.along).indexOf(text) >= 0 ? String(opts.along) : null;
+      const pop = () => CQ.audio.play("ui.pop", { volume: 0.6 });
       if (glide) {
         row.style.visibility = "hidden";
         setTimeout(() => {
           row.style.visibility = "";
-          CQ.audio.play("ui.pop", { volume: 0.6 });
+          if (!along) pop();
         }, glide);
-      } else CQ.audio.play("ui.pop", { volume: 0.6 });
+      } else if (!along) pop();
+      if (along) return CQ.writeAlong(row, text, along, glide, pop); // (its pop as its first letter comes)
       return CQ.sleep(CQ.writeIn(row, glide, 55));
     },
     // A check's two sides lit together, in full ("Both sides weigh 14 units…"), or both plain (off).

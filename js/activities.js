@@ -2,7 +2,8 @@
  * Zippy's Crown Quest: the shared pieces of the boards, and the finale.
  * CQ.ASIDE, the side view of the balance (the balance at the left, the working at the right: js/ui.js,
  * CQ.eqBoard); CQ.writeIn, a row written in letter by letter (the balances' working and the equations'
- * board, js/part2.js); and the finale (Zippy dancing).
+ * board, js/part2.js), and CQ.writeAlong, a row written as the voice reads it out; and the finale (Zippy
+ * dancing).
  */
 (function () {
   "use strict";
@@ -25,10 +26,8 @@
   CQ.ASIDE = ASIDE; // (js/ui.js, CQ.eqBoard.open; js/world.js, the mirrored scene past its edge)
 
   // ------------------------------------------------------------------ writing a row in
-  // Letters of el come in one after another, as if written: from `at` ms, `each` ms apart. Returns
-  // when it will be done (ms).
-  function writeIn(el, at, each) {
-    each = each || 45;
+  // el's letters, each in a span of its own (.wch: unseen while el is .writing, until it is .on)
+  function letters(el) {
     const chars = [];
     const walk = (node) =>
       Array.from(node.childNodes).forEach((c) => {
@@ -45,6 +44,13 @@
         c.replaceWith(frag);
       });
     walk(el);
+    return chars;
+  }
+  // Letters of el come in one after another, as if written: from `at` ms, `each` ms apart. Returns
+  // when it will be done (ms).
+  function writeIn(el, at, each) {
+    each = each || 45;
+    const chars = letters(el);
     el.classList.add("writing");
     const t0 = performance.now() + (at || 0);
     let shown = 0;
@@ -59,6 +65,60 @@
     return (at || 0) + chars.length * each;
   }
   CQ.writeIn = writeIn;
+  // Letters of el come in as the voice says them: el shows `src`, which the line on screen (`line`) reads
+  // out word for word ("So, we write 3x + 2 = x + 10."), and each letter comes in as the voice begins its
+  // word of the line (CQ.caption.saidUpTo: a recording's word timings, the device voice's own word marks,
+  // or, with no voice, when a voice would say it). All of it once the line has been said or has gone, or
+  // after 15 s at the latest. From `at` ms; first(): as its first letter comes. Resolves when all of it is
+  // in. (CQ.eqBoard.set, opts.along; asked 2026-12-01: "the audio will say X, then X come".)
+  function writeAlong(el, src, line, at, first) {
+    src = String(src);
+    line = String(line);
+    const chars = letters(el);
+    el.classList.add("writing");
+    // the word of the line each letter is said in: el's letters are src's, in order (less the spaces and
+    // marks its drawing leaves out), and src stands in the line at `base`
+    const base = Math.max(0, line.indexOf(src));
+    const ends = [];
+    const re = /\S+/g;
+    let m;
+    while ((m = re.exec(line))) ends.push(m.index + m[0].length);
+    const wordAt = (i) => {
+      for (let k = 0; k < ends.length; k++) if (i < ends[k]) return k;
+      return ends.length - 1;
+    };
+    let j = 0;
+    const word = chars.map((sp) => {
+      let p = j;
+      while (p < src.length && src[p] !== sp.textContent) p++;
+      if (p >= src.length) return wordAt(base + Math.max(0, j - 1)); // (a letter src doesn't have: with the one before it)
+      j = p + 1;
+      return wordAt(base + p);
+    });
+    const t0 = performance.now() + (at || 0);
+    return new Promise((res) => {
+      let shown = 0;
+      let seen = false;
+      const step = () => {
+        if (!el.isConnected) return res();
+        const now = performance.now();
+        if (now >= t0) {
+          const here = CQ.caption.text === line;
+          if (here) seen = true;
+          const k = now - t0 > 15000 ? Infinity : here ? CQ.caption.saidUpTo() : seen ? Infinity : -1;
+          if (!shown && chars.length && word[0] <= k && first) first();
+          while (shown < chars.length && word[shown] <= k) chars[shown++].classList.add("on");
+          if (shown >= chars.length) {
+            el.classList.remove("writing");
+            return res();
+          }
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  CQ.writeAlong = writeAlong;
 
   // ------------------------------------------------------------------ Finale
   // Only the jungle and Zippy dancing (asked 2026-11-18: "nothing I want, only Zippy is dancing", the

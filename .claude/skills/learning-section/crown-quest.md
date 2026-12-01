@@ -11,7 +11,7 @@ disagree, the **standing decisions** at the end win: the user made them on revie
 | `Flow.wait / anim / once` (the scene clock) | `CQ.run` (`R.wait(ms)`, `R.when(promise)`, `R.hold(ms)`). A chapter jump or replay cancels it (`CQ.run.restart`), so every beat awaits through it |
 | `K.say(key, mood, along)` | `CQ.say(id, { advance })`: `"auto"` / `"hold"` move on by themselves; `"none"` for an instruction the child answers |
 | `K.onPhrase(key, phrase, fn)` | `onSaid(CQ.T(id), phrase, fn)` / `await R.when(untilSaid(text, phrase))` in `js/flow.js`; `CQ.caption.when(text, phrase)` elsewhere. The phrase must be an exact, case-sensitive piece of the line; it fires as the voice begins the phrase's last word (with no voice, when a voice would) |
-| Cues in the step data | `js/content.js`: balance steps `glowOn`, `rowOn`, `groupsOn`, `removeOn`, `check.checkOn`; equation steps `rowOn` |
+| Cues in the step data | `js/content.js`: balance steps `glowOn` (+ `keep`), `countOn`, `rowOn`, `groupsOn`, `groupsRightOn`, `removeOn`, `check.checkOn`; a level's `tapOn`, `barOn`, `levelOn`, `crownOn`; equation steps `rowOn`, an equation's `eqOn`, `introOn` |
 | `Beats.*`, `M.to` | `CQ.anim` (Web Animations, transform/opacity; `keep:false` hands styles back), `CQ.flip` (layout glides), `CQ.writeIn` (a row written by hand), `CQ.fly` |
 | `M.dur`, reduced motion | `CQ.motion.reduced`; `CQ.anim` shortens long tweens itself, `essential:true` keeps one that must play |
 | Eases | `CQ.EASE.out` to arrive, `.in` to leave, `.inOut` to travel, `.back` for a landing pop |
@@ -33,9 +33,15 @@ disagree, the **standing decisions** at the end win: the user made them on revie
   "3x + 2 − x = x + 10 − x" with "A crown on each side!"), the row goes with the line that names it
   ("What if we remove one from both?"). The check's gold bars arrive on "Let's check!" / "make sure"; an
   equation's check note arrives on "Both sides…" and its crown on the line's second sentence.
-- **One beat at a time.** On a balance, a step's glow, its row, then what the balance does (groups made,
-  things taken off) come one after another. Each waits for its own word, and the balance waits for the
-  row to finish.
+- **The voice is the clock** (user, 2026-12-01: "the audio will say X, then X come, then other words if
+  other words say, then come with voiceover"). On a balance, a step's glow, its row, then what the balance
+  does (groups made, things taken off) each wait for their own words and nothing else: the balance does
+  NOT wait for the row to finish (it used to, so things came off a second after the line had ended);
+  words close together bring their things close together. A beat with no cue words comes as the voice
+  begins its line, never when the line is asked for (`CQ.caption.when`: a line can wait for Grumble's
+  snore). A row the line reads out word for word ("So, we write 3x + 2 = x + 10.") is written with the
+  voice, part by part (`CQ.eqBoard.set(row, { along: lineText })`, `CQ.writeAlong`). Anything the voice
+  names should come on its words: when a line names something nothing shows, give it a beat.
 - **One by one** (user, 2026-12-01: "show them one by one so that user can understand everything easily").
   Things named together still come one after another: crowns counted on "Three crowns", an x under each
   crown (on the plate's front: over the crowns, between a pan's ropes, only one label fits), the check's crowns made bars one side at a time, the left pan's groups then the right's

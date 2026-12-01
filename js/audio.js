@@ -1747,8 +1747,9 @@
     var hub = job.hub;
     u.onstart = function () { job.started = true; if (hub) hub.emit({ type: 'start' }); };
     u.onboundary = function (e) { if (hub && (!e || !e.name || e.name === 'word')) hub.emit({ type: 'word', charIndex: e ? e.charIndex : 0 }); };
-    u.onend = function () { if (hub) hub.emit({ type: 'end' }); job.finish(true); };
-    u.onerror = function () { if (hub) hub.emit({ type: 'end' }); job.finish(false); };
+    // (whole: said to its end, not cut short: cancelSpeech finishes the job before it cancels the voice)
+    u.onend = function () { if (hub) hub.emit({ type: 'end', whole: !job.done }); job.finish(true); };
+    u.onerror = function () { if (hub) hub.emit({ type: 'end', whole: false }); job.finish(false); };
     job.utter = u; // keep a reference: Chrome drops 'end' for garbage-collected utterances
     // safety net: 'end' sometimes never fires
     var words = text.split(' ').length;

@@ -173,8 +173,20 @@
     CQ.next.showNext(false);
     let wrap = CQ.ui.overlay.querySelector(".activity.p2-eq-act.handover");
     const carried = !!wrap;
+    let intro = null; // (the line before the first board, still being said as the board comes)
     if (wrap) wrap.classList.remove("handover");
-    else wrap = newBoard(i);
+    else if (p.intro) {
+      // "We've used balances to find the mass. Can we do it with just equations?": the balance's pans
+      // light up on "balances", and the board comes on "just equations" (introOn), not before the line
+      // (asked 2026-12-01: "the audio will say X, then X come")
+      const t = CQ.T(p.intro);
+      intro = CQ.say(p.intro, { advance: "auto", pause: 500 });
+      await run.when(CQ.caption.when(t, "balances"));
+      CQ.balance.glowSides(true);
+      await run.when(CQ.caption.when(t, p.introOn));
+      CQ.balance.glowSides(false);
+      wrap = newBoard(i);
+    } else wrap = newBoard(i);
     const P = wrap.p2;
     const { main, work, rule, room, note } = P;
 
@@ -345,9 +357,8 @@
       P.split = 0; // (one column, until this one's working runs long)
       await dropRows(rowsOf());
     }
-    if (p.intro) {
-      await say(p.intro, { advance: "auto", pause: 500 });
-    }
+    if (intro) await intro;
+    else if (p.intro) await say(p.intro, { advance: "auto", pause: 500 });
     // the equation, big by itself, written as its line names it (eqOn: "another crown", "brackets",
     // "minus sign"…), not as the line begins (asked 2026-12-01: "show them one by one"); then, the line
     // said, x = Choose under it
@@ -373,7 +384,9 @@
       // (the working will come to the equation and a row for each step: half of them, the first half
       // rounded up, in the left column, should it go on in a second)
       P.split = Math.ceil((1 + p.steps.length) / 2);
-      await say(p.wrong, { advance: "auto", pause: 300 });
+      // (a first step that says the wrong line itself writes its row on that line's words: Q3's
+      // "…Multiply both terms in the bracket by −2." and 5x − 2x + 6 = x + 10 on "by −2")
+      if (!(p.steps[0] && p.steps[0].say === p.wrong)) await say(p.wrong, { advance: "auto", pause: 300 });
       for (let k = 0; k < p.steps.length; k++) {
         const st = p.steps[k];
         const last = k === p.steps.length - 1;
