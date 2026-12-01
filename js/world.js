@@ -1711,14 +1711,15 @@
       ["left", "right"].forEach((s) => this.items[s].forEach((it) => it.el.classList.remove("glow")));
     }
     // Each pan, its plate and all on it, glows in its side's colour: the left like the LHS (teal), the
-    // right like the RHS (orange). (on false: stops.)
-    glowSides(on) {
+    // right like the RHS (orange). (on false: stops. only "left" or "right": that pan alone, the other off.)
+    glowSides(on, only) {
       [
         ["left", "glow-lhs"],
         ["right", "glow-rhs"],
       ].forEach(([side, cls]) => {
         const plate = this.sides[side] && this.sides[side].g.querySelector(".bal-plate");
-        [plate, ...this.items[side].map((it) => it.el)].forEach((el) => el && el.classList.toggle(cls, on !== false));
+        const lit = on !== false && (!only || only === side);
+        [plate, ...this.items[side].map((it) => it.el)].forEach((el) => el && el.classList.toggle(cls, lit));
       });
     }
     // Set up a whole level instantly and level the beam.

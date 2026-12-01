@@ -831,7 +831,7 @@
     const row = eb.el.lastElementChild;
     // (the row as wide as it will be once answered, so its = stays under the others)
     row.eqText = st.ask.replace("□", st.answer);
-    const f = eb.fit([...eb.el.children].map((r) => [r.eqText || "", r.classList.contains("final")]));
+    const f = eb.fit([...eb.el.children].map((r) => [r.eqText || "", r.classList.contains("final"), r.side]));
     eb.size = f.size;
     eb.cols(f);
     const at = [...row.querySelectorAll(".wch")].find((c) => c.textContent === "□");
@@ -878,11 +878,13 @@
       if (st.groups) {
         await on(st.groupsOn);
         makeGroups();
+      eb.lightSides(true);
       }
       if (st.remove && st.removeOn) {
         await on(st.removeOn);
         b.clearGlow();
         await takeOff(thingsOf(st.remove));
+    eb.lightSides(false);
       }
       await said;
       if (st.remove && !st.removeOn) {
@@ -895,7 +897,9 @@
   // The check (slides 25–26, 40–41, 57): the balance as it began, with a gold bar of x's units in each
   // crown's place, as the line says so (checkOn: "Let's check!"; Balance 3 has no line, so at once); then
   // the equation and the working of both sides written; then "Both sides weigh 14 units…", both pans
-  // glowing on "Both sides", the hub flashing.
+  // glowing on "Both sides", the hub flashing. A side's working (LHS = …, RHS = …) is written as Part 1's
+  // check wrote it (asked 2026-12-01): smaller than the equation, from its left edge, in the side's colour,
+  // its pan glowing in that colour as it is written; on "Both sides" both sides light up together.
   async function checkOnBalance(L) {
     const b = CQ.balance;
     const eb = CQ.eqBoard;
@@ -904,7 +908,12 @@
     if (k.say && k.checkOn) await R.when(untilSaid(CQ.T(k.say), k.checkOn));
     await swapPans(() => setPans(L, L.crown));
     await R.when(eb.show(L.eq));
-    for (const r of k.rows) await R.when(eb.set(r));
+    for (const r of k.rows) {
+      const side = /^LHS\b/.test(r) ? "lhs" : /^RHS\b/.test(r) ? "rhs" : null;
+      if (side) b.glowSides(true, side === "lhs" ? "left" : "right");
+      await R.when(eb.set(r, { side }));
+    }
+    b.glowSides(false);
     if (said) await said;
     const done = CQ.T(k.done);
     const saidDone = say(k.done, { advance: "auto", pause: 900 });
