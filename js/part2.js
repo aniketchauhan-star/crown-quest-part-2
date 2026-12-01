@@ -119,18 +119,18 @@
 
   // ------------------------------------------------------------------ just equations
   // One crown, one equation (content.js, equations[i]). The board, dark over the blurred scene like
-  // Part 1's practice, holds the working: the equation big, then x = Choose. The child chooses x, or taps
-  // Help me. Right: x = 2 in green. Wrong (or Help me): "Not quite!…" and the equation is worked through,
+  // Part 1's practice, holds the working: the equation big, then x = Choose. The child chooses x.
+  // Right: x = 2 in green. Wrong: "Not quite!…" and the equation is worked through,
   // a row at a time, each under the one before (the earlier rows step back), the child choosing in each
   // row with a blank. Solved: the working between goes, the equation and x stay with the check under
-  // them, the crown is won (it joins the row of crowns at the board's foot) and Next brings the next one.
+  // them, the crown is won (counted, not drawn on the board) and Next brings the next one.
   // The board is handed to the next equation (and the last one to the finale), so nothing flickers.
   const BASE = 80; // px: the working's size, measured
   const MIN = 34; // the smallest it is drawn (Q4's ten rows)
   const MAX = 118;
   // While a Choose box is open or still to come, a strip under the rows is kept free for its answer tiles
   // (p2.css, .p2-room, and the main column's gap over it): they drop out of the box into it, never onto
-  // the rows, the crowns at the board's foot or Help me.
+  // the rows.
   const ROOM = 140 + 34;
 
   function newBoard(i) {
@@ -143,15 +143,13 @@
     const room = CQ.el("div", "p2-room", main);
     room.hidden = true;
     const note = CQ.el("div", "p2-note", main);
-    const tally = CQ.el("div", "p2-tally", b);
-    tally.setAttribute("aria-hidden", "true");
-    for (let k = 0; k < i; k++) CQ.img("crown", "p2-tally-crown", tally); // (the crowns of the equations before)
-    const help = CQ.button("btn-wood p2-help hidden", `<span>${C().ui.help}</span>`, C().ui.help, b, () => help.onHelp && help.onHelp());
+    // (no row of won crowns on the board: asked 2026-12-01, "no need to show the crowns on this place")
+    // (no Help me button: asked 2026-12-01, "remove the help me button from entire game")
     CQ.anim(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, essential: true });
     CQ.anim(b, [{ transform: "scale(.94)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 600, easing: CQ.EASE.out, essential: true });
     CQ.audio.play("scroll.open");
     setTimeout(() => wrap.isConnected && CQ.zippy.setVisible(false), 600);
-    wrap.p2 = { b, main, work, room, note, tally, help, size: BASE, reserve: false };
+    wrap.p2 = { b, main, work, room, note, size: BASE, reserve: false };
     return wrap;
   }
 
@@ -279,18 +277,13 @@
     if (p.intro) {
       await say(p.intro, { advance: "auto", pause: 500 });
     }
-    // the equation, big by itself, as its line is said; then x = Choose under it, and Help me
+    // the equation, big by itself, as its line is said; then x = Choose under it
     say(p.ask, { advance: "none" });
     const eqRow = await addRow(p.eq, "p2-eq hero");
     await untilEnd(p.ask);
     eqRow.classList.remove("hero");
     const first = await askRow("x = □", p.choices, p.x, { once: true });
-    P.help.classList.remove("hidden");
-    CQ.anim(P.help, [{ opacity: 0, translate: "0 10px" }, { opacity: 1, translate: "0 0" }], { duration: 300, easing: CQ.EASE.out, keep: false });
-    const helped = new Promise((res) => (P.help.onHelp = () => res({ help: true })));
-    const res = await run.when(Promise.race([first.promise, helped]));
-    P.help.onHelp = null;
-    P.help.classList.add("hidden");
+    const res = await run.when(first.promise);
     let xRow = first.row;
     if (res.ok) {
       xRow.classList.add("final");
@@ -299,16 +292,11 @@
       await run.wait(900);
     } else {
       // worked through together: the x row goes, and the steps come under the equation
-      if (res.help) {
-        first.cancel();
-        CQ.audio.play("ui.tap");
-      } else {
-        CQ.track("hint_shown", { level: p.id, tier: 1 });
-        await run.wait(700);
-      }
+      CQ.track("hint_shown", { level: p.id, tier: 1 });
+      await run.wait(700);
       await dropRows([xRow]);
       xRow = null;
-      await say(res.help ? p.help : p.wrong, { advance: "auto", pause: 300 });
+      await say(p.wrong, { advance: "auto", pause: 300 });
       for (let k = 0; k < p.steps.length; k++) {
         const st = p.steps[k];
         const last = k === p.steps.length - 1;
@@ -345,34 +333,22 @@
       CQ.audio.play("confetti");
       await run.wait(700);
     }
-    // ---- solved: the working between goes; the equation, x and the check stay (slide 71)
+    // ---- solved: the working between goes; the equation and x stay (no "Check: …" line under them:
+    // asked 2026-12-01, "remove this check")
     CQ.caption.hide();
-    // (the check is in its place, unseen, while what stays is fitted: the rows leave it its room)
-    note.innerHTML = CQ.rich(p.check);
-    CQ.hideNow([note]);
     P.reserve = false; // (no more answers: the tiles' strip goes too)
     await dropRows([...work.children].filter((r) => r !== eqRow && r !== xRow));
     if (xRow) xRow.classList.remove("p2-now", "p2-done");
-    // each as the line names it (the learning-section skill): the check as it says "Both sides…", and the
-    // crown is won, popping into the row of crowns at the board's foot, as it says so (its second
-    // sentence: "We've found the right value!", "The guardian approves…")
+    // the crown is won, with its chime, as the line says so (the learning-section skill: its second
+    // sentence, "We've found the right value!", "The guardian approves…")
     const doneText = CQ.T(p.done);
     const sentences = doneText.split(/(?<=[.!?])\s+/);
     const firstWords = (s) => s.split(" ").slice(0, 2).join(" ");
     const done = say(p.done, { advance: "auto", pause: 600 });
-    await run.when(CQ.caption.when(doneText, firstWords(sentences[0])));
-    note.style.opacity = "";
-    CQ.anim(note, [{ opacity: 0, translate: "0 10px" }, { opacity: 1, translate: "0 0" }], { duration: 420, easing: CQ.EASE.out, keep: false });
     await run.when(CQ.caption.when(doneText, sentences.length > 1 ? firstWords(sentences[1]) : doneText));
-    const crown = CQ.img("crown", "p2-tally-crown", P.tally);
-    CQ.anim(crown, [{ opacity: 0, transform: "translateY(-60px) scale(1.8)" }, { opacity: 1, transform: "translateY(0) scale(1)" }], { duration: 650, easing: CQ.EASE.back, keep: false });
     CQ.audio.play("crown.sparkle");
     CQ.audio.play("correct");
     CQ.hud.crowns++;
-    setTimeout(() => {
-      const c = CQ.centerOf(crown);
-      if (c && crown.isConnected) CQ.fx.sparkle(CQ.ui.layer, c.x, c.y, 12, 90);
-    }, 420);
     await done;
     CQ.track(i === E.length - 1 ? "level_complete" : "answer", { level: p.id });
     // ---- Next: the next equation (or the finale), the board handed over to it

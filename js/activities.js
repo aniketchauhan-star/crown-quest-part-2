@@ -88,9 +88,11 @@
     // behind him, "and do this nicely"), so he is a little bigger again and fills the room between the
     // title and the button...
     y: 888, // ...and the paving under them
-    scale: 1.2,
+    // (1.2 until Part 2's own dance, 2026-12-01: drawn smaller, 0.82 times, to fit the tower of three
+    // crowns on his head, so bigger here; the top crown stays clear of the title)
+    scale: 1.35,
     beat: 250, // ms a frame: an eighth note of the finale music (120 BPM, js/audio.js)
-    still: 2, // with Reduced motion: frame 2 (fist up, laughing)
+    still: 2, // with Reduced motion: frame 2 (disco: pointing up at the sky, laughing)
     body: -270, // his middle, from his feet (stage px)
   };
   // Where the stars twinkle, from between his feet (stage px): all round him, clear of him, his raised

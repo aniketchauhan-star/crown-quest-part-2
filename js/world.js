@@ -296,9 +296,9 @@
   // A copy of his sprite sits in the background, behind the tree layer, with a soft oval mask around his
   // head (the tail and body fade away); the trunk hides the rest.
   const PEEK = {
-    frame: 7, // zippy_hold frame 7: eyes open, smiling
-    face: { x: 210, y: 300 }, // his face centre in that frame (sprite pixels)
-    mask: { x: 180, y: 278, rx: 170, ry: 125 }, // the oval kept around his head (sprite pixels)
+    frame: 7, // zippy_hold frame 7: eyes open, smiling (Part 2's sheet, 2026-12-01: "Chilling")
+    face: { x: 188, y: 282 }, // his face centre in that frame (sprite pixels)
+    mask: { x: 176, y: 252, rx: 158, ry: 118 }, // the oval kept around his head and ears (sprite pixels)
     y: 412, // stage: where his face is
     hidden: 115, // stage x of his face when he is fully behind the trunk
     out: 264, // ...and when he leans out (the trunk's edge is at x ~249 here: 150 / 300 / ~285 until the
@@ -390,7 +390,7 @@
       CQ.pos(this.rig, this.x, this.y);
       // his shadow on the ground (it stays put when he squashes, and narrows when he stands up)
       this.shadow = CQ.el("div", "grumble-shadow", this.rig);
-      const sw = window.SPRITES.grumble_sleep.w * this.k * 1.05;
+      const sw = window.SPRITES.grumble_sleep.w * this.k * 0.95; // (his sprawl on his back fills its frame)
       const sh = sw * 0.15;
       CQ.box(this.shadow, -sw / 2, -sh * 0.5, sw, sh);
       this.squash = CQ.el("div", "grumble-squash", this.rig);
@@ -408,13 +408,16 @@
         this.tapped();
       });
     }
-    // Body centre in world coordinates (for the spotlight).
+    // Body centre in world coordinates (for the spotlight). Part 2's sheets (2026-12-01): asleep he lies
+    // sprawled on his back, his middle 150 sheet pixels up from his feet; standing he is 355 pixels tall.
     center() {
-      return { x: this.x, y: this.y - (this.state === "awake" ? 200 : 111) * this.k };
+      return { x: this.x, y: this.y - (this.state === "awake" ? 180 : 150) * this.k };
     }
+    // Just over his head, for his comic words and speech bubble (sheet pixels from his anchor, at his
+    // size): asleep, over his face at the right of his sprawl; awake, over his horns.
     head() {
-      const f = this.k / 1.15; // offsets were tuned at scale 1.15
-      return this.state === "awake" ? { x: this.x + 10 * f, y: this.y - 430 * f } : { x: this.x + 95 * f, y: this.y - 215 * f };
+      const k = this.k;
+      return this.state === "awake" ? { x: this.x + 6 * k, y: this.y - 332 * k } : { x: this.x + 87 * k, y: this.y - 205 * k };
     }
     // He sleeps quietly: his breathing and his Zzz show he is asleep. He snores out loud only when
     // asked, once: when a level begins, and when the story talks about him (snore); never while a voice
@@ -449,6 +452,8 @@
           if (f === 4 || f === 8) {
             breath[3] = rec ? Math.max(900, Math.round((rec.len - rec.out) * 1000) + 150) : 900; // until it ends
             if (aloud) {
+              // frame 4: the sleep bubble on his nose bursts as he snores out (Part 2's sleep, 2026-12-01)
+              if (f === 4) CQ.audio.play("grumble.pop", { volume: this.loudVol * 0.8 });
               if (!rec) CQ.audio.play("grumble.snoreOut", { volume: this.loudVol * 0.85 });
               aloud = false;
               this.loud--;
@@ -488,20 +493,45 @@
       this.heardAt = -1e9;
       this.snoreEnd = 0;
     }
-    // A near miss: one eye opens, he mumbles, and goes back to sleep.
+    // Woken with a start (a near miss, a tap, a wrong swap): the sleep bubble bursts on his nose, he snorts
+    // and jerks. His waking sheet lies another way from his sleeping one (feet towards us: Part 2's sheets,
+    // 2026-12-01), so the jerk carries him from one pose to the other; its frame 1 is never shown.
+    jolt() {
+      CQ.audio.play("grumble.snort");
+      if (CQ.motion.reduced) return;
+      CQ.anim(this.squash, [{ transform: "scale(1, 1)" }, { transform: "scale(1.08, .88)" }, { transform: "scale(.97, 1.05)" }, { transform: "scale(1, 1)" }], {
+        duration: 280,
+        easing: "ease-out",
+      });
+    }
+    // ...and back into his sprawl when it was only a near miss: a soft squash as he flops down again
+    settle() {
+      if (CQ.motion.reduced) return;
+      CQ.anim(this.squash, [{ transform: "scale(1.05, .93)" }, { transform: "scale(1, 1)" }], { duration: 300, easing: "ease-out" });
+    }
+    // A near miss: the bubble pops, he snorts, one eye opens (who's there?), he mumbles, and back to sleep.
     async stir() {
       if (this.state !== "sleep") return;
       this.state = "stir";
       this.loud = 0; // (awake: no snore waiting)
+      this.sprite.stop();
+      this.jolt();
+      await this.sprite.play("grumble_wake", [2, 3], 150);
+      if (this.state !== "stir") return;
       CQ.audio.play("grumble.mumble");
-      const h = this.head();
-      CQ.comic(CONTENT.grumble.stir, h, { color: "purple", size: 70 });
-      await this.sprite.play("grumble_wake", [1, 2, 3, 4], 150);
+      CQ.comic(CONTENT.grumble.stir, this.head(), { color: "purple", size: 70 });
+      this.sprite.show("grumble_wake", 4);
       await CQ.sleep(1000);
-      await this.sprite.play("grumble_wake", [4, 3, 2, 1], 150);
-      if (this.state === "stir") this.sleep();
+      if (this.state !== "stir") return;
+      await this.sprite.play("grumble_wake", [4, 3, 2], 150);
+      if (this.state === "stir") {
+        this.settle();
+        this.sleep();
+      }
     }
-    // A wrong swap: wake up, pop up, roar, stand a moment, yawn and flop back to sleep.
+    // A wrong swap: the bubble pops, he snorts, both eyes pop open with his fur on end, he flails on his
+    // back like an upturned beetle and springs up (boing!), gets cross, puffs himself up with a big
+    // breath, ROARS, huffs steam with his arms crossed, stands a moment, yawns and flops back to sleep.
     // hooks.afterRoar runs while he is standing (Zippy swaps the crown back then).
     async wakeUp(hooks) {
       hooks = hooks || {};
@@ -510,11 +540,14 @@
       this.state = "awake-ing";
       this.loud = 0; // (awake: no snore waiting)
       this.sprite.stop();
-      CQ.audio.play("grumble.mumble");
-      await this.sprite.play("grumble_wake", [1, 2, 3, 4, 5, 6, 7, 8], 105);
+      this.jolt();
+      await this.sprite.play("grumble_wake", [2, 3, 4, 5, 6, 7, 8], 105, {
+        onFrame: (f) => f === 5 && CQ.audio.play("grumble.flail"),
+      });
       if (stale()) return;
       this.state = "awake";
       this.rig.classList.add("standing");
+      CQ.audio.play("grumble.boing");
       CQ.audio.play("dust.puff");
       CQ.fx.dust(CQ.world.fx, this.x, this.y - 10, 9);
       this.sprite.show("grumble_roar", 3);
@@ -526,18 +559,25 @@
       if (hooks.onStand) hooks.onStand();
       await CQ.sleep(380);
       if (stale()) return;
-      await this.sprite.play("grumble_roar", [4, 5, 6], 130);
+      // cross (4, 5), then he puffs himself up like a balloon (6), the breath in lasting until the roar
+      CQ.audio.play("grumble.inhale");
+      await this.sprite.play("grumble_roar", [4, 5], 130);
+      if (stale()) return;
+      this.sprite.show("grumble_roar", 6);
+      await CQ.sleep(450);
       if (stale()) return;
       this.sprite.show("grumble_roar", 7);
       CQ.audio.play("grumble.roar");
       CQ.audio.play("grumble.stomp");
       CQ.camera.shake(16, 650);
-      const f = this.k / 1.15;
-      CQ.comic(CONTENT.grumble.roar, { x: this.x + 30 * f, y: this.y - 200 * f }, { color: "purple", size: 88, dur: 1300 });
+      // the word at his wide-open mouth (sheet pixels from his feet)
+      CQ.comic(CONTENT.grumble.roar, { x: this.x + 20 * this.k, y: this.y - 215 * this.k }, { color: "purple", size: 88, dur: 1300 });
       if (hooks.onRoar) hooks.onRoar();
       await CQ.sleep(800);
       if (stale()) return;
+      // arms crossed, glaring, steam huffing out of his nose
       this.sprite.show("grumble_roar", 8);
+      CQ.audio.play("grumble.huff");
       await CQ.sleep(300);
       if (stale()) return;
       if (hooks.afterRoar) await hooks.afterRoar();
@@ -567,15 +607,22 @@
       if (this.state !== "sleep" || now - this.lastTap < 3500) return;
       this.lastTap = now;
       const h = this.head();
-      // Only a mumble sound and a bubble: tapping him must never cut off the narrator.
-      CQ.audio.play("grumble.mumble");
-      CQ.comic("Zzz…", h, { color: "purple", size: 54 });
+      // Only short sounds and a bubble: tapping him must never cut off the narrator. The bubble pops, he
+      // snorts, opens an eye a crack and mumbles, and sleeps on.
+      CQ.comic(CONTENT.grumble.zzz, h, { color: "purple", size: 54 });
       CQ.bubble.flash(CONTENT.grumble.tap, h, { who: "grumble" });
       this.state = "stir";
       this.loud = 0; // (awake: no snore waiting)
-      this.sprite.play("grumble_wake", [1, 2, 3, 3, 3, 2, 1], 220).then(() => {
-        if (this.state === "stir") this.sleep();
-      });
+      this.sprite.stop();
+      this.jolt();
+      this.sprite
+        .play("grumble_wake", [2, 3, 3, 3, 2], 220, { onFrame: (f, i) => i === 1 && CQ.audio.play("grumble.mumble") })
+        .then(() => {
+          if (this.state === "stir") {
+            this.settle();
+            this.sleep();
+          }
+        });
     }
   }
 
@@ -612,23 +659,25 @@
 
   // ================================================================== Zippy
   // Where Zippy's hands are, measured from the tip of his tail, in source-art pixels (scaled at use).
+  // (Part 2's sheets, measured 2026-12-01; the reach sheet is still Part 1's.)
   const HOLD_SRC = {
-    zippy_hold: { x: 75, y: 417 },
+    zippy_hold: { x: 68, y: 384 },
     zippy_reach: { x: 67, y: 489 },
-    zippy_laugh: { x: 42, y: 417 },
-    zippy_scared: { x: 42, y: 417 },
+    zippy_laugh: { x: 45, y: 330 },
+    zippy_scared: { x: 36, y: 334 },
   };
   const HOLD_OFFSET = {};
   Object.keys(HOLD_SRC).forEach((k) => {
     HOLD_OFFSET[k] = { x: HOLD_SRC[k].x * L.ZIPPY.scale, y: HOLD_SRC[k].y * L.ZIPPY.scale };
   });
-  // His swap sheet (zippy swap.png) has empty hands. grip is where his hands are in each frame, in the
-  // cut frame's own pixels (assets/zippy/swap.png): frame 1 is between his open hands (a bar comes to
-  // him there). Nothing is put in his hands on this sheet: he holds a bar with his bar sheet (zippy
-  // bar.png, below) and the crown with his crown sheet (lifted up in both hands) or, in a fright, his
-  // scared crown sheet; those sheets draw it in his fingers. Re-measure if the sheet is replaced.
+  // His swap sheet (art/zippy/swap.png) has empty hands. grip is where his hands are in each frame, in
+  // the cut frame's own pixels (assets/zippy/swap.png): frame 1 is between his cupped hands (a bar comes
+  // to him there), frame 4 his grabbing fist. Nothing is put in his hands on this sheet: he holds a bar
+  // with his bar sheet (below) and the crown with his crown sheet (hugged to his cheek) or, in a fright,
+  // his scared crown sheet; those sheets draw it in his fingers. Part 2's sheet (2026-12-01): 1 ready,
+  // 2 got it, 3 swoop, 4 swap, 5 lift, 6 ooh, 7 shh!, 8 yesss. Re-measure if the sheet is replaced.
   const SWAP = {
-    grip: [null, [243, 415], [228, 359], [244, 432], [282, 393], [166, 341], [197, 351], [291, 335], [168, 342]],
+    grip: [null, [215, 448], [180, 385], [215, 460], [222, 440], [150, 382], [195, 378], [190, 385], [190, 400]],
   };
   function swapOffset(frame) {
     const S = window.SPRITES.zippy_swap;
@@ -636,19 +685,21 @@
     return { x: (g[0] - S.ax) * L.ZIPPY.scale, y: (g[1] - S.ay) * L.ZIPPY.scale };
   }
   // After a level's last swap Zippy puts the crown on his own head and wears it while he celebrates and
-  // swings away (zippy crown.png: 1 lift it up, 2 put it on, 3 wow, 4 proud, 5 thumbs up, 6 wave,
-  // 7 laugh, 8 straighten it). Where it sits on his head, from the tip of his tail (sheet pixels):
-  const CROWN_HEAD = { x: 42, y: 160 };
+  // swings away (art/zippy/crown.png, Part 2's, 2026-12-01: 1 mine! (hugged to his cheek), 2 plonk! (it
+  // lands crooked over one eye), 3 ooh! (cross-eyed at it), 4 royal, 5 cheeky, 6 ta-ta! (a royal wave),
+  // 7 ha ha! (the crown hops), 8 oops (pushing it back up)). Where it sits on his head, from the tip of
+  // his tail (sheet pixels), for its sparkle:
+  const CROWN_HEAD = { x: 21, y: 152 };
   const CROWN_POSE = { crownLift: 1, crownOn: 2, wow: 3, proud: 4 };
-  // In frame 1 he lifts the crown up in both hands, and he holds the crown he has just won like that
-  // until he puts it on. Its centre, width and tilt (degrees, clockwise) in the cut frame's pixels: the
-  // crown he grabs from the pan flies there. Re-measure if the sheet is replaced.
-  const CROWN_LIFT = { x: 231, y: 116, w: 190, tilt: 7 };
-  // Scared after a wrong swap, the crown in his hands (zippy scared crown.png): 1 uh-oh, 2 gritted
-  // teeth, 3 side glance, 4 trembling, 5 hiding behind it, 6 gulp, 7 eek! (crown up high), 8 sheepish.
-  // Where the crown is in each frame (centre x, y and its width, in the cut frame's pixels), so it can
-  // jump back to the pan from his hands. Re-measure if the sheet is replaced.
-  const SCARED_CROWN = [null, [208, 346, 180], [203, 355, 131], [201, 361, 151], [213, 361, 95], [186, 292, 182], [194, 345, 109], [205, 161, 150], [245, 363, 120]];
+  // In frame 1 he hugs the crown to his cheek, and he holds the crown he has just won like that until he
+  // puts it on. Its centre, width and tilt (degrees, clockwise) in the cut frame's pixels: the crown he
+  // grabs from the pan flies there. (Measured by the crown's gold and the line of its three gems.)
+  const CROWN_LIFT = { x: 238, y: 302, w: 150, tilt: 15 };
+  // Caught with the crown after a wrong swap (art/zippy/scared-crown.png): 1 busted!, 2 eek grin, 3 who,
+  // me? (hidden behind his back), 4 shaky knees, 5 helmet (pulled down over his eyes), 6 gulp, 7 yikes!
+  // (flung up high), 8 sorry! (held out). Where the crown is in each frame (centre x, y and its width,
+  // in the cut frame's pixels), so it lands in his hands in frame 1 and jumps back to the pan from them.
+  const SCARED_CROWN = [null, [218, 346, 166], [198, 350, 147], [62, 354, 81], [176, 349, 154], [154, 212, 202], [193, 360, 163], [155, 140, 177], [209, 334, 149]];
   const SCARED_POSE = { crownUhOh: 1, crownTeeth: 2, crownGlance: 3, crownShake: 4, crownHide: 5, crownGulp: 6, crownEek: 7, crownSorry: 8 };
   // Holding a gold bar (zippy bar.png): his fingers hold a blank bar by its ends, and the game prints the
   // bar's number on its front face. 1 catch, 2 hold, 3 talk, 4 think, 5 show it off, 6 reach down, 7 put
@@ -1004,8 +1055,9 @@
     }
     async catchBar(value) {
       this.setHeld({ type: "bar", value });
-      this.pose("barCatch"); // his fingers close round its ends...
+      this.pose("barCatch"); // his fingers close round its ends: oof, it's heavy...
       setTimeout(() => this.poseName === "barCatch" && this.pose("hold"), 380); // ...and he holds it
+      CQ.audio.play("bar.catch"); // the gold's dull thud in his hands, under his "uh!"
       CQ.audio.play("zippy.catch");
       CQ.anim(this.body, [{ transform: "translateY(0)" }, { transform: "translateY(22px) scale(1.04,.96)" }, { transform: "translateY(0)" }], {
         duration: 360,

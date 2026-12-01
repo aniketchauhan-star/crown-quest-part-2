@@ -16,7 +16,10 @@
   CQ.L = {
     BX: 1085, // balance centre x
     PIVOT_Y: 390, // the balance's pivot (the hub's centre): its base stands on the paving, above the gold bars
-    GRUMBLE: { x: 262, y: 950, scale: 1.35 },
+    // (scale was 1.35: asked 2026-12-01, "make grumble slightly small"; x was 262 until Part 2's own sheets,
+    // the same day: asleep he lies sprawled on his back, his feet at the left, so he is further in for them
+    // to show)
+    GRUMBLE: { x: 290, y: 950, scale: 1.15 },
     // Zippy hangs by his tail from a tree root that comes down from above the screen.
     // (ax, ay) = where the root swings from (off-screen), len = root length to his tail.
     ZIPPY: { ax: 420, ay: -120, len: 236, scale: 0.72 },

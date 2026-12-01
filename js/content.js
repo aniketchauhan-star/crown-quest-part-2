@@ -85,14 +85,12 @@ window.CONTENT = {
     "q-intro": "We've used balances to find the mass. Can we do it with just equations?",
     "q1-ask": "The guardian has another crown. Find x to make a fair swap!",
     "q1-wrong": "Not quite! Let's work through this one together.",
-    "q1-help": "Let's work through this one together.",
     "q1-1": "We have x on both sides. What if we subtract 2x?",
     "q1-2": "Now, let's subtract 3 from both sides.", // (the storyboard's "Now, what can we subtract 3 from both sides?", its typo mended)
     "q1-3": "Three x remain. Let's divide both sides by three.",
     "q1-done": "Both sides equal 13. We've found the right value!",
     "q2-ask": "This crown comes with brackets! Can we still find x?",
     "q2-wrong": "Not quite! Let's work through the brackets together.",
-    "q2-help": "Let's work through the brackets together.",
     "q2-1": "Multiply both terms inside the bracket by 3.",
     "q2-2": "There's x on both sides. Let's subtract x.",
     "q2-3": "Now subtract six from both sides.",
@@ -100,14 +98,12 @@ window.CONTENT = {
     "q2-done": "Both sides match. The guardian approves the swap!",
     "q3-ask": "A minus sign before the bracket! Look carefully.",
     "q3-wrong": "Not quite! Multiply both terms in the bracket by −2.",
-    "q3-help": "Multiply both terms in the bracket by −2.",
     "q3-1": "Now subtract x from both sides.",
     "q3-2": "Remove six from both sides.",
     "q3-3": "Two x remain. Divide both sides by two.",
     "q3-done": "Both sides equal 12. The guardian approves!", // (the storyboard has no closing line here: written like the others)
     "q4-ask": "This crown has fractions. Can we find its mass?",
     "q4-wrong": "Not quite! Let's simplify the fractions together.",
-    "q4-help": "Let's simplify the fractions together.",
     "q4-1": "The denominators are 3 and 5. Multiply both sides by 15.",
     "q4-2": "Now subtract 3x from both sides.",
     "q4-3": "Add five to both sides.",
@@ -115,7 +111,6 @@ window.CONTENT = {
     "q4-done": "Both sides equal 2. The guardian approves!",
     "q5-ask": "Decimals this time! Can we find the crown's mass?",
     "q5-wrong": "Not quite! Let's make these numbers easier to work with.",
-    "q5-help": "Let's make these numbers easier to work with.",
     "q5-1": "Multiply both sides by 10 to get whole-number coefficients.",
     "q5-2": "Multiply each term on both sides by 10.",
     "q5-3": "Now subtract 2x from both sides.",
@@ -131,6 +126,7 @@ window.CONTENT = {
 
   // Grumble's noises (comic text) and his one sleepy line.
   grumble: {
+    zzz: "Zzz…", // over his head when he is tapped (shown, not spoken)
     tap: "Mmm… five more minutes…",
     stir: "HRRM?",
     roar: "GRRRUMBLE!",
@@ -154,12 +150,10 @@ window.CONTENT = {
     replay: "Play this screen again",
     unit: "1 unit",
     // Part 2: the pans named (Balance 1), the Choose box of a blank (□: Part 1's answer box with a ?, its
-    // answers golden tiles that drop out of it; chooseLabel is what screen readers call it) and the
-    // equations' Help me
+    // answers golden tiles that drop out of it; chooseLabel is what screen readers call it)
     leftSide: "Left side",
     rightSide: "Right side",
     chooseLabel: "Choose an answer",
-    help: "Help me",
     tapCrown: "Crown: tap to swap it", // (read by screen readers: a crown waiting for its tap)
     // read by screen readers only (not shown): the question bar's hear-it-again button, the gold bars ({v} = the
     // bar's number) and a Choose box's row of answers
@@ -269,16 +263,15 @@ window.CONTENT = {
 
   /*
    * Equations with no balance (js/part2.js, CQ.activityEquation): each crown is an equation. The child
-   * chooses x (ask: the line, choices); "Help me", or a wrong value, works through it together (wrong /
-   * help: the line, then steps). A step: say (its line), row (written under the rows before; rowOn: as
+   * chooses x (ask: the line, choices); a wrong value works through it together (wrong: the line, then
+   * steps). A step: say (its line), row (written under the rows before; rowOn: as
    * the voice says those words of the line, the ones that name the step, otherwise as the line begins),
-   * ask (a row with a blank, □, and its Choose list: options, answer), final (the answer row). check: the
-   * note under the answer, as done's line says "Both sides…"; done: the line as the crown is won (the
-   * crown comes on its second sentence). intro: a line before the board's first equation.
+   * ask (a row with a blank, □, and its Choose list: options, answer), final (the answer row). done: the line
+   * as the crown is won (the crown comes on its second sentence; no "Check: …" note on the board). intro: a line before the board's first equation.
    */
   equations: [
     {
-      id: "Q1", intro: "q-intro", eq: "2x + 9 = 5x + 3", ask: "q1-ask", choices: ["−2", "2", "4"], x: "2", wrong: "q1-wrong", help: "q1-help",
+      id: "Q1", intro: "q-intro", eq: "2x + 9 = 5x + 3", ask: "q1-ask", choices: ["−2", "2", "4"], x: "2", wrong: "q1-wrong",
       steps: [
         { say: "q1-1", row: "2x + 9 {{− 2x}} = 5x + 3 {{− 2x}}", rowOn: "subtract 2x" },
         { ask: "9 = □", options: ["7x + 3", "3x + 3"], answer: "3x + 3" },
@@ -287,10 +280,10 @@ window.CONTENT = {
         { say: "q1-3", row: "6 {{÷ 3}} = 3x {{÷ 3}}", rowOn: "divide both" },
         { ask: "x = □", options: ["3", "2"], answer: "2" },
       ],
-      check: "Check: 2 × 2 + 9 = 13 and 5 × 2 + 3 = 13.", done: "q1-done",
+      done: "q1-done",
     },
     {
-      id: "Q2", eq: "3(x + 2) = x + 1", ask: "q2-ask", choices: ["−5", "[[−5|2]]", "[[5|2]]"], x: "[[−5|2]]", wrong: "q2-wrong", help: "q2-help",
+      id: "Q2", eq: "3(x + 2) = x + 1", ask: "q2-ask", choices: ["−5", "[[−5|2]]", "[[5|2]]"], x: "[[−5|2]]", wrong: "q2-wrong",
       steps: [
         { say: "q2-1", row: "3x + 6 = x + 1", rowOn: "by 3" },
         { say: "q2-2", row: "3x + 6 {{− x}} = x + 1 {{− x}}", rowOn: "subtract x" },
@@ -300,10 +293,10 @@ window.CONTENT = {
         { say: "q2-4", row: "2x {{÷ 2}} = −5 {{÷ 2}}", rowOn: "Divide both" },
         { ask: "x = □", options: ["[[−5|2]]", "[[5|2]]"], answer: "[[−5|2]]" },
       ],
-      check: "Check: both sides equal [[−3|2]].", done: "q2-done",
+      done: "q2-done",
     },
     {
-      id: "Q3", eq: "5x − 2(x − 3) = x + 10", ask: "q3-ask", choices: ["−2", "2", "4"], x: "2", wrong: "q3-wrong", help: "q3-help",
+      id: "Q3", eq: "5x − 2(x − 3) = x + 10", ask: "q3-ask", choices: ["−2", "2", "4"], x: "2", wrong: "q3-wrong",
       steps: [
         { row: "5x − 2x + 6 = x + 10" },
         { ask: "□ = x + 10", options: ["3x − 6", "3x + 6"], answer: "3x + 6" },
@@ -314,10 +307,10 @@ window.CONTENT = {
         { say: "q3-3", row: "2x {{÷ 2}} = 4 {{÷ 2}}", rowOn: "Divide both" },
         { ask: "x = □", options: ["4", "2"], answer: "2" },
       ],
-      check: "Check: 5 × 2 − 2(2 − 3) = 12 and 2 + 10 = 12.", done: "q3-done",
+      done: "q3-done",
     },
     {
-      id: "Q4", eq: "[[x − 1|3]] = [[x + 3|5]]", ask: "q4-ask", choices: ["3", "7", "−7"], x: "7", wrong: "q4-wrong", help: "q4-help",
+      id: "Q4", eq: "[[x − 1|3]] = [[x + 3|5]]", ask: "q4-ask", choices: ["3", "7", "−7"], x: "7", wrong: "q4-wrong",
       steps: [
         { say: "q4-1", row: "15 × [[x − 1|3]] = 15 × [[x + 3|5]]", rowOn: "Multiply both" },
         { ask: "□(x − 1) = 3(x + 3)", options: ["3", "5"], answer: "5" },
@@ -329,10 +322,10 @@ window.CONTENT = {
         { say: "q4-4", row: "2x {{÷ 2}} = 14 {{÷ 2}}", rowOn: "Divide both" },
         { row: "x = 7", final: true },
       ],
-      check: "Check: (7 − 1) ÷ 3 = 2 and (7 + 3) ÷ 5 = 2.", done: "q4-done",
+      done: "q4-done",
     },
     {
-      id: "Q5", eq: "0.5x + 1.2 = 0.2x + 2.4", ask: "q5-ask", choices: ["−4", "4", "2"], x: "4", wrong: "q5-wrong", help: "q5-help",
+      id: "Q5", eq: "0.5x + 1.2 = 0.2x + 2.4", ask: "q5-ask", choices: ["−4", "4", "2"], x: "4", wrong: "q5-wrong",
       steps: [
         { say: "q5-1", row: "10(0.5x + 1.2) = 10(0.2x + 2.4)", rowOn: "Multiply both" },
         { say: "q5-2", ask: "5x + 12 = □", options: ["0.2x + 24", "2x + 24"], answer: "2x + 24" },
@@ -343,7 +336,7 @@ window.CONTENT = {
         { say: "q5-6", row: "3x {{÷ 3}} = 12 {{÷ 3}}", rowOn: "Divide both" },
         { say: "q5-7", ask: "x = □", options: ["3", "4"], answer: "4" },
       ],
-      check: "Check: 0.5 × 4 + 1.2 = 3.2 and 0.2 × 4 + 2.4 = 3.2.", done: "q5-done",
+      done: "q5-done",
     },
   ],
 
@@ -397,6 +390,20 @@ window.CONTENT = {
       "grumble.stomp": "assets/audio/grumble-stomp.mp3",
       "grumble.flop": "assets/audio/grumble-flop.mp3",
       "dust.puff": "assets/audio/dust-puff.mp3",
+      // the moments of Part 2's new character sheets (asked 2026-12-01: "choose a best sound effects new so
+      // they match with the new sprite sheet"), real recordings too (tools/make_sounds.py, SFX): Grumble's
+      // sleep bubble bursting, his snort as he wakes with a start, his flailing on his back, his spring up,
+      // his big breath before the roar and his huff of steam; the crown plonked on Zippy's head, pulled
+      // over his eyes like a helmet, and a heavy gold bar landing in his hands
+      "grumble.pop": "assets/audio/grumble-pop.mp3",
+      "grumble.snort": "assets/audio/grumble-snort.mp3",
+      "grumble.flail": "assets/audio/grumble-flail.mp3",
+      "grumble.boing": "assets/audio/grumble-boing.mp3",
+      "grumble.inhale": "assets/audio/grumble-inhale.mp3",
+      "grumble.huff": "assets/audio/grumble-huff.mp3",
+      "crown.plonk": "assets/audio/crown-plonk.mp3",
+      "zippy.helmet": "assets/audio/zippy-helmet.mp3",
+      "bar.catch": "assets/audio/bar-catch.mp3",
       "zippy.blink": "assets/audio/zippy-blink.mp3", // two real mouth pops, "bwip-bwip"
       "slide.up": "assets/audio/slide-up.mp3", // a real slide whistle
       "slide.down": "assets/audio/slide-down.mp3",

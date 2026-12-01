@@ -2,18 +2,18 @@
 // Sprite strips: frames sit side by side in cells of w x h; (ax, ay) is the anchor inside a cell
 // (Zippy = tip of his tail, Grumble = bottom-centre, Zippy dancing = his feet).
 window.SPRITES = {
-  grumble_sleep: { w: 371, h: 319, count: 8, ax: 184, ay: 312, src: "assets/grumble/sleep.webp" },
-  grumble_wake: { w: 363, h: 259, count: 8, ax: 183, ay: 252, src: "assets/grumble/wake.webp" },
-  grumble_roar: { w: 401, h: 433, count: 8, ax: 199, ay: 426, src: "assets/grumble/roar.webp" },
-  zippy_hold: { w: 395, h: 522, count: 8, ax: 143, ay: 6, src: "assets/zippy/hold.webp" },
+  grumble_sleep: { w: 475, h: 303, count: 8, ax: 243, ay: 296, src: "assets/grumble/sleep.webp" },
+  grumble_wake: { w: 427, h: 317, count: 8, ax: 207, ay: 310, src: "assets/grumble/wake.webp" },
+  grumble_roar: { w: 398, h: 394, count: 8, ax: 195, ay: 387, src: "assets/grumble/roar.webp" },
+  zippy_hold: { w: 358, h: 491, count: 8, ax: 167, ay: 6, src: "assets/zippy/hold.webp" },
   zippy_reach: { w: 348, h: 535, count: 8, ax: 128, ay: 6, src: "assets/zippy/reach.webp" },
-  zippy_laugh: { w: 403, h: 531, count: 8, ax: 178, ay: 6, src: "assets/zippy/laugh.webp" },
-  zippy_scared: { w: 383, h: 538, count: 8, ax: 151, ay: 6, src: "assets/zippy/scared.webp" },
-  zippy_swap: { w: 337, h: 487, count: 8, ax: 152, ay: 6, src: "assets/zippy/swap.webp" },
-  zippy_crown: { w: 335, h: 504, count: 8, ax: 117, ay: 6, src: "assets/zippy/crown.webp" },
-  zippy_scared_crown: { w: 336, h: 510, count: 8, ax: 147, ay: 6, src: "assets/zippy/scared-crown.webp" },
-  zippy_bar: { w: 363, h: 500, count: 8, ax: 146, ay: 6, src: "assets/zippy/bar.webp" },
-  zippy_dance: { w: 346, h: 461, count: 8, ax: 181, ay: 454, src: "assets/zippy/dance.webp" },
+  zippy_laugh: { w: 357, h: 496, count: 8, ax: 155, ay: 6, src: "assets/zippy/laugh.webp" },
+  zippy_scared: { w: 357, h: 497, count: 8, ax: 154, ay: 6, src: "assets/zippy/scared.webp" },
+  zippy_swap: { w: 311, h: 488, count: 8, ax: 136, ay: 6, src: "assets/zippy/swap.webp" },
+  zippy_crown: { w: 322, h: 481, count: 8, ax: 116, ay: 6, src: "assets/zippy/crown.webp" },
+  zippy_scared_crown: { w: 313, h: 487, count: 8, ax: 145, ay: 6, src: "assets/zippy/scared-crown.webp" },
+  zippy_bar: { w: 340, h: 497, count: 8, ax: 143, ay: 6, src: "assets/zippy/bar.webp" },
+  zippy_dance: { w: 320, h: 485, count: 8, ax: 153, ay: 478, src: "assets/zippy/dance.webp" },
 };
 
 window.IMAGES = {
@@ -157,76 +157,76 @@ window.GEOM = {
   },
   "zippyBar": [
     {
-      "cx": 231.0,
-      "cy": 337.0,
-      "w": 153,
-      "fx": 231.1,
-      "fy": 341.1,
-      "fh": 68.6,
-      "tilt": -0.6
-    },
-    {
-      "cx": 207.0,
-      "cy": 366.5,
-      "w": 155,
-      "fx": 207.2,
-      "fy": 369.7,
-      "fh": 67.7,
-      "tilt": -0.6
-    },
-    {
-      "cx": 209.5,
-      "cy": 367.0,
+      "cx": 164.5,
+      "cy": 378.5,
       "w": 156,
-      "fx": 209.7,
-      "fy": 370.2,
-      "fh": 67.0,
-      "tilt": -0.1
+      "fx": 166.7,
+      "fy": 384.2,
+      "fh": 73.8,
+      "tilt": 0.7
     },
     {
-      "cx": 196.0,
-      "cy": 361.0,
-      "w": 159,
-      "fx": 196.3,
-      "fy": 364.9,
-      "fh": 67.3,
-      "tilt": -1.3
+      "cx": 164.0,
+      "cy": 379.0,
+      "w": 153,
+      "fx": 165.4,
+      "fy": 383.3,
+      "fh": 57.4,
+      "tilt": -0.5
     },
     {
-      "cx": 196.5,
-      "cy": 310.5,
-      "w": 166,
-      "fx": 196.1,
-      "fy": 314.6,
-      "fh": 66.0,
-      "tilt": 0.0
+      "cx": 164.0,
+      "cy": 379.0,
+      "w": 153,
+      "fx": 165.3,
+      "fy": 383.4,
+      "fh": 57.2,
+      "tilt": -0.4
     },
     {
-      "cx": 233.0,
-      "cy": 417.0,
-      "w": 163,
-      "fx": 235.6,
-      "fy": 421.1,
-      "fh": 65.0,
-      "tilt": 0.0
+      "cx": 164.5,
+      "cy": 373.5,
+      "w": 150,
+      "fx": 165.2,
+      "fy": 378.9,
+      "fh": 72.4,
+      "tilt": 0.5
     },
     {
-      "cx": 213.5,
-      "cy": 422.0,
-      "w": 166,
-      "fx": 218.2,
-      "fy": 425.5,
-      "fh": 64.0,
-      "tilt": 0.0
+      "cx": 154.5,
+      "cy": 149.5,
+      "w": 168,
+      "fx": 155.7,
+      "fy": 155.5,
+      "fh": 77.7,
+      "tilt": 0.7
     },
     {
-      "cx": 258.5,
-      "cy": 338.0,
-      "w": 136,
-      "fx": 258.6,
-      "fy": 342.1,
-      "fh": 64.2,
-      "tilt": 4.4
+      "cx": 170.5,
+      "cy": 428.5,
+      "w": 152,
+      "fx": 172.7,
+      "fy": 433.7,
+      "fh": 72.8,
+      "tilt": 0.2
+    },
+    {
+      "cx": 180.5,
+      "cy": 434.5,
+      "w": 152,
+      "fx": 183.2,
+      "fy": 440.0,
+      "fh": 72.1,
+      "tilt": 0.6
+    },
+    {
+      "cx": 225.5,
+      "cy": 380.0,
+      "w": 150,
+      "fx": 229.1,
+      "fy": 385.2,
+      "fh": 71.5,
+      "tilt": 0.4
     }
   ]
 };

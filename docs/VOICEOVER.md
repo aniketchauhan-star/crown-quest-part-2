@@ -1,7 +1,7 @@
 # Voice-over
 
-**Part 2 (2026-12-01):** the script (`tools/vo_script.json`) is Part 2's 86 lines, in game order, the
-same list as `docs/VO_PART2_LINES.txt` (ids vo501–vo585, and vo403, "Oops! The balance tipped. Try
+**Part 2 (2026-12-01):** the script (`tools/vo_script.json`) is Part 2's 80 lines, in game order, the
+same list as `docs/VO_PART2_LINES.txt` (ids vo501–vo585, less the five "Help me" lines vo548, vo555, vo563, vo569 and vo576, taken out with the button on 2026-12-01, and vo403, "Oops! The balance tipped. Try
 another bar!", recorded for Part 1 and still used). Only vo403 has a clip so far; every other line is
 read by the device's own voice until its clip is made with Aamir's studio (`docs/VO_PART2_LINES.txt`
 says how) and built in with `python3 tools/vo_build.py <zip>`. Part 1's clips, which no Part 2 line
@@ -238,14 +238,12 @@ Since 2026-11-18 practice says only fixed lines, so every one of them can have a
 | vo545 | We've used balances to find the mass. Can we do it with just equations? | = |  | no clip yet |
 | vo546 | The guardian has another crown. Find x to make a fair swap! | = |  | no clip yet |
 | vo547 | Not quite! Let's work through this one together. | = |  | no clip yet |
-| vo548 | Let's work through this one together. | = |  | no clip yet |
 | vo549 | We have x on both sides. What if we subtract 2x? | We have x on both sides. What if we subtract two x? |  | no clip yet |
 | vo550 | Now, let's subtract 3 from both sides. | Now, let's subtract three from both sides. |  | no clip yet |
 | vo551 | Three x remain. Let's divide both sides by three. | = |  | no clip yet |
 | vo552 | Both sides equal 13. We've found the right value! | Both sides equal thirteen. We've found the right value! |  | no clip yet |
 | vo553 | This crown comes with brackets! Can we still find x? | = |  | no clip yet |
 | vo554 | Not quite! Let's work through the brackets together. | = |  | no clip yet |
-| vo555 | Let's work through the brackets together. | = |  | no clip yet |
 | vo556 | Multiply both terms inside the bracket by 3. | Multiply both terms inside the bracket by three. |  | no clip yet |
 | vo557 | There's x on both sides. Let's subtract x. | = |  | no clip yet |
 | vo558 | Now subtract six from both sides. | = |  | no clip yet |
@@ -253,20 +251,17 @@ Since 2026-11-18 practice says only fixed lines, so every one of them can have a
 | vo560 | Both sides match. The guardian approves the swap! | = |  | no clip yet |
 | vo561 | A minus sign before the bracket! Look carefully. | = |  | no clip yet |
 | vo562 | Not quite! Multiply both terms in the bracket by −2. | Not quite! Multiply both terms in the bracket by minus two. |  | no clip yet |
-| vo563 | Multiply both terms in the bracket by −2. | Multiply both terms in the bracket by minus two. |  | no clip yet |
 | vo564 | Now subtract x from both sides. | = |  | no clip yet |
 | vo565 | Remove six from both sides. | = |  | no clip yet |
 | vo566 | Both sides equal 12. The guardian approves! | Both sides equal twelve. The guardian approves! |  | no clip yet |
 | vo567 | This crown has fractions. Can we find its mass? | = |  | no clip yet |
 | vo568 | Not quite! Let's simplify the fractions together. | = |  | no clip yet |
-| vo569 | Let's simplify the fractions together. | = |  | no clip yet |
 | vo570 | The denominators are 3 and 5. Multiply both sides by 15. | The denominators are three and five. Multiply both sides by fifteen. |  | no clip yet |
 | vo571 | Now subtract 3x from both sides. | Now subtract three x from both sides. |  | no clip yet |
 | vo572 | Add five to both sides. | = |  | no clip yet |
 | vo573 | Both sides equal 2. The guardian approves! | Both sides equal two. The guardian approves! |  | no clip yet |
 | vo574 | Decimals this time! Can we find the crown's mass? | = |  | no clip yet |
 | vo575 | Not quite! Let's make these numbers easier to work with. | = |  | no clip yet |
-| vo576 | Let's make these numbers easier to work with. | = |  | no clip yet |
 | vo577 | Multiply both sides by 10 to get whole-number coefficients. | Multiply both sides by ten to get whole-number coefficients. |  | no clip yet |
 | vo578 | Multiply each term on both sides by 10. | Multiply each term on both sides by ten. |  | no clip yet |
 | vo579 | Now subtract 2x from both sides. | Now subtract two x from both sides. |  | no clip yet |

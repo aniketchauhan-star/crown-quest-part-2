@@ -137,12 +137,13 @@
   padding: 0 0.2em;
   border: 5px solid transparent;
 }
-/* the step being worked: teal, like the storyboard's; the steps before it step back; the equation stays bright */
+/* the step being worked: teal, like the storyboard's; the steps before it in the bright ink, fully seen
+   (they were at 0.6 and read grey on the blurred scene: 2026-12-01, "the text should fully visible") */
 .pr-row.p2-now > * {
   color: #7fe3f0;
 }
 .pr-row.p2-done > * {
-  opacity: 0.6;
+  opacity: 1;
 }
 .pr-row.p2-eq > * {
   color: #fffaf0;
@@ -161,25 +162,4 @@
 }
 .p2-note:empty {
   display: none;
-}
-/* the crowns won with equations, in a row at the board's foot (slide 71: the crown beside Zippy) */
-.p2-tally {
-  position: absolute;
-  left: 40px;
-  bottom: 28px;
-  display: flex;
-  gap: 12px;
-  pointer-events: none;
-}
-.p2-tally-crown {
-  width: 78px;
-  height: auto;
-  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.4));
-}
-.p2-help {
-  position: absolute;
-  right: 34px;
-  bottom: 26px;
-  min-width: 200px;
-  font-size: 44px;
 }

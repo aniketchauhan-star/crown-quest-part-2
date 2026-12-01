@@ -7,12 +7,14 @@ Prepare game assets from the designer's original PNGs in art/ (pure Python, no d
 Run from anywhere:   python3 tools/prepare_assets.py
 
 What it does
-- Character sheets (4 x 2 frames): cuts every frame out by its OWN pixels (alpha connected
-  components assigned to a grid cell by centroid), so hands / Zzz that cross the cell lines are
-  kept and neighbouring frames never bleed in. Frames are re-packed into a clean horizontal strip
-  with every frame aligned on one anchor point:
+- Character sheets (8 frames, 4 x 2, or 2 x 4 for Grumble lying down): cuts every frame out by its
+  OWN pixels (alpha connected components assigned to a grid cell by centroid), so hands / Zzz that
+  cross the cell lines are kept and neighbouring frames never bleed in. Frames are re-packed into a
+  clean horizontal strip with every frame aligned on one anchor point:
     Zippy   -> tip of his tail (he hangs from a vine by his tail)
     Grumble -> bottom-centre (he sits on the floor)
+  A sheet can also be made solid inside (ChatGPT leaves its pictures 99 % opaque) and resized (a
+  sheet drawn a little bigger than its neighbours): SHEETS, below.
 - Props: crops away empty margins and downsizes oversized images.
 - Full-screen art: re-saved as JPEG when fully opaque (much smaller), otherwise copied.
 - The background: copies the layers made by tools/make_background.py into assets/bg/jungle/
@@ -21,7 +23,8 @@ What it does
 - Writes assets/sprites.js with the sizes and anchors the game needs.
 - Then saves every picture as WebP (tools/compress_assets.py, needs cwebp), so the game loads quickly.
 
-Re-run it whenever you replace any of the original PNGs (keep the same file names and the 4 x 2 layout).
+Re-run it whenever you replace any of the original PNGs (keep the same file names and each sheet's
+layout). Only some sheets new: python3 tools/prepare_assets.py --sheet grumble_sleep (one at a time).
 """
 import json
 import math
@@ -176,9 +179,14 @@ def content_box(w, h, px, thr=8):
 
 
 # --------------------------------------------------------------------------- sprite sheets
-def split_sheet(path, anchor_mode, cols=4, rows=2):
+def split_sheet(path, anchor_mode, cols=4, rows=2, opaque_from=None, scale=1.0):
+    """opaque_from: alpha at or above this becomes fully opaque (the soft edge is kept); scale: every
+    frame resized by this much after it is cut (a sheet drawn bigger than the character's others)."""
     w, h, px = read_png(path)
     n = w * h
+    if opaque_from:
+        a3 = px[3::4]
+        px[3::4] = bytes(255 if a >= opaque_from else a for a in a3)
     alpha = px[3::4]
     solid = bytearray(1 if a > ALPHA_SOLID else 0 for a in alpha)
     label = bytearray(n)              # 0 = none, 1..cols*rows = frame number
@@ -275,7 +283,43 @@ def split_sheet(path, anchor_mode, cols=4, rows=2):
                 if label[p] == f:
                     d = (dy * strip_w + x + ox) * 4
                     strip[d:d + 4] = px[p * 4:p * 4 + 4]
+    if scale != 1.0:
+        strip_w, cell_h, strip, cell_w = resize_cells(strip_w, cell_h, strip, cell_w, count, scale)
+        ax_cell, ay_cell = round(ax_cell * scale), round(ay_cell * scale)
     return strip_w, cell_h, strip, {"w": cell_w, "h": cell_h, "count": count, "ax": ax_cell, "ay": ay_cell}
+
+
+def resize_cells(sw, sh, strip, cell_w, count, s):
+    """Every cell of a strip resized by s (bilinear, premultiplied alpha, so no dark fringes):
+    (strip width, height, pixels, cell width)."""
+    nw, nh = max(1, round(cell_w * s)), max(1, round(sh * s))
+    out_w = nw * count
+    out = bytearray(out_w * nh * 4)
+    for f in range(count):
+        ox = f * cell_w
+        for y in range(nh):
+            fy = min(max((y + 0.5) / s - 0.5, 0.0), sh - 1.0)
+            y0 = int(fy)
+            y1, ty = min(y0 + 1, sh - 1), fy - y0
+            for x in range(nw):
+                fx = min(max((x + 0.5) / s - 0.5, 0.0), cell_w - 1.0)
+                x0 = int(fx)
+                x1, tx = min(x0 + 1, cell_w - 1), fx - x0
+                r = g = b = a = 0.0
+                for yy, wy in ((y0, 1.0 - ty), (y1, ty)):
+                    for xx, wx in ((x0, 1.0 - tx), (x1, tx)):
+                        i = (yy * sw + ox + xx) * 4
+                        wa = strip[i + 3] * wx * wy
+                        if wa:
+                            r += strip[i] * wa
+                            g += strip[i + 1] * wa
+                            b += strip[i + 2] * wa
+                            a += wa
+                if a > 0.5:
+                    o = (y * out_w + f * nw + x) * 4
+                    out[o], out[o + 1], out[o + 2] = round(r / a), round(g / a), round(b / a)
+                    out[o + 3] = min(255, round(a))
+    return out_w, nh, out, nw
 
 
 # --------------------------------------------------------------------------- main
@@ -284,26 +328,39 @@ def first_existing(*names):
     return next((n for n in names if os.path.exists(os.path.join(ART, n))), names[0])
 
 
+# Part 2's own sheets (2026-12-01), made with docs/prompts/part2/: (key, art/ file, assets/ file, anchor,
+# options). ChatGPT leaves its pictures 99 % opaque (alpha 252–253 inside), so P2 makes them solid.
+P2 = {"opaque_from": 240}
 SHEETS = [
-    ("grumble_sleep", "grumble/monster slepping.png", "grumble/sleep.png", "bottom"),
-    ("grumble_wake", "grumble/slightly open his eyes.png", "grumble/wake.png", "bottom"),
-    ("grumble_roar", "grumble/when fail then monster roar .png", "grumble/roar.png", "bottom"),
-    ("zippy_hold", "zippy/hold crown and up.png", "zippy/hold.png", "top"),
+    # Grumble asleep on his back, legs flopped wide open, a sleep bubble on his nose: 2 x 4 (wide cells
+    # for a monster lying down)
+    ("grumble_sleep", "grumble/sleep.png", "grumble/sleep.png", "bottom", dict(P2, cols=2, rows=4)),
+    # waking up: drawn about a tenth bigger than his other sheets (his horns 186 px apart, standing 169),
+    # so it is made 0.91 times as big
+    ("grumble_wake", "grumble/wake.png", "grumble/wake.png", "bottom", dict(P2, cols=2, rows=4, scale=0.91)),
+    ("grumble_roar", "grumble/roar.png", "grumble/roar.png", "bottom", P2),
+    ("zippy_hold", "zippy/hold.png", "zippy/hold.png", "top", P2),
+    # (Part 1's art: not remade for Part 2, which never shows it)
     ("zippy_reach", "zippy/hold crown.png", "zippy/reach.png", "top"),
-    ("zippy_laugh", "zippy/winning monkey.png", "zippy/laugh.png", "top"),
-    ("zippy_scared", "zippy/fail monkey.png", "zippy/scared.png", "top"),
-    # empty-handed: the game puts the real gold bar and crown in his hands (docs/prompts/ChatGPT-Zippy-Swap-Prompt.md)
-    ("zippy_swap", "zippy/zippy swap.png", "zippy/swap.png", "top"),
-    # he puts the crown on his own head and celebrates wearing it (docs/prompts/ChatGPT-Zippy-Crown-Prompt.md)
-    ("zippy_crown", first_existing("zippy/zippy crown.png", "zippy/zippy crown..png"), "zippy/crown.png", "top"),
-    # scared after a wrong swap, the crown in his hands (docs/prompts/ChatGPT-Zippy-Scared-Crown-Prompt.md)
-    ("zippy_scared_crown", "zippy/zippy scared crown.png", "zippy/scared-crown.png", "top"),
-    # holding a blank gold bar by its ends; the game prints its number on it (docs/prompts/ChatGPT-Zippy-Bar-Prompt.md)
-    ("zippy_bar", "zippy/zippy bar.png", "zippy/bar.png", "top"),
-    # the finale: standing, the crown on his head and a brown bag over his shoulder, dancing and laughing,
-    # one loop of 8 frames (docs/prompts/ChatGPT-Zippy-Dance-Prompt.md). Anchor: his feet ("cell", above).
-    ("zippy_dance", "zippy/zippy dance.png", "zippy/dance.png", "cell"),
+    ("zippy_laugh", "zippy/laugh.png", "zippy/laugh.png", "top", P2),
+    ("zippy_scared", "zippy/scared.png", "zippy/scared.png", "top", P2),
+    # empty-handed: the game puts the real gold bar and crown in his hands
+    ("zippy_swap", "zippy/swap.png", "zippy/swap.png", "top", P2),
+    # he hugs the crown, plonks it on his head and shows off wearing it
+    ("zippy_crown", "zippy/crown.png", "zippy/crown.png", "top", P2),
+    # caught with the crown after a wrong swap, the crown in his hands
+    ("zippy_scared_crown", "zippy/scared-crown.png", "zippy/scared-crown.png", "top", P2),
+    # holding a blank gold bar by its ends; the game prints its number on it
+    ("zippy_bar", "zippy/bar.png", "zippy/bar.png", "top", P2),
+    # the finale: standing, a tower of three crowns on his head, dancing and laughing, one loop of 8
+    # frames. Anchor: his feet ("cell", above).
+    ("zippy_dance", "zippy/dance.png", "zippy/dance.png", "cell", P2),
 ]
+
+
+def sheet_args(entry):
+    """split_sheet's keyword options for a SHEETS entry (cols, rows, opaque_from, scale)."""
+    return entry[4] if len(entry) > 4 else {}
 
 # (key, source file, output, crop box or None for auto, downscale factor)
 PROPS = [
@@ -739,8 +796,9 @@ def main():
     bg_layers = copy_background(images)
 
     bar_frames = None
-    for key, src, dst, mode in SHEETS:
-        sw, sh, strip, meta = split_sheet(os.path.join(ART, src), mode)
+    for entry in SHEETS:
+        key, src, dst, mode = entry[:4]
+        sw, sh, strip, meta = split_sheet(os.path.join(ART, src), mode, **sheet_args(entry))
         write_png(os.path.join(OUT, dst), sw, sh, strip)
         meta["src"] = "assets/" + dst
         sprites[key] = meta
@@ -810,32 +868,42 @@ def main():
     subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "compress_assets.py")])
 
 
-def one_sheet(key):
-    """Cut only one character sheet and put its entry into the assets/sprites.js that is there (for when
-    art/ holds only that sheet's picture: the rest of art/ is out of the folder, README.md)."""
-    entry = next((s for s in SHEETS if s[0] == key), None)
-    if not entry:
-        sys.exit(f"No sheet {key} (SHEETS: {', '.join(s[0] for s in SHEETS)}).")
-    key, src, dst, mode = entry
-    sw, sh, strip, meta = split_sheet(os.path.join(ART, src), mode)
-    write_png(os.path.join(OUT, dst), sw, sh, strip)
-    meta["src"] = "assets/" + dst
-    line = f"  {key}: {{ " + ", ".join(f"{k}: {json.dumps(v)}" for k, v in meta.items()) + " },"
+def one_sheet(*keys):
+    """Cut only these character sheets and put their entries into the assets/sprites.js that is there
+    (for when art/ holds only those sheets' pictures: the rest of art/ is out of the folder, README.md).
+    The gold bar in Zippy's hands is measured again with his bar sheet (GEOM.zippyBar)."""
     path = os.path.join(OUT, "sprites.js")
-    text = open(path, encoding="utf-8").read()
-    old = re.compile(r"^  %s: \{.*\},$" % re.escape(key), re.M)
-    if old.search(text):
-        text = old.sub(line, text)
-    else:
-        text = text.replace("\n};\n\nwindow.IMAGES", "\n" + line + "\n};\n\nwindow.IMAGES", 1)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
-    print(f"sheet  {key:14s} -> assets/{dst} cell {meta['w']}x{meta['h']} anchor ({meta['ax']},{meta['ay']}); sprites.js updated")
+    for key in keys:
+        entry = next((s for s in SHEETS if s[0] == key), None)
+        if not entry:
+            sys.exit(f"No sheet {key} (SHEETS: {', '.join(s[0] for s in SHEETS)}).")
+        key, src, dst, mode = entry[:4]
+        sw, sh, strip, meta = split_sheet(os.path.join(ART, src), mode, **sheet_args(entry))
+        write_png(os.path.join(OUT, dst), sw, sh, strip)
+        meta["src"] = "assets/" + dst
+        line = f"  {key}: {{ " + ", ".join(f"{k}: {json.dumps(v)}" for k, v in meta.items()) + " },"
+        text = open(path, encoding="utf-8").read()
+        old = re.compile(r"^  %s: \{.*\},$" % re.escape(key), re.M)
+        if old.search(text):
+            text = old.sub(line, text)
+        else:
+            text = text.replace("\n};\n\nwindow.IMAGES", "\n" + line + "\n};\n\nwindow.IMAGES", 1)
+        if key == "zippy_bar":
+            bars = bar_in_hands(sw, sh, strip, meta["w"], meta["count"])
+            print("sheet  zippy_bar: the bar measured in " + ", ".join(f"{i + 1}: {b['fx']:.0f},{b['fy']:.0f} {b['tilt']:+.0f}°" for i, b in enumerate(bars)))
+            m = re.search(r"^window\.GEOM = (\{.*?\n\});$", text, re.M | re.S)
+            if m:
+                geom = json.loads(m.group(1))
+                geom["zippyBar"] = bars
+                text = text[:m.start(1)] + json.dumps(geom, indent=2) + text[m.end(1):]
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"sheet  {key:14s} -> assets/{dst} cell {meta['w']}x{meta['h']} anchor ({meta['ax']},{meta['ay']}); sprites.js updated")
     subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "compress_assets.py")])
 
 
 if __name__ == "__main__":
-    # python3 tools/prepare_assets.py --sheet zippy_dance: only that sheet
-    if len(sys.argv) == 3 and sys.argv[1] == "--sheet":
-        sys.exit(one_sheet(sys.argv[2]))
+    # python3 tools/prepare_assets.py --sheet zippy_dance [grumble_sleep ...]: only those sheets
+    if len(sys.argv) >= 3 and sys.argv[1] == "--sheet":
+        sys.exit(one_sheet(*sys.argv[2:]))
     sys.exit(main())

@@ -41,8 +41,8 @@ equations alone.
 - **Choose boxes.** A blank in the working is a box: tapped, its answers drop out as golden tiles,
   and the child drags (or taps) one in. Wrong answers shake and are struck out; after two misses
   the right one glows
-- **Help when it is needed.** On an equation the child can answer straight away or tap
-  **Help me**; a wrong first answer is worked through together, a row at a time
+- **Help when it is needed.** On an equation a wrong first answer is worked through together,
+  a row at a time
 - **Teacher-friendly.** A screens list and a replay button sit at the top left, chapter links
   like `index.html#B2` jump straight in, and Esc pauses the game
 - **Runs anywhere.** Works offline from `index.html`, keeps a 16:9 stage on any screen, installs
@@ -55,7 +55,7 @@ equations alone.
    Zippy the gold bar that matches the crown and tap a crown to swap it.
 3. On Balance 3, try a bar first: the right one is checked on the balance; a wrong one is worked
    out together.
-4. Solve the five equations: choose x, or tap **Help me**. Tap **Next** after each solved one.
+4. Solve the five equations: choose x. Tap **Next** after each solved one.
 5. Watch Zippy dance in the finale.
 
 ## Tech stack
@@ -112,7 +112,7 @@ crown-quest/
 ```
 
 All game text and numbers live in `js/content.js`, so they can be changed without touching the
-game logic. Only one of Part 2's 86 voice lines is recorded so far; the rest are read by the
+game logic. Only one of Part 2's 80 voice lines is recorded so far; the rest are read by the
 device's own voice until their clips are made (the list and how to make them:
 `docs/VO_PART2_LINES.txt`). For full design and build notes (screen-by-screen behaviour, editing the content,
 remaking voice lines, replacing artwork), see [docs/DESIGN-NOTES.md](docs/DESIGN-NOTES.md) and

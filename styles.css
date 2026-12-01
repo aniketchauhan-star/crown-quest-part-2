@@ -703,7 +703,7 @@ html[data-shade] .stage-edge::after {
   pointer-events: none;
 }
 .grumble-rig.standing .grumble-shadow {
-  transform: scaleX(0.86);
+  transform: scaleX(0.74); /* standing he is narrower than his sprawl asleep (Part 2's sheets, 2026-12-01) */
 }
 .grumble-squash {
   position: absolute;
@@ -2086,7 +2086,7 @@ body.solving .eb-row.side.lit {
   text-shadow: 0 0 16px currentColor;
 }
 body.solving .eb-row.side.faded {
-  opacity: 0.45;
+  opacity: 1; /* (was 0.45: text is never dimmed, 2026-12-01 "the text should fully visible"; the glow marks the side) */
 }
 /* a little more room between the terms and signs of the working (Levels 8–9 and practice), so a lit
    number's box stands clear of the + or − beside it (asked 2026-11-19: only the number lit); the longest
@@ -2143,7 +2143,7 @@ body .same.unmark {
 /* (Level 8's values tried on the balance have no card, sums or records by it, only the voice and the
    question bar: asked 2026-11-25; the cream .trials card went then) */
 body.solving .eb-row.done {
-  opacity: 0.6; /* the earlier steps stay readable, so the change can be followed (review, 2026-11-08) */
+  opacity: 1; /* the earlier steps fully seen (was 0.6 and read grey: 2026-12-01 "the text should fully visible") */
 }
 /* the answer (x = 15, x = 7): big and green in a green outline, like the solution in Level 4 (review,
    2026-11-08: "make x = 15 prominent"); just as wide as it needs, with its = still under the others

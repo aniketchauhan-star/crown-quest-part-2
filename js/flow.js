@@ -507,7 +507,8 @@
     z.pose("crownLift");
     CQ.audio.play("ui.swoosh");
     await R.wait(480);
-    z.pose("crownOn");
+    z.pose("crownOn"); // plonk! it lands on his head, crooked over one eye
+    CQ.audio.play("crown.plonk");
     await R.wait(320);
     z.wear(true);
     z.pose("wow");
@@ -566,7 +567,11 @@
     await R.wait(600);
     await R.when(
       CQ.grumble.wakeUp({
-        onStand: () => z.pose("crownHide"), // Grumble gets up: Zippy hides behind the crown
+        onStand: () => {
+          // Grumble gets up (boing!): Zippy pulls the crown down over his eyes like a helmet, clank!
+          z.pose("crownHide");
+          setTimeout(() => gen === CQ.gen && CQ.audio.play("zippy.helmet"), 150);
+        },
         onRoar: () => z.pose("crownEek"), // ROAR! a jolt of fright, the crown up high
         afterRoar: async () => {
           if (gen !== CQ.gen) return;

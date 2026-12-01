@@ -277,6 +277,15 @@ FREESOUND = {
     "369394": ("369/369394_5622625-hq.mp3", "Timpani C2"),
     "181889": ("181/181889_3386153-hq.mp3", "Whosh - Reversed/Reverbed breath"),
     "423711": ("423/423711_1451873-hq.mp3", "Jungle, Tropical birds and insects"),
+    # Part 2's new character sheets (2026-12-01): the sounds of their new moments
+    "724414": ("724/724414_15504031-hq.mp3", "Bubble Gum (Popping)"),  # a real bubble of gum bursting
+    "540790": ("540/540790_11537497-hq.mp3", "Boing 2"),  # a big, low spring boing (97 Hz)
+    "65620": ("65/65620_271450-hq.mp3", "Inhale_10115a.wav"),  # a big gasping breath in
+    "389631": ("389/389631_6068748-hq.mp3", "Huff 2"),  # a hard huff out
+    "494797": ("494/494797_4682121-hq.mp3", "Jacket/Cloth Rustle 9"),
+    "466202": ("466/466202_9855691-hq.mp3", "Bonk.wav"),  # a metal bonk
+    "109436": ("109/109436_1868374-hq.mp3", "Hit_Metal_Tin 01.wav"),  # a tin can struck, and its rattle
+    "638613": ("638/638613_13383190-hq.mp3", "metal-thud.wav"),  # a dull, heavy metal thud
 }
 
 
@@ -329,6 +338,29 @@ SFX = {
     "title.absorb": ("title-absorb", [("181889", 0.85, 0.85, 0, 0, {"fin": 0.1, "fout": 0.02}),
                                       ("47498", 0.18, 0.14, 0.845, 0, {"rate": 0.7, "fout": 0.04}),
                                       ("11088", 0.0, 0.35, 0.915, -14, {"rate": 2637.0 / G6, "fout": 0.2})], -18.0),
+    # Part 2's new character sheets (asked 2026-12-01: "choose a best sound effects new so they match with
+    # the new sprite sheet"), real recordings like the rest. Grumble asleep on his back: the sleep bubble
+    # on his nose bursts (a real bubble of gum); woken with a start he snorts (the bubble's pop, then the
+    # last rattle of his own snore, 432996, cut short); he flails on his back like an upturned beetle (a
+    # coat's rustle and a stick's swish, twice); he springs up (a big, low spring boing); he puffs himself
+    # up with a gasping breath before he roars (pitched down, quicker); and with his arms crossed he huffs
+    # steam out of his nose (a hard huff, pitched down)
+    "grumble.pop": ("grumble-pop", [("724414", 0.15, 0.16, 0, 0, {"lp": 6000, "fout": 0.05})], -22.0),
+    "grumble.snort": ("grumble-snort", [("724414", 0.15, 0.12, 0, -3, {"lp": 6000, "fout": 0.04}),
+                                        ("432996", 1.50, 0.30, 0.06, 0, {"rate": 0.9, "tempo": 1.15, "fout": 0.06})], -19.0),
+    "grumble.flail": ("grumble-flail", [("494797", 0.03, 0.28, 0, 0, {"fout": 0.05}),
+                                        ("60013", 0.0, 0.43, 0.08, -3, {"rate": 1.25, "hp": 300}),
+                                        ("494797", 0.03, 0.28, 0.24, -2, {"rate": 0.9, "fout": 0.06}),
+                                        ("60013", 0.0, 0.43, 0.31, -5, {"rate": 1.4, "hp": 300})], -22.0),
+    "grumble.boing": ("grumble-boing", [("540790", 0.0, 0.75, 0, 0, {"fout": 0.3})], -19.0),
+    "grumble.inhale": ("grumble-inhale", [("65620", 0.30, 0.95, 0, 0, {"rate": 0.85, "tempo": 1.6, "fin": 0.05, "fout": 0.06})], -20.0),
+    "grumble.huff": ("grumble-huff", [("389631", 0.40, 0.85, 0, 0, {"rate": 0.8, "tempo": 1.5, "fout": 0.15})], -20.0),
+    # Zippy: the crown plonked on his head (a metal bonk, a little higher: a light crown), pulled down
+    # over his eyes like a helmet when Grumble gets up (a tin can's clank and rattle), and a heavy gold bar
+    # landing in his hands (a dull metal thud, under his "uh!")
+    "crown.plonk": ("crown-plonk", [("466202", 0.20, 0.45, 0, 0, {"rate": 1.2, "fout": 0.2})], -21.0),
+    "zippy.helmet": ("zippy-helmet", [("109436", 0.10, 0.40, 0, 0, {"rate": 0.9, "fout": 0.15})], -21.0),
+    "bar.catch": ("bar-catch", [("638613", 0.0, 0.5, 0, 0, {"lp": 3500, "fout": 0.25})], -21.0),
 }
 
 

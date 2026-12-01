@@ -1,7 +1,7 @@
 ZIPPY'S CROWN QUEST, PART 2: EVERY VOICE LINE
 ==============================================
 
-85 lines, in the order the game says them (storyboard Zippy_Crown_Quest_II,
+80 lines, in the order the game says them (storyboard Zippy_Crown_Quest_II,
 taken from js/content.js, so each line is word for word what the screen shows).
 
 HOW TO MAKE THEM
@@ -93,57 +93,51 @@ and Zippy as ज़िप्पी, so the voice doesn't read a number in Hindi 
 45. vo545   We've used balances to find the mass. Can we do it with just equations?
 46. vo546   The guardian has another crown. Find x to make a fair swap!
 47. vo547   Not quite! Let's work through this one together.
-48. vo548   Let's work through this one together.
-49. vo549   We have x on both sides. What if we subtract two x?
+48. vo549   We have x on both sides. What if we subtract two x?
              (on screen: We have x on both sides. What if we subtract 2x?)
-50. vo550   Now, let's subtract three from both sides.
+49. vo550   Now, let's subtract three from both sides.
              (on screen: Now, let's subtract 3 from both sides.)
-51. vo551   Three x remain. Let's divide both sides by three.
-52. vo552   Both sides equal thirteen. We've found the right value!
+50. vo551   Three x remain. Let's divide both sides by three.
+51. vo552   Both sides equal thirteen. We've found the right value!
              (on screen: Both sides equal 13. We've found the right value!)
-53. vo553   This crown comes with brackets! Can we still find x?
-54. vo554   Not quite! Let's work through the brackets together.
-55. vo555   Let's work through the brackets together.
-56. vo556   Multiply both terms inside the bracket by three.
+52. vo553   This crown comes with brackets! Can we still find x?
+53. vo554   Not quite! Let's work through the brackets together.
+54. vo556   Multiply both terms inside the bracket by three.
              (on screen: Multiply both terms inside the bracket by 3.)
-57. vo557   There's x on both sides. Let's subtract x.
-58. vo558   Now subtract six from both sides.
-59. vo559   Two x remain. Divide both sides by two.
-60. vo560   Both sides match. The guardian approves the swap!
-61. vo561   A minus sign before the bracket! Look carefully.
-62. vo562   Not quite! Multiply both terms in the bracket by minus two.
+55. vo557   There's x on both sides. Let's subtract x.
+56. vo558   Now subtract six from both sides.
+57. vo559   Two x remain. Divide both sides by two.
+58. vo560   Both sides match. The guardian approves the swap!
+59. vo561   A minus sign before the bracket! Look carefully.
+60. vo562   Not quite! Multiply both terms in the bracket by minus two.
              (on screen: Not quite! Multiply both terms in the bracket by −2.)
-63. vo563   Multiply both terms in the bracket by minus two.
-             (on screen: Multiply both terms in the bracket by −2.)
-64. vo564   Now subtract x from both sides.
-65. vo565   Remove six from both sides.
-66. vo566   Both sides equal twelve. The guardian approves!
+61. vo564   Now subtract x from both sides.
+62. vo565   Remove six from both sides.
+63. vo566   Both sides equal twelve. The guardian approves!
              (on screen: Both sides equal 12. The guardian approves!)
-67. vo567   This crown has fractions. Can we find its mass?
-68. vo568   Not quite! Let's simplify the fractions together.
-69. vo569   Let's simplify the fractions together.
-70. vo570   The denominators are three and five. Multiply both sides by fifteen.
+64. vo567   This crown has fractions. Can we find its mass?
+65. vo568   Not quite! Let's simplify the fractions together.
+66. vo570   The denominators are three and five. Multiply both sides by fifteen.
              (on screen: The denominators are 3 and 5. Multiply both sides by 15.)
-71. vo571   Now subtract three x from both sides.
+67. vo571   Now subtract three x from both sides.
              (on screen: Now subtract 3x from both sides.)
-72. vo572   Add five to both sides.
-73. vo573   Both sides equal two. The guardian approves!
+68. vo572   Add five to both sides.
+69. vo573   Both sides equal two. The guardian approves!
              (on screen: Both sides equal 2. The guardian approves!)
-74. vo574   Decimals this time! Can we find the crown's mass?
-75. vo575   Not quite! Let's make these numbers easier to work with.
-76. vo576   Let's make these numbers easier to work with.
-77. vo577   Multiply both sides by ten to get whole-number coefficients.
+70. vo574   Decimals this time! Can we find the crown's mass?
+71. vo575   Not quite! Let's make these numbers easier to work with.
+72. vo577   Multiply both sides by ten to get whole-number coefficients.
              (on screen: Multiply both sides by 10 to get whole-number coefficients.)
-78. vo578   Multiply each term on both sides by ten.
+73. vo578   Multiply each term on both sides by ten.
              (on screen: Multiply each term on both sides by 10.)
-79. vo579   Now subtract two x from both sides.
+74. vo579   Now subtract two x from both sides.
              (on screen: Now subtract 2x from both sides.)
-80. vo580   Combine the x terms. What do we get?
-81. vo581   Next, subtract twelve from both sides.
-82. vo582   Three x remain. Divide both sides by three.
-83. vo583   One last step! Choose the value of x.
-84. vo584   Both sides equal three point two. The swap is fair!
+75. vo580   Combine the x terms. What do we get?
+76. vo581   Next, subtract twelve from both sides.
+77. vo582   Three x remain. Divide both sides by three.
+78. vo583   One last step! Choose the value of x.
+79. vo584   Both sides equal three point two. The swap is fair!
              (on screen: Both sides equal 3.2. The swap is fair!)
-85. vo585   We did it! ज़िप्पी has collected every crown!
+80. vo585   We did it! ज़िप्पी has collected every crown!
              (on screen: We did it! Zippy has collected every crown!)
 ------------------------------------------------------------------------------

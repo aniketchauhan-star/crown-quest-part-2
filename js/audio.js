@@ -327,7 +327,14 @@
   function cue(name, fn) { CUES[name] = fn; }
   // cues that exist only as recordings (CONTENT.audio.overrides) play this made sound if their file
   // can't be played: Zippy's win laugh, and Grumble's recorded snores (grumble.snore1, 2, …: snoreIn)
-  var SYNTH_FOR = { 'zippy.win': 'zippy.laugh' };
+  // A recorded cue with no made sound of its own falls back to a near one if its file can't play (Part 2's
+  // new character sheets' sounds, 2026-12-01: CONTENT.audio.overrides).
+  var SYNTH_FOR = {
+    'zippy.win': 'zippy.laugh',
+    'grumble.pop': 'ui.pop', 'grumble.snort': 'grumble.mumble', 'grumble.flail': 'ui.swoosh',
+    'grumble.boing': 'name.burst', 'grumble.inhale': 'title.absorb', 'grumble.huff': 'dust.puff',
+    'crown.plonk': 'coin.clink', 'zippy.helmet': 'balance.clang', 'bar.catch': 'bar.place'
+  };
 
   // ---------------- Grumble: big, sleepy, purple ----------------
   cue('grumble.snoreIn', function (ctx, dest, t, o) { // "khrrrrr" inhale, rattling
