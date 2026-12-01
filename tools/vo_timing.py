@@ -85,9 +85,14 @@ TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 
 
 def number_words(n):
-    n = int(n)
-    if n < 0:
-        return ["negative"] + number_words(-n)
+    """A number as the recordings say it: 23 "twenty three", 3.2 "three point two", −6 "minus six"."""
+    s = str(n).replace("−", "-")
+    if s.startswith("-"):
+        return ["minus"] + number_words(s[1:])
+    if "." in s:  # each decimal digit on its own, as said: 4.75 "four point seven five"
+        whole, frac = s.split(".", 1)
+        return number_words(whole or "0") + ["point"] + [ONES[int(d)] for d in frac if d.isdigit()]
+    n = int(s)
     if n < 20:
         return [ONES[n]]
     if n < 100:
@@ -120,8 +125,8 @@ def spoken(word):
         m = re.match(r"^([−-]?)(\d+(?:\.\d+)?)(x?)(?:-(\w+))?$", core)
         if m:
             if m.group(1):
-                out.append("negative")
-            out += number_words(float(m.group(2)))
+                out.append("minus")  # as the recordings say it (docs/VOICEOVER.md, "Spoken forms")
+            out += number_words(m.group(2))
             if m.group(3):
                 out.append("x")
             if m.group(4):

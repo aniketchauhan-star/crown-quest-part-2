@@ -1658,7 +1658,7 @@
    * 9. Speech: recorded voice lines (js/voice.js), else Web Speech API voices
    * ================================================================== */
   var VOICE_CFG = {
-    narrator: { rate: 0.95, pitch: 1.05 },
+    narrator: { rate: 0.95, pitch: 1 }, // a man's voice at its own pitch: shifted, it sounds less human
     zippy: { rate: 1.05, pitch: 1.6 },
     grumble: { rate: 0.8, pitch: 0.3 } // sleepy and low
   };
@@ -1670,23 +1670,28 @@
   function voiceScore(v) {
     var n = String(v.name || ''), s = 0;
     if (/natural|neural|enhanced|premium/i.test(n)) s += 3;
+    if (NEWER.test(n)) s += 1;
     if (/google|microsoft/i.test(n)) s += 1;
     if (v.localService) s += 0.5;
     if (NOVELTY.test(n)) s -= 10;
     return s;
   }
-  // The recorded lines are one woman's voice (the studio's Female Teacher), so a line with no clip
-  // yet is read by a woman's device voice too when the device has one (voices carry no gender: by name).
-  var WOMAN = /\b(female|woman|tara|isha|veena|heera|neerja|kalpana|swara|samantha|karen|moira|tessa|fiona|serena|kate|victoria|allison|ava|susan|zoe|nicky|flo|sandy|shelley|zira|hazel|aria|jenny|libby|sonia|natasha|clara|emily|michelle)\b/i;
+  // The recorded lines are a man's real voice (the user's own recordings: vo403, and all of Part 1), so
+  // a line with no clip yet is read by a man's device voice too when the device has one (voices carry no
+  // gender: by name; asked 2026-12-01, "I want a real human voice of men"). Indian English first: Aman,
+  // else Rishi, on a Mac, iPhone or iPad; Prabhat (Natural) in Edge; Ravi on Windows. Then Daniel,
+  // Google UK English Male… The robotic "Eloquence" men (Eddy, Reed, Rocko, Grandpa) are left out.
+  var MAN = /\b(male|aman|rishi|prabhat|ravi|aarav|arjun|kunal|rehaan|daniel|oliver|arthur|aaron|alex|tom|evan|nathan|lee|gordon|fred|ralph|guy|ryan|christopher|eric|roger|steffan|brian|andrew|thomas|william|liam|connor|mitchell|wayne|luke|david|mark|george|james|richard|sean)\b/i;
+  var NEWER = /\baman\b/i; // Apple's newer Indian English man: more natural than Rishi
   function pickVoice(list) { return pickIn(list, true) || pickIn(list, false); }
-  function pickIn(list, woman) { // en-IN, else en-GB, else en-US, else any English, else default
+  function pickIn(list, man) { // en-IN, else en-GB, else en-US, else any English, else default
     var prefs = ['en-in', 'en-gb', 'en-us', 'en'];
     for (var i = 0; i < prefs.length; i++) {
       var best = null, bs = -1e9;
       for (var j = 0; j < list.length; j++) {
         var l = langOf(list[j]);
         if (i < 3 ? l !== prefs[i] : l.indexOf('en') !== 0) continue;
-        if (woman && !WOMAN.test(String(list[j].name || ''))) continue;
+        if (man && !MAN.test(String(list[j].name || ''))) continue;
         var sc = voiceScore(list[j]);
         if (sc > bs) { bs = sc; best = list[j]; }
       }
@@ -1742,8 +1747,9 @@
     var hub = job.hub;
     u.onstart = function () { job.started = true; if (hub) hub.emit({ type: 'start' }); };
     u.onboundary = function (e) { if (hub && (!e || !e.name || e.name === 'word')) hub.emit({ type: 'word', charIndex: e ? e.charIndex : 0 }); };
-    u.onend = function () { if (hub) hub.emit({ type: 'end' }); job.finish(true); };
-    u.onerror = function () { if (hub) hub.emit({ type: 'end' }); job.finish(false); };
+    // (whole: said to its end, not cut short: cancelSpeech finishes the job before it cancels the voice)
+    u.onend = function () { if (hub) hub.emit({ type: 'end', whole: !job.done }); job.finish(true); };
+    u.onerror = function () { if (hub) hub.emit({ type: 'end', whole: false }); job.finish(false); };
     job.utter = u; // keep a reference: Chrome drops 'end' for garbage-collected utterances
     // safety net: 'end' sometimes never fires
     var words = text.split(' ').length;

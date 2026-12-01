@@ -471,8 +471,10 @@ def cut_part(w, h, px, box):
 # The title screen is the temple with its characters coming in (js/main.js). Its pictures are made by
 # tools/make_title.swift (macOS: swift -O tools/make_title.swift) from art/ui/title *.png into
 # assets/title/: the background (the plate) and each character, listed in assets/title/title.json. Here
-# they are only added to IMAGES (tPlate, tZippy, tLogo, tCrown, tGrumble; x, y: where each goes on the
-# background, in its px; s: its scale there, background px per picture px).
+# they are only added to IMAGES (tPlate, tLogo, tCrown; x, y: where each goes on the background, in its
+# px; s: its scale there, background px per picture px). Since 2026-12-01 the title shows the game's own
+# Zippy and Grumble, their sprite sheets (js/main.js, ZIPPY and GRUMBLE), so the title's own pictures of
+# them (zippy.webp, zippy-grip.webp, grumble.webp: still made, and shown in README.md) are not added.
 TITLE_JSON = os.path.join(OUT, "title", "title.json")
 
 
@@ -482,19 +484,15 @@ def add_title(images):
         return
     t = json.load(open(TITLE_JSON))
     images["tPlate"] = {"src": t["plate"]["src"], "w": t["plate"]["w"], "h": t["plate"]["h"]}
-    for name in ("zippy", "logo", "crown", "grumble"):
+    for name in ("logo", "crown"):
         v = t[name]
         images["t" + name.capitalize()] = {"src": v["src"], "w": v["w"], "h": v["h"], "x": v["x"], "y": v["y"], "s": v.get("s", 1)}
-    # Zippy's grip: the bit of the vine in front of his palm (x, y: its top-left on the Zippy picture)
-    if "zippyGrip" in t:
-        v = t["zippyGrip"]
-        images["tZippyGrip"] = {"src": v["src"], "w": v["w"], "h": v["h"], "x": v["x"], "y": v["y"]}
     # the ribbon under the sign, for the subtitle (tools/make_scene_art.py; tx…th: its red front)
     if "ribbon" in t:
         v = t["ribbon"]
         images["tRibbon"] = {"src": v["src"], "w": v["w"], "h": v["h"], "x": v["x"], "y": v["y"], "s": v.get("s", 1),
                              "tx": v["text"][0], "ty": v["text"][1], "tw": v["text"][2], "th": v["text"][3]}
-    print("title: the plate and 4 characters from assets/title/")
+    print("title: the plate, the sign, its ribbon and the crown from assets/title/")
 
 
 # The game's background: the layers of art/background/ (built from "background sheet.png" there).

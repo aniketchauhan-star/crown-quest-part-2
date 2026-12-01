@@ -30,7 +30,9 @@
     let finished = false;
     let resolve;
     const promise = new Promise((res) => (resolve = res));
-    // the tiles' row floats in the screen's own layer, under the box (over it, if there is no room under)
+    // the tiles' row floats in the screen's own layer, under the box (over it, if there is no room under);
+    // opts.within(): { l, r }, stage px, the strip it keeps inside (the column of an equation's working
+    // its box is in, when the working stands in two: never over the other column's rows)
     const tray = CQ.el("div", "p2-tiles", CQ.ui.layer);
     const place = () => {
       const r = blank.getBoundingClientRect();
@@ -38,7 +40,10 @@
       const z = CQ.stage.toStage(r.right, r.bottom);
       const w = tray.offsetWidth;
       const h = tray.offsetHeight;
-      tray.style.left = CQ.clamp((a.x + z.x) / 2 - w / 2, 40, CQ.W - 40 - w) + "px";
+      const lim = (opts.within && opts.within()) || { l: 40, r: CQ.W - 40 };
+      const lo = Math.max(40, lim.l);
+      const hi = Math.min(CQ.W - 40, lim.r);
+      tray.style.left = CQ.clamp((a.x + z.x) / 2 - w / 2, lo, Math.max(lo, hi - w)) + "px";
       tray.style.top = (z.y + 40 + h > CQ.H - 24 ? a.y - 30 - h : z.y + 40) + "px";
     };
     const ctl = CQ.numberTiles(tray, blank, options, {
@@ -125,9 +130,15 @@
   // row with a blank. Solved: the working between goes, the equation and x stay with the check under
   // them, the crown is won (counted, not drawn on the board) and Next brings the next one.
   // The board is handed to the next equation (and the last one to the finale), so nothing flickers.
+  // (the board has no panel: its working may take the screen's whole width, under the question bar and
+  // over the Next button, p2.css; asked 2026-12-01: "the negative space no need. Please utilize the
+  // negative space", of the working drawn small in the middle of the board, most of it empty)
   const BASE = 80; // px: the working's size, measured
-  const MIN = 34; // the smallest it is drawn (Q4's ten rows)
-  const MAX = 118;
+  const MIN = 34; // the smallest it is drawn
+  const MAX = 150; // (Part 1's practice: 80–150 px; it was 118, so an equation and its x stood small in the board's middle)
+  // A long working (an equation worked through: 7 to 10 rows) goes on in a second column at the first's
+  // right (see arrange, below) when that lets it be drawn at least this many times bigger
+  const TWO = 1.12;
   // While a Choose box is open or still to come, a strip under the rows is kept free for its answer tiles
   // (p2.css, .p2-room, and the main column's gap over it): they drop out of the box into it, never onto
   // the rows.
@@ -140,6 +151,8 @@
     const b = CQ.el("div", "board pr-board p2-board", wrap);
     const main = CQ.el("div", "p2-main", b);
     const work = CQ.el("div", "pr-work p2-work", main);
+    const rule = CQ.el("div", "p2-rule", work); // (the line between the working's two columns, when it has two)
+    rule.hidden = true;
     const room = CQ.el("div", "p2-room", main);
     room.hidden = true;
     const note = CQ.el("div", "p2-note", main);
@@ -149,7 +162,7 @@
     CQ.anim(b, [{ transform: "scale(.94)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 600, easing: CQ.EASE.out, essential: true });
     CQ.audio.play("scroll.open");
     setTimeout(() => wrap.isConnected && CQ.zippy.setVisible(false), 600);
-    wrap.p2 = { b, main, work, room, note, size: BASE, reserve: false };
+    wrap.p2 = { b, main, work, rule, room, note, size: BASE, reserve: false, cols: 1, split: 0 };
     return wrap;
   }
 
@@ -160,13 +173,56 @@
     CQ.next.showNext(false);
     let wrap = CQ.ui.overlay.querySelector(".activity.p2-eq-act.handover");
     const carried = !!wrap;
+    let intro = null; // (the line before the first board, still being said as the board comes)
     if (wrap) wrap.classList.remove("handover");
-    else wrap = newBoard(i);
+    else if (p.intro) {
+      // "We've used balances to find the mass. Can we do it with just equations?": the balance's pans
+      // light up on "balances", and the board comes on "just equations" (introOn), not before the line
+      // (asked 2026-12-01: "the audio will say X, then X come")
+      const t = CQ.T(p.intro);
+      intro = CQ.say(p.intro, { advance: "auto", pause: 500 });
+      await run.when(CQ.caption.when(t, "balances"));
+      CQ.balance.glowSides(true);
+      await run.when(CQ.caption.when(t, p.introOn));
+      CQ.balance.glowSides(false);
+      wrap = newBoard(i);
+    } else wrap = newBoard(i);
     const P = wrap.p2;
-    const { main, work, room, note } = P;
+    const { main, work, rule, room, note } = P;
 
     // ---- the working's rows: left side | = | right side (Part 1's practice grid, .pr-row); a □ is a blank
     const cellsOf = () => [...work.querySelectorAll(".pr-row > *")];
+    const rowsOf = () => [...work.children].filter((e) => e.classList.contains("pr-row"));
+    // ---- one column, or two side by side (asked 2026-12-01: "Please utilize the negative space"): a long
+    // working, stacked in one column, was drawn as small as 34 px in a thin strip down the board's middle,
+    // most of the board empty either side of it. Once it runs long it goes on at the top of a second
+    // column at the first one's right, if that lets it be drawn bigger (TWO): the first P.split rows in the
+    // left column, the rest in the right one, a faint line between them, each column's = under one
+    // another. P.split is set from the rows the working will come to (the equation and its steps), so a
+    // row stays in its column as the rows after it come; the only move is the second column opening.
+    const arrange = (rows, cols, split) => {
+      work.classList.toggle("p2-two", cols === 2);
+      rule.hidden = cols !== 2;
+      if (cols === 2) rule.style.gridRow = `1 / span ${split}`;
+      rows.forEach((r, i) => {
+        const right = cols === 2 && i >= split;
+        [...r.children].forEach((c, j) => {
+          c.style.gridRow = String(right ? i - split + 1 : i + 1);
+          c.style.gridColumn = String((right ? 5 : 1) + j); // (column 4: the gap between the two, with its line)
+        });
+      });
+    };
+    // Where the tiles of a row's Choose box may drop, across (CQ.choose, opts.within): in two columns,
+    // only over its own column (in one, anywhere: its box is in the last row, the tiles' strip under it)
+    const columnOf = (row) => {
+      if (P.cols !== 2 || !row.isConnected) return null;
+      const k = CQ.stage.scale || 1;
+      const s = document.getElementById("stage").getBoundingClientRect();
+      const g = rule.getBoundingClientRect();
+      const x = (v) => (v - s.left) / k;
+      const right = rowsOf().indexOf(row) >= P.split;
+      return right ? { l: x(g.right), r: CQ.W - 40 } : { l: 40, r: x(g.left) };
+    };
     const makeRow = (text, cls) => {
       const at = text.indexOf(" = ");
       const row = CQ.el("div", "pr-row " + (cls || ""));
@@ -175,19 +231,41 @@
       CQ.hideNow(row.cells);
       return row;
     };
-    // the size at which the rows (with `extra`, not in yet) fit the board
-    const fitWith = (extra) => {
+    // The size at which the rows (with `extra`, not in yet; without `drop`, about to go) fit the board,
+    // and in how many columns: { size, cols }. Measured at BASE in one column and, past P.split rows, in
+    // two; two if that is TWO times bigger (and, once open, while the rows still run past P.split, so the
+    // columns don't swap back and forth). The board is left as it was.
+    const fitWith = (extra, drop) => {
+      drop = drop || [];
+      const kept = rowsOf().filter((r) => !drop.includes(r));
+      const rows = extra ? kept.concat([extra]) : kept;
       const was = work.style.fontSize;
       work.style.fontSize = BASE + "px";
       if (extra) work.appendChild(extra);
-      const w = work.offsetWidth;
-      const h = work.offsetHeight;
-      if (extra) extra.remove();
-      work.style.fontSize = was;
+      drop.forEach((r) => (r.style.display = "none"));
       const roomW = main.clientWidth - 60;
       const roomH = main.clientHeight - (note.offsetHeight || 0) - 70 - (P.reserve ? ROOM : 0);
-      if (!w || !h) return P.size;
-      return CQ.clamp(Math.floor(BASE * Math.min(roomW / w, roomH / h)), MIN, MAX);
+      const sizeIn = (cols) => {
+        arrange(rows, cols, P.split);
+        const w = work.offsetWidth;
+        const h = work.offsetHeight;
+        return !w || !h ? P.size : CQ.clamp(Math.floor(BASE * Math.min(roomW / w, roomH / h)), MIN, MAX);
+      };
+      let fit = { size: sizeIn(1), cols: 1 };
+      if (P.split && rows.length > P.split) {
+        const two = sizeIn(2);
+        if (P.cols === 2 || two >= fit.size * TWO) fit = { size: two, cols: 2 };
+      }
+      drop.forEach((r) => (r.style.display = ""));
+      if (extra) extra.remove();
+      arrange(rowsOf(), P.cols, P.split); // (as it is shown)
+      work.style.fontSize = was;
+      return fit;
+    };
+    // the line between the columns comes as the second column opens (once the rows have glided aside)
+    const showRule = (was) => {
+      if (was === 2 || P.cols !== 2) return;
+      CQ.anim(rule, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 300, easing: CQ.EASE.out, keep: false });
     };
     const keepRoom = () => (room.hidden = !P.reserve); // (in a glide's change: the rows glide round it)
     // a new row under the others, written in by hand; the rows before step back, the board resizing
@@ -196,7 +274,8 @@
       const row = makeRow(text, cls);
       // a blank takes about the room of its answer while the board is fitted
       const f = fitWith(row);
-      const k = P.size / f;
+      const k = P.size / f.size;
+      const was = P.cols;
       // (the rows there glide to their new places first: the new row is written once they have made room
       // for it, so the big equation gliding up never runs over it)
       const glide = cellsOf().length ? 340 : 0;
@@ -205,14 +284,17 @@
         () => {
           work.querySelectorAll(".pr-row.p2-now").forEach((r) => r.classList.replace("p2-now", "p2-done"));
           work.querySelectorAll(".same:not(.unmark)").forEach((e) => e.classList.add("unmark")); // (the step before is done: its − 2x boxes go back to plain)
-          P.size = f;
-          work.style.fontSize = f + "px";
+          P.size = f.size;
+          P.cols = f.cols;
+          work.style.fontSize = f.size + "px";
           work.appendChild(row);
+          arrange(rowsOf(), P.cols, P.split);
           keepRoom();
         },
         460,
         { scale: Math.abs(k - 1) > 0.01 ? k : undefined }
       );
+      showRule(was);
       if (!/p2-eq/.test(cls || "")) row.classList.add("p2-now");
       const show = () => {
         row.cells.forEach((c) => (c.style.opacity = ""));
@@ -229,22 +311,22 @@
     const dropRows = async (rows) => {
       rows = rows.filter((r) => r && r.isConnected);
       if (!rows.length && room.hidden === !P.reserve) return;
+      const f = fitWith(null, rows);
       const cells = rows.reduce((a, r) => a.concat([...r.children]), []);
-      if (cells.length) await run.when(Promise.all(cells.map((c) => CQ.anim(c, [{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: CQ.EASE.in, essential: true }))));
-      const f = (() => {
-        rows.forEach((r) => r.remove());
-        const v = fitWith(null);
-        rows.forEach((r) => work.appendChild(r)); // (back a moment, for the glide's start)
-        return v;
-      })();
-      const k = P.size / f;
+      // (back to one column: its line goes with the rows that go)
+      const fading = P.cols === 2 && f.cols === 1 ? cells.concat([rule]) : cells;
+      if (cells.length) await run.when(Promise.all(fading.map((c) => CQ.anim(c, [{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: CQ.EASE.in, essential: true }))));
+      const k = P.size / f.size;
       CQ.flip(
         cellsOf().filter((c) => !rows.includes(c.parentNode)),
         () => {
           rows.forEach((r) => r.remove());
           keepRoom();
-          P.size = f;
-          work.style.fontSize = f + "px";
+          P.size = f.size;
+          P.cols = f.cols;
+          work.style.fontSize = f.size + "px";
+          arrange(rowsOf(), P.cols, P.split);
+          rule.style.opacity = ""; // (unseen now, if it went; ready for the next time)
         },
         460,
         { scale: Math.abs(k - 1) > 0.01 ? k : undefined }
@@ -259,7 +341,7 @@
       const blank = CQ.chooseBlank();
       if (slot) slot.replaceWith(blank);
       CQ.anim(blank, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 280, easing: CQ.EASE.back, keep: false });
-      const ch = CQ.choose(blank, options, answer, o);
+      const ch = CQ.choose(blank, options, answer, Object.assign({ within: () => columnOf(row) }, o));
       ch.row = row;
       return ch;
     };
@@ -272,13 +354,16 @@
       note.innerHTML = "";
       note.style.opacity = "";
       P.reserve = false;
-      await dropRows([...work.children]);
+      P.split = 0; // (one column, until this one's working runs long)
+      await dropRows(rowsOf());
     }
-    if (p.intro) {
-      await say(p.intro, { advance: "auto", pause: 500 });
-    }
-    // the equation, big by itself, as its line is said; then x = Choose under it
+    if (intro) await intro;
+    else if (p.intro) await say(p.intro, { advance: "auto", pause: 500 });
+    // the equation, big by itself, written as its line names it (eqOn: "another crown", "brackets",
+    // "minus sign"…), not as the line begins (asked 2026-12-01: "show them one by one"); then, the line
+    // said, x = Choose under it
     say(p.ask, { advance: "none" });
+    await run.when(CQ.caption.when(CQ.T(p.ask), p.eqOn));
     const eqRow = await addRow(p.eq, "p2-eq hero");
     await untilEnd(p.ask);
     eqRow.classList.remove("hero");
@@ -296,7 +381,12 @@
       await run.wait(700);
       await dropRows([xRow]);
       xRow = null;
-      await say(p.wrong, { advance: "auto", pause: 300 });
+      // (the working will come to the equation and a row for each step: half of them, the first half
+      // rounded up, in the left column, should it go on in a second)
+      P.split = Math.ceil((1 + p.steps.length) / 2);
+      // (a first step that says the wrong line itself writes its row on that line's words: Q3's
+      // "…Multiply both terms in the bracket by −2." and 5x − 2x + 6 = x + 10 on "by −2")
+      if (!(p.steps[0] && p.steps[0].say === p.wrong)) await say(p.wrong, { advance: "auto", pause: 300 });
       for (let k = 0; k < p.steps.length; k++) {
         const st = p.steps[k];
         const last = k === p.steps.length - 1;
@@ -337,7 +427,7 @@
     // asked 2026-12-01, "remove this check")
     CQ.caption.hide();
     P.reserve = false; // (no more answers: the tiles' strip goes too)
-    await dropRows([...work.children].filter((r) => r !== eqRow && r !== xRow));
+    await dropRows(rowsOf().filter((r) => r !== eqRow && r !== xRow));
     if (xRow) xRow.classList.remove("p2-now", "p2-done");
     // the crown is won, with its chime, as the line says so (the learning-section skill: its second
     // sentence, "We've found the right value!", "The guardian approves…")
