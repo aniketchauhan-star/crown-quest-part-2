@@ -2,10 +2,13 @@
 
 **Part 2 (2026-12-01):** the script (`tools/vo_script.json`) is Part 2's 80 lines, in game order, the
 same list as `docs/VO_PART2_LINES.txt` (ids vo501–vo585, less the five "Help me" lines vo548, vo555, vo563, vo569 and vo576, taken out with the button on 2026-12-01, and vo403, "Oops! The balance tipped. Try
-another bar!", recorded for Part 1 and still used). Only vo403 has a clip so far; every other line is
-read by the device's own voice until its clip is made with Aamir's studio (`docs/VO_PART2_LINES.txt`
-says how) and built in with `python3 tools/vo_build.py <zip>`. Part 1's clips, which no Part 2 line
-used, were taken out of `assets/vo/`. The table at the end of this page lists every Part 2 line. The
+another bar!", recorded for Part 1 and still used). Only vo403 has a clip so far. **Part 2's voice is a
+man's real voice, recorded, like Part 1's** (asked 2026-12-01: "I want a real human voice of men"):
+`docs/VO_PART2_LINES.txt` has the other 79 lines to read, in three parts of 2 to 3 minutes, and the
+commands that cut each part into its clips (`tools/vo_split.py`) and build them in (`tools/vo_build.py`),
+as for Part 1's recordings below. Until a line is recorded, the device's own voice reads it, a man's
+where the device has one (below). Part 1's clips, which no Part 2 line used, were taken out of
+`assets/vo/`. The table at the end of this page lists every Part 2 line. The
 rest of this page is the history of Part 1's recordings.
 
 Every line the game shows in its caption bar, and every line Zippy says in his speech bubble, is a recorded clip in `assets/vo/`. Since 2026-11-18 every line, Zippy's too, is in one man's voice, from the user's own recordings: first the 63 lines the studio couldn't make ("The lines from the user's recording", below), then all the rest, recorded in six parts from `docs/VO_RECORD_ALL.txt` and cut by ear the same way (each part's files matched to that part's lines in order). Until then the narrator was the studio's woman teacher (Female Teacher (Standard)) and Zippy a young boy (Male Child (Energetic)); those clips are in the git history (commit 9d2ffad).
@@ -120,7 +123,7 @@ More of the review of 2026-11-13, later that day, spoken as shown with the numbe
 
 The activity's LHS and RHS lines for a wrong label ("Look to the left of the equal sign. 4x + 3 is the left-hand side." and "Look to the right of the equal sign. 19 is the right-hand side.", from the review of 2026-11-07) went into the script on 2026-11-17 as **vo352** and **vo353** (spoken with "four x plus three" and "nineteen").
 
-A line with no clip (a practice answer far from the right one, above) or a browser that can't play the clips is read by the device's own voice, a woman's when the device has one (`pickVoice` in js/audio.js picks by name, Indian English first: Tara on a Mac, Heera or Neerja on Windows), so it sounds closer to the recorded teacher; a device with no known woman's voice keeps its best English voice.
+A line with no clip (a practice answer far from the right one, above) or a browser that can't play the clips is read by the device's own voice, a man's when the device has one (since 2026-12-01; until then a woman's, for the studio's teacher), so it sounds closer to the recorded voice. `pickVoice` in js/audio.js picks by name, Indian English first: Aman, else Rishi, on a Mac, iPhone or iPad; Prabhat (Natural) in Edge; Ravi on Windows; then Daniel, Google UK English Male… It takes the most natural one (a "Natural", "Enhanced" or "Premium" voice first) and leaves the robotic "Eloquence" men out (Eddy, Reed, Rocko, Grandpa); the narrator plays at the voice's own pitch. A device with no known man's voice (Android names its voices only by language) keeps its best English voice.
 
 **The quick way to make lines, when the studio works:** `caffeinate -i node tools/vo_studio.mjs` makes every line that has no clip yet (or `node tools/vo_studio.mjs vo030 vo031` for some), in Female Teacher (Standard), Hindi, through the Single Generation tab. Each clip is kept in `tools/studio_out/` as soon as it is made (a rerun skips those), and at the end they are zipped for `python3 tools/vo_build.py tools/studio_out/studio.zip`. It stops at the first error the studio shows. Then check the clips as above.
 
@@ -147,7 +150,7 @@ So that whatever a line names comes in on screen as the voice says it ("when the
 
 `tools/vo_timing.py` works them out, and `tools/vo_build.py` runs it by itself. Results are kept in `tools/vo_timing.json` (by clip, with the clip's size and line), so only new or re-made clips are worked out again.
 
-- **Best: an offline speech recogniser.** [Vosk](https://alphacephei.com/vosk/) hears each clip and says when each word starts and ends, to a few hundredths of a second; its words are then matched to the line's (numbers as words, "LHS" as L H S, "=" as equals…). All 269 clips were timed this way on 2026-11-16 (`"how": "heard"` in `tools/vo_timing.json`). To time new clips the same way, once:
+- **Best: an offline speech recogniser.** [Vosk](https://alphacephei.com/vosk/) hears each clip and says when each word starts and ends, to a few hundredths of a second; its words are then matched to the line's (numbers as words, "3.2" as three point two, "−2" as minus two, "LHS" as L H S, "=" as equals…). All 269 clips were timed this way on 2026-11-16 (`"how": "heard"` in `tools/vo_timing.json`). To time new clips the same way, once:
 
   ```sh
   python3 -m venv ~/.cache/crown-quest/venv && ~/.cache/crown-quest/venv/bin/pip install vosk

@@ -724,9 +724,15 @@ html[data-shade] .stage-edge::after {
 }
 .zippy-peek {
   position: absolute; /* inside the background, just behind the tree layer (see CQ.peek) */
+  left: 0;
+  top: 0;
   width: 0;
   height: 0;
+  transform-origin: 0 0; /* the tip of his tail: his body swings from it (js/world.js places it) */
   pointer-events: none;
+}
+.peek-sprite {
+  filter: drop-shadow(0 10px 8px rgba(0, 25, 35, 0.35)); /* (as Zippy's own, .zippy-sprite) */
 }
 .zippy-rig {
   position: absolute;
@@ -2434,16 +2440,9 @@ body.solving .eb-row.final {
   width: 100%;
   height: 100%;
 }
-/* Zippy's grip: the vine in front of his palm, under his curled fingers (placed in js/main.js). In the
-   opening it waits until he has caught the vine, then shows in a blink */
-.t-piece .t-grip {
-  position: absolute;
-  transition: opacity 0.15s ease-out;
-}
-#title.t-opening:not(.t-caught) .t-grip {
-  opacity: 0;
-  transition: none;
-}
+/* Zippy and Grumble are the game's own sprites (CQ.Sprite, .sprite): each piece is a point, the corner of
+   its sheet's anchor, and turns about the point set in js/main.js (Zippy: the curl of his tail on the
+   vine; Grumble: under his feet) */
 .t-bay {
   position: absolute;
   inset: 0; /* Grumble's doorway: he is seen only above the ledge (its clip is set in js/main.js) */
@@ -2581,10 +2580,10 @@ body.solving .eb-row.final {
     transform: translate(-18px, -110px);
   }
 }
-/* the idle life after the opening: Zippy swings from his fist on the vine (transform-origin: his fist,
-   set in js/main.js), Grumble breathes, the sign and its ribbon sway a little on their vines (both turn
-   about the sign's top middle: js/main.js; they start half way through a sway, upright), a shine runs
-   over the title sign */
+/* the idle life after the opening: Zippy swings from his tail on the vine (transform-origin: the curl of
+   his tail, set in js/main.js), Grumble breathes (about his feet), the sign and its ribbon sway a little
+   on their vines (both turn about the sign's top middle: js/main.js; they start half way through a sway,
+   upright), a shine runs over the title sign. (Their faces and arms change in js/main.js: CQ.title.idle.) */
 #title.t-idle .t-logo,
 #title.t-idle .t-ribbon {
   animation: tSway 3s ease-in-out -1.5s infinite alternate;
@@ -2607,9 +2606,6 @@ body.solving .eb-row.final {
   to {
     transform: rotate(2.2deg);
   }
-}
-.t-grumble {
-  transform-origin: 50% 100%;
 }
 #title.t-idle .t-grumble {
   animation: tBreathe 2.8s ease-in-out infinite;

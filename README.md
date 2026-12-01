@@ -112,9 +112,9 @@ crown-quest/
 ```
 
 All game text and numbers live in `js/content.js`, so they can be changed without touching the
-game logic. Only one of Part 2's 80 voice lines is recorded so far; the rest are read by the
-device's own voice until their clips are made (the list and how to make them:
-`docs/VO_PART2_LINES.txt`). For full design and build notes (screen-by-screen behaviour, editing the content,
+game logic. Only one of Part 2's 80 voice lines is recorded so far, in a man's real voice like all
+of Part 1; the rest are read by the device's own voice (a man's, where the device has one) until
+they are recorded (the lines to read, and how they go in: `docs/VO_PART2_LINES.txt`). For full design and build notes (screen-by-screen behaviour, editing the content,
 remaking voice lines, replacing artwork), see [docs/DESIGN-NOTES.md](docs/DESIGN-NOTES.md) and
 [docs/VOICEOVER.md](docs/VOICEOVER.md).
 

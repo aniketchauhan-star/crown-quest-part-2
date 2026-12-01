@@ -331,9 +331,9 @@
   function spotTree() {
     return CQ.spot.on({ x: 300, y: 640 }, 360, [CQ.world.decor, CQ.world.grumbleLayer]);
   }
-  // The next level is ready in the dimmed scene. Under the spotlight Zippy's head peeks out from behind
-  // the tree (is Grumble still asleep?) and blinks at him, then the light opens up as he swings back in
-  // on his vine, and the new level is simply there.
+  // The next level is ready in the dimmed scene. Under the spotlight Zippy swings out from behind the
+  // tree (is Grumble still asleep?) and blinks at him, then the light opens up as he swings back in on
+  // his vine, and the new level is simply there.
   async function arrive() {
     const z = CQ.zippy;
     CQ.flow.arriving = true;
@@ -346,14 +346,16 @@
       CQ.flow.arriving = false;
     }
   }
-  // Zippy's smiling head leans out from behind the tree trunk ("hmm?"), blinks at Grumble twice with a
-  // funny "bwip-bwip" (asked 2026-11-09), ducks back, and he swings in. opts.comic: words to pop up
-  // beside his head; opts.pose and opts.sound: how he swings in; opts.lift: the spotlight opens up then.
+  // Zippy swings out from behind the tree trunk, hanging by his tail from its branch, all of him (since
+  // 2026-12-01: until then only his head leaned out; CQ.peek), smiles ("hmm?"), blinks at Grumble twice
+  // with a funny "bwip-bwip" (asked 2026-11-09), swings back behind it, and he swings in. opts.comic:
+  // words to pop up beside his head; opts.pose and opts.sound: how he swings in; opts.lift: the
+  // spotlight opens up then.
   async function sneakBack(opts) {
     opts = opts || {};
     const z = CQ.zippy;
     CQ.grumble.snore(1); // is he still asleep? A snore says yes
-    await R.when(CQ.peek.out(700));
+    await R.when(CQ.peek.out());
     CQ.audio.play("zippy.hmm");
     if (opts.comic) {
       const pc = CQ.peek.center();
@@ -363,7 +365,7 @@
     await R.when(CQ.peek.blink(2));
     await R.wait(opts.comic ? 700 : 500);
     // he's snoring! back behind the tree... and here comes Zippy
-    await R.when(CQ.peek.back(380));
+    await R.when(CQ.peek.back());
     if (opts.lift) CQ.spot.off();
     await R.wait(380);
     z.pose(opts.pose || "swing");
@@ -621,8 +623,8 @@
   }
   // Unequal masses: the alarm rings and Grumble wakes up. With a fright, Zippy lets go: the crown jumps
   // back onto the pan and the wrong bar goes back to its own stand (marked Tried); Zippy runs off the
-  // screen. Grumble stands a moment, yawns and (after a soft fade: a little later) is asleep again. Zippy's
-  // smiling head peeks out from behind the tree, "hmm?", ducks back, then he swings back in.
+  // screen. Grumble stands a moment, yawns and (after a soft fade: a little later) is asleep again. Zippy
+  // swings out from behind the tree, "hmm?", swings back behind it, then he swings back in.
   async function wakeAndUndo(v, barItem) {
     const z = CQ.zippy;
     const b = CQ.balance;
@@ -686,9 +688,8 @@
         },
       })
     );
-    // no fade (asked 2026-11-09): Grumble has gone back to sleep in plain view; a moment later only
-    // Zippy's smiling head leans out from behind the tree: is he asleep? He blinks at him, then swings
-    // back in.
+    // no fade (asked 2026-11-09): Grumble has gone back to sleep in plain view; a moment later Zippy
+    // swings out from behind the tree: is he asleep? He blinks at him, then swings back in.
     await R.wait(900);
     await sneakBack({ comic: "Hmm?", pose: "cheeky", sound: "slide.down", giggle: true });
     z.pose("idle"); // and straight on to the hint

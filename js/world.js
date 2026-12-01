@@ -21,7 +21,7 @@
       this.bgImgs = buildBackground(CQ.el("div", "bg-here", this.decor));
       if (CQ.ASIDE && CQ.ASIDE.free) mirrorBackground(CQ.el("div", "bg-beyond", this.decor));
       const tree = this.bgImgs.bgTree;
-      CQ.peek.build(tree.parentNode, tree); // Zippy's head peeking out from behind the tree trunk
+      CQ.peek.build(tree.parentNode, tree); // Zippy peeking out from behind the tree trunk
       this.balanceLayer = CQ.el("div", "layer balance-layer", root);
       this.grumbleLayer = CQ.el("div", "layer grumble-layer", root);
       this.barLayer = CQ.el("div", "layer bar-layer", root);
@@ -292,18 +292,58 @@
   }
 
   // ================================================================== Zippy peeking from behind the tree
-  // After a wrong swap Zippy checks on Grumble: only his smiling head leans out from behind the trunk.
-  // A copy of his sprite sits in the background, behind the tree layer, with a soft oval mask around his
-  // head (the tail and body fade away); the trunk hides the rest.
+  // After a wrong swap, and before a new level, Zippy checks on Grumble: all of him swings out from behind
+  // the tree trunk, hanging by his tail from the branch, has a look, and swings back behind it. A copy of
+  // his sprite sits in the background, just behind the tree, so the trunk hides him until he comes out and
+  // the branch's leaves hide where his tail holds on.
+  // (Until 2026-12-01 only his head leaned out, the rest of him fading away in a soft oval, and it popped
+  // out fast, starting at full speed: asked 2026-12-01, "the way of monkey is coming from behind the tree…
+  // seems abruptness… the hand of the monkey is blurry and not fully visible… make a full monkey". Now the
+  // whole monkey, sharp, sets off from a standstill and slows to a stop, and his body swings like a
+  // pendulum from the tip of his tail: it trails behind as he sets off, swings on a little when he stops,
+  // and settles.)
   const PEEK = {
-    frame: 7, // zippy_hold frame 7: eyes open, smiling (Part 2's sheet, 2026-12-01: "Chilling")
+    frame: 7, // zippy_hold frame 7: eyes open, smiling, hands together (Part 2's sheet, 2026-12-01: "Chilling")
     face: { x: 188, y: 282 }, // his face centre in that frame (sprite pixels)
-    mask: { x: 176, y: 252, rx: 158, ry: 118 }, // the oval kept around his head and ears (sprite pixels)
-    y: 412, // stage: where his face is
-    hidden: 115, // stage x of his face when he is fully behind the trunk
-    out: 264, // ...and when he leans out (the trunk's edge is at x ~249 here: 150 / 300 / ~285 until the
-    // trees were drawn smaller, 2026-11-23)
+    y: 213, // stage: the tip of his tail, in the leaves under the branch (his face is at y 412)
+    // stage x of the tip of his tail when all of him is behind the trunk (it hides him up to x ~150 here)...
+    hidden: 120,
+    // ...and when all of him is out beside it (his ears are clear of the trunk's edge, x ~248, from x ~337)
+    out: 360,
+    outMs: 1200, // how long he takes to come out...
+    backMs: 850, // ...and to go back
+    settleMs: 1600, // how long his body swings on after he has come out
+    len: 230, // stage px: from the tip of his tail to his middle (the pendulum's length)
+    period: 1.05, // s: one swing of his body, to and fro
+    damp: 3.8, // how quickly the swinging dies down (per s)
   };
+  // His way from x0 to x1 (the tip of his tail), worked out before he moves (every STEP ms over dur ms and
+  // rest ms after): where the tip of his tail is, and how far his body has swung (degrees, + = its feet
+  // to the left). The tip glides on a smooth curve, from a standstill to a standstill; his body is a
+  // pendulum hanging from it.
+  const STEP = 4;
+  function swingPath(x0, x1, dur, rest) {
+    const n = Math.ceil((dur + rest) / STEP) + 1;
+    const xs = new Float32Array(n);
+    const th = new Float32Array(n);
+    const T = dur / 1000;
+    const d = x1 - x0;
+    const w2 = Math.pow((2 * Math.PI) / PEEK.period, 2); // gravity / length
+    const h = STEP / 1000 / 4; // (four small steps a sample, so the swing is worked out accurately)
+    let a = 0; // the swing (radians)...
+    let v = 0; // ...and how fast it changes
+    for (let i = 0; i < n; i++) {
+      const u = Math.min(1, (i * STEP) / dur);
+      xs[i] = x0 + (d * (1 - Math.cos(Math.PI * u))) / 2;
+      th[i] = a / deg;
+      const acc = u < 1 ? ((d * Math.PI * Math.PI) / (2 * T * T)) * Math.cos(Math.PI * u) : 0; // the tip's (px/s²)
+      for (let s = 0; s < 4; s++) {
+        v += ((acc / PEEK.len) * Math.cos(a) - w2 * Math.sin(a) - PEEK.damp * v) * h;
+        a += v * h;
+      }
+    }
+    return { xs, th, n };
+  }
   CQ.peek = {
     build(layer, before) {
       const k = L.ZIPPY.scale;
@@ -312,44 +352,82 @@
       layer.insertBefore(this.el, before || null);
       this.sprite = new CQ.Sprite(this.el, "peek-sprite", k);
       this.sprite.show("zippy_hold", PEEK.frame);
-      const m = PEEK.mask;
-      const mask = `radial-gradient(${m.rx * k}px ${m.ry * k}px at ${m.x * k}px ${m.y * k}px, #000 88%, transparent 100%)`;
-      Object.assign(this.sprite.el.style, { maskImage: mask, webkitMaskImage: mask, maskRepeat: "no-repeat", webkitMaskRepeat: "no-repeat" });
       this.face = { x: (PEEK.face.x - s.ax) * k, y: (PEEK.face.y - s.ay) * k }; // from the sprite's anchor
-      this.el.style.transformOrigin = `${this.face.x}px ${this.face.y}px`;
+      this.paths = {
+        out: swingPath(PEEK.hidden, PEEK.out, PEEK.outMs, PEEK.settleMs),
+        back: swingPath(PEEK.out, PEEK.hidden, PEEK.backMs, 0),
+      };
     },
-    place(x, tilt) {
-      CQ.pos(this.el, x - this.face.x, PEEK.y - this.face.y);
-      this.el.style.transform = `rotate(${(tilt || 0).toFixed(2)}deg)`;
+    // the tip of his tail at (x, PEEK.y), his body swung by th degrees about it (the box is his tail's tip)
+    place(x, th) {
+      this.el.style.transform = `translate(${x.toFixed(1)}px, ${PEEK.y}px) rotate(${(th || 0).toFixed(2)}deg)`;
     },
-    // lean out from behind the trunk (smiling), and back again
-    out(dur) {
+    // along a path (swingPath): resolves as he gets there (the swinging may go on a little after that)
+    swing(path, dur) {
+      const total = (path.n - 1) * STEP;
+      let arrived;
+      const there = new Promise((res) => (arrived = res));
+      const id = (this.swings = (this.swings || 0) + 1);
+      this.el.style.willChange = "transform";
+      const done = CQ.tween(
+        total,
+        (k, t) => {
+          const f = Math.min(path.n - 1, (t * total) / STEP);
+          const i = Math.floor(f);
+          const j = Math.min(path.n - 1, i + 1);
+          const r = f - i;
+          this.place(CQ.lerp(path.xs[i], path.xs[j], r), CQ.lerp(path.th[i], path.th[j], r));
+          if (t * total >= dur) arrived(true);
+        },
+        CQ.ease.linear,
+        "peek"
+      ).then((ok) => {
+        if (id === this.swings) this.el.style.willChange = ""; // (not when another swing has taken over)
+        arrived(ok);
+        return ok;
+      });
+      return Promise.race([there, done]);
+    },
+    // out from behind the trunk (smiling), and back again
+    out() {
       this.sprite.show("zippy_hold", PEEK.frame);
-      this.place(PEEK.hidden, 0);
       this.el.classList.remove("hidden");
-      return CQ.tween(dur || 700, (k) => this.place(CQ.lerp(PEEK.hidden, PEEK.out, k), 10 * k), CQ.ease.out, "peek");
+      if (CQ.motion.reduced) {
+        // (no swinging: he is simply there, fading in)
+        this.place(PEEK.out, 0);
+        return CQ.anim(this.el, [{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: CQ.EASE.out, essential: true }).then(() => true);
+      }
+      this.el.style.opacity = "";
+      this.place(PEEK.hidden, 0);
+      return this.swing(this.paths.out, PEEK.outMs);
     },
-    back(dur) {
-      return CQ.tween(dur || 380, (k) => this.place(CQ.lerp(PEEK.out, PEEK.hidden, k), 10 * (1 - k)), CQ.ease.in, "peek").then(() => this.hide());
+    back() {
+      CQ.stopTween("peek");
+      if (CQ.motion.reduced)
+        return CQ.anim(this.el, [{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: CQ.EASE.in, essential: true }).then(() => this.hide());
+      return this.swing(this.paths.back, PEEK.backMs).then(() => this.hide());
     },
     hide() {
-      if (this.el) this.el.classList.add("hidden");
+      if (!this.el) return;
+      CQ.stopTween("peek");
+      this.el.classList.add("hidden");
+      this.el.style.opacity = "";
+      this.el.style.willChange = "";
     },
+    // his face, out beside the trunk (for the comic words beside him)
     center() {
-      return { x: PEEK.out, y: PEEK.y };
+      return { x: PEEK.out + this.face.x, y: PEEK.y + this.face.y };
     },
     // He blinks at Grumble, twice, with a funny "bwip-bwip" (asked 2026-11-09): frame 6 has the same
-    // smile with his eyes shut; its head sits a little lower and to the left in the sheet, so it is moved
-    // to lie exactly over frame 7's.
+    // smile with his eyes shut. (In Part 1's sheet its head sat lower and to the left, and was moved over
+    // frame 7's; in Part 2's the two frames lie exactly over each other, so it stays put: moved, all of
+    // him jumped at each blink.)
     async blink(times) {
-      const k = L.ZIPPY.scale;
       CQ.audio.play("zippy.blink");
       for (let i = 0; i < (times || 2); i++) {
         this.sprite.show("zippy_hold", 6);
-        this.sprite.el.style.translate = `${12 * k}px ${-7 * k}px`;
         await CQ.sleep(110);
         this.sprite.show("zippy_hold", PEEK.frame);
-        this.sprite.el.style.translate = "";
         await CQ.sleep(190);
       }
     },

@@ -20,25 +20,58 @@
   // 2026-11-06). Part 2's opening is a sunrise (asked 2026-11-30: "slightly change the animation, different
   // from part 1"): the same cast as Part 1, each coming in a new way. Out of the dark the camera cranes down
   // from the canopy as the sun comes up and its rays swing in, the doorways' fires light one after the
-  // other, Zippy drops out of the leaves and catches his vine with a bounce, the crown spins up in a beam
-  // of light, Grumble rises sleepily and gives a big yawn, the title sign drops in on its vines and swings,
-  // the ribbon unrolls under it with the subtitle word by word, and the play button rises from below.
-  // (Part 1 had the camera glide back, Zippy fly in, the crown drop, Grumble roar and the sign slam in.)
+  // other, Zippy drops out of the leaves and catches the vine with his tail, with a bounce, the crown spins
+  // up in a beam of light, Grumble rises sleepily and gives a big yawn, the title sign drops in on its vines
+  // and swings, the ribbon unrolls under it with the subtitle word by word, and the play button rises from
+  // below. (Part 1 had the camera glide back, Zippy fly in, the crown drop, Grumble roar and the sign slam in.)
   // Afterwards the scene stays alive: it turns gently in 3D (on its own and with the mouse; the sign is a
-  // little in front of the wall), Zippy swings from his vine, Grumble breathes, the sign and its ribbon
-  // sway a little on their vines, a shine runs over the sign, the sun glows, the crown glints, fireflies
-  // drift and the fires flicker. A tap during the opening skips to its end.
+  // little in front of the wall), Zippy swings from his tail, smiles, blinks and waves, Grumble breathes
+  // and yawns now and then, the sign and its ribbon sway a little on their vines, a shine runs over the
+  // sign, the sun glows, the crown glints, fireflies drift and the fires flicker. A tap during the opening
+  // skips to its end.
   // The pictures (art/ui/title *.png, made with docs/prompts/ChatGPT-Title-Screen-Prompt.md): the empty
-  // temple (tPlate) and each character alone (tZippy, tLogo, tCrown, tGrumble: x, y = its top-left on the
-  // background, in the background's px; s = its scale there), put in place by tools/make_title.swift so
-  // the title looks like the old title screen, but sharp.
+  // temple (tPlate), the sign, its ribbon and the crown, each alone (tLogo, tRibbon, tCrown: x, y = its
+  // top-left on the background, in the background's px; s = its scale there), put in place by
+  // tools/make_title.swift and tools/make_scene_art.py so the title looks like the old title screen, but
+  // sharp. Zippy and Grumble are the game's own (asked 2026-12-01: "use the same zippy and grumble in the
+  // starting screen"): Part 2's sprite sheets, the very frames the game shows (ZIPPY and GRUMBLE, below).
   // The play button (or Enter) starts the game afresh from the intro (a chapter link like #B2 starts at
   // that chapter instead). Saved progress and the "first time" hints are reset; settings are kept.
   const TITLE = { P: 1400, ox: 960, oy: 486, zoom: 1.04 }; // the perspective (px), its vanishing point, and a touch of zoom so the edges never show as the scene turns
   const K = () => CQ.W / IMAGES.tPlate.w; // background px -> stage px
   const st = (x, y) => ({ x: x * K(), y: y * K() });
+  // The characters: the game's own sheets (window.SPRITES), drawn bigger than in the game (k: stage px per
+  // sheet px). Zippy hangs by his tail from the temple's vine, the curl of his tail over it, and swings
+  // from there; Grumble stands in his doorway, behind the ledge. Their frames (Part 2's sheets:
+  // docs/prompts/part2/06-zippy-hold.md and 03-grumble-roar.md) and their idle life (frames, and how long
+  // each shows, ms): Zippy waves at the player, smiles and blinks; Grumble stands guard and yawns now and
+  // then.
+  const ZIPPY = {
+    sheet: "zippy_hold",
+    k: 1.2,
+    hook: { x: 410, y: 158 }, // on the background (its px): the middle of the vine, where the curl of his tail lies over it...
+    curl: { x: 164, y: 60 }, // ...and that point of the curl, in his frame (sheet px)
+    fall: 2, // a big stretch: arms flung wide as he drops ("wheee!")
+    caught: 4, // hee hee: giggling, legs kicking, as he bounces on the vine
+    rest: 8, // a happy, open smile (6 is its blink: 6, 7 and 8 share one body)
+    idle: { frames: [5, 8, 6, 8, 6, 8, 6, 8], ms: [1600, 2600, 130, 2400, 120, 150, 120, 2500] }, // 5: hello! (a wave)
+  };
+  const GRUMBLE = {
+    sheet: "grumble_roar",
+    k: 1,
+    feet: { x: 1098, y: 762 }, // on the background: under his feet (behind the ledge, which hides him below his hips)
+    rest: 1, // hmph!: fists on his hips, eyes half shut, standing guard
+    yawn: 2, // a big yawn, both arms stretched up...
+    stretch: [
+      // ...and he stretches tall (about his feet)
+      { transform: "scale(1)" },
+      { transform: "scale(1.05, 1.13) rotate(-1.5deg)", offset: 0.35 },
+      { transform: "scale(1.06, 1.15) rotate(1.5deg)", offset: 0.65 },
+      { transform: "scale(1)" },
+    ],
+    idle: { frames: [1, 2], ms: [8800, 1200] },
+  };
   // On the background (title background.png, in its px):
-  const ZIPPY_HAND = { x: 416, y: 155 }; // where his fist holds the vine (its middle, under his curled fingers): he swings from it
   const GRUMBLE_FRONT = [[840, 686], [1234, 686], [1238, 664], [1252, 654], [1290, 648], [1340, 645]]; // the ledge and the pedestal's corner in front of him (left to right)
   const FIRES = [[646, 748, 1.0], [995, 630, 1.3]]; // the glowing doorways (where, and how big)
   const PLAY_AT = { x: 1000, y: 905, w: 320 }; // the play button's centre on the stage, and its width
@@ -103,7 +136,7 @@
       // the morning sun's glow in the top left corner, where its rays come in
       this.sun = CQ.el("div", "t-sun", this.card);
       this.shafts = ["t-shaft a", "t-shaft b"].map((c) => CQ.el("div", c, this.card));
-      // each character where it is in the start screen
+      // each picture where it is in the start screen
       const put = (key, cls, parent) => {
         const im = IMAGES[key];
         const p = st(im.x, im.y);
@@ -113,6 +146,18 @@
         CQ.img(key, "", wrap);
         return wrap;
       };
+      // each character as the game draws it (its sprite: CQ.Sprite), in a piece whose corner is its sheet's
+      // anchor (Zippy: the tip of his tail; Grumble: under his feet), placed so that the point `at` of its
+      // frame (sheet px) is at p on the stage; the piece moves, turns and squashes about that point
+      const cast = (c, cls, parent, p, at) => {
+        const s = window.SPRITES[c.sheet];
+        const o = { x: (at.x - s.ax) * c.k, y: (at.y - s.ay) * c.k }; // (the point, from the anchor)
+        const wrap = CQ.pos(CQ.el("div", "t-piece " + cls, parent), p.x - o.x, p.y - o.y);
+        wrap.style.transformOrigin = `${o.x.toFixed(1)}px ${o.y.toFixed(1)}px`;
+        const sprite = new CQ.Sprite(wrap, "t-sprite", c.k);
+        sprite.show(c.sheet, c.rest);
+        return { wrap, sprite };
+      };
       // Grumble stands in his doorway behind the ledge: he is only seen above it (a fixed clip, so he can
       // rise from behind it)
       this.grumbleBay = CQ.el("div", "t-bay", this.card);
@@ -120,23 +165,20 @@
       this.grumbleBay.style.clipPath = `polygon(0 0, 1920px 0, 1920px ${front[front.length - 1].y.toFixed(1)}px, ` +
         front.slice().reverse().map((q) => `${q.x.toFixed(1)}px ${q.y.toFixed(1)}px`).join(", ") +
         `, 0 ${front[0].y.toFixed(1)}px)`;
-      this.grumble = put("tGrumble", "t-grumble", this.grumbleBay);
+      const gs = window.SPRITES[GRUMBLE.sheet];
+      const grumble = cast(GRUMBLE, "t-grumble", this.grumbleBay, st(GRUMBLE.feet.x, GRUMBLE.feet.y), { x: gs.ax, y: gs.ay });
+      this.grumble = grumble.wrap;
+      this.grumbleSprite = grumble.sprite;
       // the beam of light the crown spins up in (seen only in the opening), from the top of the scene down
       // to the pedestal, behind the crown
       const cb = this.at("tCrown", 0.5, 1);
       this.beam = CQ.box(CQ.el("div", "t-beam", this.card), cb.x - 190, 0, 380, cb.y + 30);
       this.crown = put("tCrown", "t-crown", this.card);
-      this.zippy = put("tZippy", "t-zippy", this.card);
-      // his grip: the bit of the vine that lies in front of his palm, under his curled fingers, so his fist
-      // is closed round the vine (asked 2026-11-17). Its own picture (tools/make_title.swift, GRIP), shown
-      // once he has caught the vine (x, y: its top-left on the Zippy picture)
-      const g = IMAGES.tZippyGrip;
-      if (g) {
-        const k = (IMAGES.tZippy.s || 1) * K();
-        CQ.box(CQ.img("tZippyGrip", "t-grip", this.zippy), g.x * k, g.y * k, g.w * k, g.h * k);
-      }
-      const hand = st(ZIPPY_HAND.x - IMAGES.tZippy.x, ZIPPY_HAND.y - IMAGES.tZippy.y); // (in the piece, as shown)
-      this.zippy.style.transformOrigin = `${hand.x.toFixed(1)}px ${hand.y.toFixed(1)}px`;
+      // Zippy hangs by his tail from the vine (it is the background's, behind him): the curl of his tail lies
+      // over it, and he swings from there
+      const zippy = cast(ZIPPY, "t-zippy", this.card, st(ZIPPY.hook.x, ZIPPY.hook.y), ZIPPY.curl);
+      this.zippy = zippy.wrap;
+      this.zippySprite = zippy.sprite;
       // the fireflies drift in the air in front of the wall, and the sign stands a little in front of it
       // (each layer drawn so that, seen through the perspective, it is exactly in place at rest)
       const layer = (cls, z) => {
@@ -206,7 +248,6 @@
         else if (!this.startBtn.classList.contains("t-hidden")) this.startBtn.click();
       };
       window.addEventListener("keydown", this.onKey);
-      root.classList.remove("t-caught");
       root.classList.add("t-waiting"); // before the opening: the characters wait, unseen, in the dark
     },
     // The subtitle on the ribbon's red front (tx, ty, tw, th: where the front is, in parts of the ribbon's
@@ -287,8 +328,9 @@
         ], { duration: 900, delay: d, easing: "ease-out" });
         at(d, () => sfx("torch.fwoom", { volume: 0.5 + i * 0.15 }));
       });
-      // Zippy drops out of the leaves, catches his vine (his fist closes on it), bounces on it and swings
-      // from his fist
+      // Zippy drops out of the leaves (arms flung wide), catches the vine with his tail, bounces on it,
+      // giggling, and swings from it; then he smiles at the player
+      this.zippySprite.show(ZIPPY.sheet, ZIPPY.fall); // (he is still above the scene)
       A(this.zippy, [
         { transform: "translate(30px, -1000px) rotate(-7deg)", easing: "cubic-bezier(.55,0,.9,.6)" }, // falling, faster and faster
         { transform: "translate(0, 26px) rotate(2deg)", offset: 0.42, easing: "cubic-bezier(.2,.7,.4,1)" }, // caught: the vine gives a little
@@ -299,15 +341,16 @@
       ], { duration: T.zippyFor, delay: T.zippy, easing: "linear" });
       at(T.zippy - 100, () => sfx("slide.down", { volume: 0.8 })); // (its "boing" comes as he catches the vine)
       at(T.zippy, () => {
-        const h = st(ZIPPY_HAND.x, ZIPPY_HAND.y);
+        const h = st(ZIPPY.hook.x, ZIPPY.hook.y);
         for (let i = 0; i < 6; i++) this.leaf(h.x + CQ.rand(-180, 220), -30 - Math.random() * 40, 60 + i * 70); // shaken from the canopy
       });
       at(T.zippy + T.zippyFor * 0.42, () => {
-        this.root.classList.add("t-caught"); // his fist closes round the vine
-        const h = st(ZIPPY_HAND.x, ZIPPY_HAND.y);
+        this.zippySprite.show(ZIPPY.sheet, ZIPPY.caught); // his tail has caught the vine: hee hee!
+        const h = st(ZIPPY.hook.x, ZIPPY.hook.y);
         CQ.fx.sparkle(this.fx, h.x, h.y, 6, 40);
       });
       at(T.zippy + T.zippyFor * 0.62, () => sfx("zippy.giggle", { volume: 0.8 }));
+      at(T.zippy + T.zippyFor, () => this.zippySprite.show(ZIPPY.sheet, ZIPPY.rest));
       // the crown spins up in a beam of light on its pedestal
       A(this.beam, [
         { transform: "scaleY(0)", opacity: 0 },
@@ -323,20 +366,17 @@
         CQ.fx.sparkle(this.fx, c.x, c.y - 40, 14, 120);
         CQ.fx.ring(this.fx, c.x, c.y, "#ffd84d");
       });
-      // Grumble rises sleepily behind the ledge, then gives a big yawn (no roar this time); the fires waver
-      // in his breath
+      // Grumble rises sleepily behind the ledge (his eyes half shut), then gives a big yawn, both arms up
+      // (no roar this time); the fires waver in his breath
       A(this.grumble, [{ transform: "translateY(300px)" }, { transform: "translateY(0)" }], { duration: 800, delay: T.grumble, easing: "cubic-bezier(.25,.8,.35,1)" });
       at(T.grumble + 40, () => sfx("grumble.mumble", { volume: 0.8 }));
-      A(this.grumble, [
-        { transform: "scale(1)" },
-        { transform: "scale(1.05, 1.13) rotate(-1.5deg)", offset: 0.35 },
-        { transform: "scale(1.06, 1.15) rotate(1.5deg)", offset: 0.65 },
-        { transform: "scale(1)" },
-      ], { duration: 1000, delay: T.yawn, easing: "ease-in-out", fill: "none" }); // (fill none: it must not hide his rise while it waits)
+      A(this.grumble, GRUMBLE.stretch, { duration: 1000, delay: T.yawn, easing: "ease-in-out", fill: "none" }); // (fill none: it must not hide his rise while it waits)
       at(T.yawn - 60, () => {
         sfx("grumble.yawn", { volume: 0.85 });
         this.flare(500);
+        this.grumbleSprite.show(GRUMBLE.sheet, GRUMBLE.yawn);
       });
+      at(T.yawn + 1000, () => this.grumbleSprite.show(GRUMBLE.sheet, GRUMBLE.rest));
       // the sign drops in on its vines and swings to rest, hanging from its top middle
       A(this.sign, [
         { transform: "translateY(-820px) rotate(-7deg)", easing: "cubic-bezier(.55,0,.85,.55)" }, // falling
@@ -446,6 +486,7 @@
       this.black.classList.add("gone");
       this.root.classList.remove("t-opening", "t-waiting");
       this.root.classList.add("t-idle");
+      this.idle();
       this.showPlay(false);
       CQ.audio.music(null);
       clearInterval(this.sparkle);
@@ -454,6 +495,21 @@
         const c = this.at("tCrown", 0.5, 0.35);
         CQ.fx.sparkle(this.fx, c.x + CQ.rand(-90, 90), c.y, 3, 40); // the crown glints
       }, 1500);
+    },
+    // Zippy and Grumble in their places, and their idle life (ZIPPY.idle, GRUMBLE.idle; Grumble stretches
+    // tall as he yawns): none with Reduced motion, where the title stands still
+    idle() {
+      [[this.zippySprite, ZIPPY], [this.grumbleSprite, GRUMBLE]].forEach(([s, c]) => {
+        s.stop();
+        s.show(c.sheet, c.rest);
+        if (CQ.motion.reduced) return;
+        s.play(c.sheet, c.idle.frames, c.idle.ms, {
+          loop: true,
+          onFrame: (f, i) =>
+            c === GRUMBLE && f === GRUMBLE.yawn &&
+            CQ.anim(this.grumble, GRUMBLE.stretch, { duration: GRUMBLE.idle.ms[i], easing: "ease-in-out", fill: "none", keep: false }),
+        });
+      });
     },
     // The play button starts the game: it is pressed in, then it ABSORBS the title (asked 2026-11-17:
     // "when i click on the play button then its absorb then smoothly transition to the game screen").
@@ -639,11 +695,14 @@
       const ph = (pw * IMAGES.startButton.h) / IMAGES.startButton.w;
       return { x: PLAY_AT.x - pw / 2 + pw * DISC.x, y: PLAY_AT.y - ph / 2 + ph * DISC.y };
     },
-    // The title is gone: everything of it stops (its timers, the crown's glints, the absorb).
+    // The title is gone: everything of it stops (its timers, the crown's glints, Zippy's and Grumble's idle
+    // life, the absorb).
     close() {
       this.gen++;
       this.timers.forEach(clearTimeout);
       clearInterval(this.sparkle);
+      this.zippySprite.stop();
+      this.grumbleSprite.stop();
       this.root.classList.add("hidden");
       (this.absorbAnims || []).forEach((a) => a.cancel());
       (this.absorbLayers || []).forEach((l) => l.remove());
@@ -686,10 +745,11 @@
     loading.querySelector(".lb-text").textContent = C().title.loading;
     document.querySelector("#rotate .rot-text").textContent = C().title.rotate;
     const fill = loading.querySelector(".lb-fill");
-    // First only what the title screen shows (its pieces, assets/title, and the play button), so it
-    // appears quickly even on a slow connection; the rest of the pictures load behind the title
-    // (CQ.ready), and Play waits for them if it has to.
-    const first = Object.keys(IMAGES).filter((k) => /^t[A-Z]/.test(k)).map((k) => IMAGES[k].src).concat(IMAGES.startButton.src, IMAGES.coin.src);
+    // First only what the title screen shows (its pieces, assets/title, Zippy's and Grumble's sheets and
+    // the play button), so it appears quickly even on a slow connection; the rest of the pictures load
+    // behind the title (CQ.ready), and Play waits for them if it has to.
+    const first = Object.keys(IMAGES).filter((k) => /^t[A-Z]/.test(k)).map((k) => IMAGES[k].src)
+      .concat([ZIPPY.sheet, GRUMBLE.sheet].map((k) => window.SPRITES[k].src), IMAGES.startButton.src, IMAGES.coin.src);
     const rest = [].concat(
       Object.values(window.IMAGES).map((i) => i.src),
       Object.values(window.SPRITES).map((s) => s.src)

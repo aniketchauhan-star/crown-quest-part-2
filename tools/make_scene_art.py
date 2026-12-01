@@ -279,8 +279,8 @@ def build_title():
     print(f"title: the ribbon's face {e['text']} (bottom at {round(ry + rh)} on the temple)")
     with open(tj_path, "w") as f:
         json.dump(tj, f, indent=2, sort_keys=True)
-    for name, key in (("plate", "tPlate"), ("zippy", "tZippy"), ("zippyGrip", "tZippyGrip"), ("logo", "tLogo"),
-                      ("crown", "tCrown"), ("grumble", "tGrumble"), ("ribbon", "tRibbon")):
+    # (not Zippy and Grumble: since 2026-12-01 the title shows the game's own sprites of them, js/main.js)
+    for name, key in (("plate", "tPlate"), ("logo", "tLogo"), ("crown", "tCrown"), ("ribbon", "tRibbon")):
         v = tj[name]
         images[key] = {k: v[k] for k in ("src", "w", "h", "x", "y", "s") if k in v}
         if name == "ribbon":
