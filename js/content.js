@@ -30,7 +30,6 @@ window.CONTENT = {
   lines: {
     // Intro (slides 2–4)
     "intro-1": "Whoa! Look at all those crowns!",
-    "intro-2": "Zippy wants to collect them. But wait!",
     "intro-3": "The guardian only allows fair swaps. Can you help Zippy?",
 
     // Balance 1: 3x + 2 = x + 10 (slides 5–29)

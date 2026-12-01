@@ -3,46 +3,6 @@
  * the balances in js/flow.js). Everything else is in styles.css. Motion is transform and opacity only.
  */
 
-/* ------------------------------------------------------------------ intro: "Look at all those crowns!" */
-/* (over the balance's middle, CQ.L.BX: clear of Zippy hanging at the left, x 360–525) */
-.p2-shelf {
-  position: absolute;
-  left: 1085px;
-  top: 205px;
-  translate: -50% 0;
-  display: flex;
-  flex-direction: column;
-  gap: 34px;
-  z-index: 30;
-  pointer-events: none;
-}
-.p2-shelf-row {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  gap: 36px;
-  padding: 0 46px 20px;
-}
-.p2-shelf-crown {
-  width: 150px;
-  height: auto;
-  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.35));
-}
-/* a wooden shelf under each row of crowns */
-.p2-plank {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 30px;
-  z-index: -1;
-  border: 4px solid var(--wood-rim);
-  border-radius: 10px;
-  background: linear-gradient(var(--wood), var(--wood-d));
-  box-shadow: 0 10px 14px rgba(0, 0, 0, 0.35);
-  transform-origin: 50% 50%;
-}
-
 /* ------------------------------------------------------------------ Balance 3: the equation above the balance */
 .p2-strip {
   position: absolute;

@@ -192,7 +192,6 @@ Since 2026-11-18 practice says only fixed lines, so every one of them can have a
 | Clip | Line as shown | Spoken as | Devanagari sent to the voice | Seconds |
 |---|---|---|---|---|
 | vo501 | Whoa! Look at all those crowns! | = |  | no clip yet |
-| vo502 | Zippy wants to collect them. But wait! | ज़िप्पी wants to collect them. But wait! |  | no clip yet |
 | vo503 | The guardian only allows fair swaps. Can you help Zippy? | The guardian only allows fair swaps. Can you help ज़िप्पी? |  | no clip yet |
 | vo504 | Look! Crowns and coins on both sides. | = |  | no clip yet |
 | vo505 | Each crown has a mass. Let's call it x. | = |  | no clip yet |
