@@ -119,10 +119,20 @@
   display: inline-block;
 }
 
-/* ------------------------------------------------------------------ just equations: the board */
+/* ------------------------------------------------------------------ just equations: the board
+   It has no panel (the working stands straight on the dimmed scene), so it takes the screen's width: x 100
+   to 1820, under the question bar, over the Next button (asked 2026-12-01: "the negative space no need.
+   Please utilize the negative space"; it was Part 1's practice board, x 268 to 1652, its working drawn at
+   most 118 px, an equation and its x small in the middle of it and a long working a thin strip). */
+.pr-board.p2-board {
+  left: 60px;
+  top: 140px;
+  width: 1800px;
+  height: 916px;
+}
 .p2-board .p2-main {
   position: absolute;
-  inset: 30px 40px 118px;
+  inset: 24px 32px 104px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -131,6 +141,21 @@
 }
 .p2-work {
   font-size: 80px; /* (js/part2.js sizes it to fit the rows) */
+}
+/* A long working in two columns side by side (js/part2.js, arrange): the rows go on at the top of the
+   right one; each column's = under one another (its own three tracks), a faint line in the gap between
+   them (track 4). */
+.p2-work.p2-two {
+  grid-template-columns: auto auto auto 1em auto auto auto;
+}
+.p2-rule {
+  grid-column: 4;
+  justify-self: center;
+  align-self: stretch;
+  width: 4px;
+  border-radius: 2px;
+  background: rgba(255, 250, 240, 0.32);
+  box-shadow: 0 0 0 2px rgba(3, 14, 20, 0.25);
 }
 /* the strip kept free under the rows for a Choose box's answer tiles while an equation is worked through
    (js/part2.js, ROOM: this and the column's gap over it) */
