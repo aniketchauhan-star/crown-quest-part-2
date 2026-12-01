@@ -17,6 +17,15 @@
   pointer-events: none;
 }
 
+/* ------------------------------------------------------------------ a label built with the voice (Balance 1)
+   "3x + 2" under the left pan: "3x" comes with the three crowns, "+ 2" with the two coins, one after the other
+   (js/flow.js, partLabel; asked 2026-12-01: "show them one by one"). The rest stands in its place unseen, so
+   nothing moves as it comes in. */
+.wlabel .wl-more {
+  display: inline-block; /* (a box of its own, so it can pop in: transform and opacity only) */
+  transform-origin: 50% 60%;
+}
+
 /* ------------------------------------------------------------------ a crown to tap ("Tap a crown to swap it.") */
 .pan-item.p2-tap {
   pointer-events: auto;

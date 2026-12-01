@@ -36,6 +36,14 @@ disagree, the **standing decisions** at the end win: the user made them on revie
 - **One beat at a time.** On a balance, a step's glow, its row, then what the balance does (groups made,
   things taken off) come one after another. Each waits for its own word, and the balance waits for the
   row to finish.
+- **One by one** (user, 2026-12-01: "show them one by one so that user can understand everything easily").
+  Things named together still come one after another: crowns counted on "Three crowns", an x under each
+  crown (on the plate's front: over the crowns, between a pan's ropes, only one label fits), the check's crowns made bars one side at a time, the left pan's groups then the right's
+  (`oneByOne` + `lightUp` in `js/flow.js`, gaps `CQ.PACE.each / count / side`). A look that keeps the
+  balance in view while that happens is `look(() => [])`: the scene calms and NOTHING lights, so each
+  named thing can light by itself. `look(<a pan or a list>)` lights all of it at once, so use it only when
+  all of it is being named. An equation or strip waits for its line's words too (`eqOn`), and a control
+  for the words that ask for it (`tapOn`), since a line can start late (it waits for Grumble's snore).
 - **One thing lit.** When the next part is named, the previous glow goes off (crowns, then coins).
   When "equal" is said, the pans' glow passes to the level beam.
 - **The activity.** A Choose box is a button: Enter/Space drops its tiles out; ← → ↑ ↓ Home End move between them,

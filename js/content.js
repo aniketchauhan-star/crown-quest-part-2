@@ -209,6 +209,10 @@ window.CONTENT = {
    * as Part 1's check wrote it (LHS = 4 + 3 = 7: smaller than the equation, from its left edge, in the
    * side's colour; asked 2026-12-01).
    * ask / ready / won = which bar? / tap a crown / the crown is won.
+   * tapOn = the words of `ready` on which the crowns light up and wait for the tap ("Tap a crown"), and
+   * eqOn (Balance 3) = the words of its first line on which its equation is written over the balance: things
+   * come one by one, each on its words (asked 2026-12-01: "show them one by one so that user can understand
+   * everything easily"). Like every cue, an exact piece of the line (change it with the line's words).
    */
   levels: {
     B1: {
@@ -226,7 +230,7 @@ window.CONTENT = {
         { say: "b1-15" },
       ],
       check: { say: "b1-16", checkOn: "Let's check", rows: ["LHS = 3 × 4 + 2 = 14", "RHS = 4 + 10 = 14"], done: "b1-17" },
-      ask: "b1-18", ready: "b1-ready", won: "b1-won",
+      ask: "b1-18", ready: "b1-ready", tapOn: "Tap a crown", won: "b1-won",
     },
     B2: {
       n: 2, crown: 4, itemScale: 0.7, bars: [3, 4, 5], eq: "4x + 3 = 2x + 11", intro: "b2-1",
@@ -241,11 +245,11 @@ window.CONTENT = {
         { say: "b2-5" },
       ],
       check: { say: "b2-6", checkOn: "make sure", rows: ["LHS = 4 × 4 + 3 = 19", "RHS = 2 × 4 + 11 = 19"], done: "b2-7" },
-      ask: "b2-8", ready: "b2-ready", won: "b2-won",
+      ask: "b2-8", ready: "b2-ready", tapOn: "tap a crown", won: "b2-won",
     },
     // the child tries a bar first (intro); a wrong one: "Not quite!" (wrong) and the balance is solved together
     B3: {
-      n: 3, crown: 5, itemScale: 0.78, bars: [4, 5, 7], eq: "3x + 2 = x + 12", intro: "b3-1", wrong: "b3-wrong", tryFirst: true,
+      n: 3, crown: 5, itemScale: 0.78, bars: [4, 5, 7], eq: "3x + 2 = x + 12", intro: "b3-1", eqOn: "One more crown", wrong: "b3-wrong", tryFirst: true,
       pans: { left: { crowns: 3, coins: 2 }, right: { crowns: 1, coins: 12 } },
       solve: [
         { say: "b3-2", glow: { crowns: [1, 1] }, row: "3x + 2 {{− x}} = x + 12 {{− x}}", rowOn: "Remove one", remove: { crowns: [1, 1] }, removeOn: "from both" },
@@ -257,7 +261,7 @@ window.CONTENT = {
         { ask: "x = □", options: ["5", "10"], answer: "5", final: true, keepOne: true },
       ],
       check: { rows: ["3 × 5 + 2 = 5 + 12", "17 = 17"], done: "b3-6" },
-      ready: "b3-ready", won: "b3-won",
+      ready: "b3-ready", tapOn: "Tap a crown", won: "b3-won",
     },
   },
 
@@ -268,10 +272,12 @@ window.CONTENT = {
    * the voice says those words of the line, the ones that name the step, otherwise as the line begins),
    * ask (a row with a blank, □, and its Choose list: options, answer), final (the answer row). done: the line
    * as the crown is won (the crown comes on its second sentence; no "Check: …" note on the board). intro: a line before the board's first equation.
+   * eqOn: the words of `ask` on which the equation is written, as the line names it ("another crown",
+   * "brackets"…), not as the line begins (asked 2026-12-01: "show them one by one"); an exact piece of the line.
    */
   equations: [
     {
-      id: "Q1", intro: "q-intro", eq: "2x + 9 = 5x + 3", ask: "q1-ask", choices: ["−2", "2", "4"], x: "2", wrong: "q1-wrong",
+      id: "Q1", intro: "q-intro", eq: "2x + 9 = 5x + 3", ask: "q1-ask", eqOn: "another crown", choices: ["−2", "2", "4"], x: "2", wrong: "q1-wrong",
       steps: [
         { say: "q1-1", row: "2x + 9 {{− 2x}} = 5x + 3 {{− 2x}}", rowOn: "subtract 2x" },
         { ask: "9 = □", options: ["7x + 3", "3x + 3"], answer: "3x + 3" },
@@ -283,7 +289,7 @@ window.CONTENT = {
       done: "q1-done",
     },
     {
-      id: "Q2", eq: "3(x + 2) = x + 1", ask: "q2-ask", choices: ["−5", "[[−5|2]]", "[[5|2]]"], x: "[[−5|2]]", wrong: "q2-wrong",
+      id: "Q2", eq: "3(x + 2) = x + 1", ask: "q2-ask", eqOn: "brackets", choices: ["−5", "[[−5|2]]", "[[5|2]]"], x: "[[−5|2]]", wrong: "q2-wrong",
       steps: [
         { say: "q2-1", row: "3x + 6 = x + 1", rowOn: "by 3" },
         { say: "q2-2", row: "3x + 6 {{− x}} = x + 1 {{− x}}", rowOn: "subtract x" },
@@ -296,7 +302,7 @@ window.CONTENT = {
       done: "q2-done",
     },
     {
-      id: "Q3", eq: "5x − 2(x − 3) = x + 10", ask: "q3-ask", choices: ["−2", "2", "4"], x: "2", wrong: "q3-wrong",
+      id: "Q3", eq: "5x − 2(x − 3) = x + 10", ask: "q3-ask", eqOn: "minus sign", choices: ["−2", "2", "4"], x: "2", wrong: "q3-wrong",
       steps: [
         { row: "5x − 2x + 6 = x + 10" },
         { ask: "□ = x + 10", options: ["3x − 6", "3x + 6"], answer: "3x + 6" },
@@ -310,7 +316,7 @@ window.CONTENT = {
       done: "q3-done",
     },
     {
-      id: "Q4", eq: "[[x − 1|3]] = [[x + 3|5]]", ask: "q4-ask", choices: ["3", "7", "−7"], x: "7", wrong: "q4-wrong",
+      id: "Q4", eq: "[[x − 1|3]] = [[x + 3|5]]", ask: "q4-ask", eqOn: "fractions", choices: ["3", "7", "−7"], x: "7", wrong: "q4-wrong",
       steps: [
         { say: "q4-1", row: "15 × [[x − 1|3]] = 15 × [[x + 3|5]]", rowOn: "Multiply both" },
         { ask: "□(x − 1) = 3(x + 3)", options: ["3", "5"], answer: "5" },
@@ -325,7 +331,7 @@ window.CONTENT = {
       done: "q4-done",
     },
     {
-      id: "Q5", eq: "0.5x + 1.2 = 0.2x + 2.4", ask: "q5-ask", choices: ["−4", "4", "2"], x: "4", wrong: "q5-wrong",
+      id: "Q5", eq: "0.5x + 1.2 = 0.2x + 2.4", ask: "q5-ask", eqOn: "Decimals", choices: ["−4", "4", "2"], x: "4", wrong: "q5-wrong",
       steps: [
         { say: "q5-1", row: "10(0.5x + 1.2) = 10(0.2x + 2.4)", rowOn: "Multiply both" },
         { say: "q5-2", ask: "5x + 12 = □", options: ["0.2x + 24", "2x + 24"], answer: "2x + 24" },

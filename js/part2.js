@@ -277,8 +277,11 @@
     if (p.intro) {
       await say(p.intro, { advance: "auto", pause: 500 });
     }
-    // the equation, big by itself, as its line is said; then x = Choose under it
+    // the equation, big by itself, written as its line names it (eqOn: "another crown", "brackets",
+    // "minus sign"…), not as the line begins (asked 2026-12-01: "show them one by one"); then, the line
+    // said, x = Choose under it
     say(p.ask, { advance: "none" });
+    await run.when(CQ.caption.when(CQ.T(p.ask), p.eqOn));
     const eqRow = await addRow(p.eq, "p2-eq hero");
     await untilEnd(p.ask);
     eqRow.classList.remove("hero");

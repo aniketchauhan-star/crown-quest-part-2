@@ -753,8 +753,14 @@
   //   between: between two parts of the quest, and after a won level before Zippy swings off (js/flow.js)
   //   settle: when the formula screen has opened, before the equation is written in, and when it has
   //   closed, before the story goes on (CQ.notebook in js/activities.js)
+  // and, for things shown one after another (asked 2026-12-01: "show them one by one so that user can
+  // understand everything easily"; js/flow.js, oneByOne):
+  //   each: between two things lit or put in one after another (the crowns as they are counted, an x under
+  //   each crown, a crown made a gold bar in the check, the gold bars coming onto their stands)
+  //   count: between two coins counted (a quicker count: ten coins on "ten coins")
+  //   side: between the left pan and the right pan when both do the same (split into two groups, named)
   // The clock of each stops while a menu is open.
-  CQ.PACE = { breath: 600, between: 1200, settle: 500 };
+  CQ.PACE = { breath: 600, between: 1200, settle: 500, each: 260, count: 80, side: 450 };
 
   // Show + speak a narrator line, then move on by itself once it has been heard.
   //   advance 'hold' (default): after the voice, a pause to look at the screen (opts.hold, or sized to the line)
@@ -1815,6 +1821,14 @@
     show(text) {
       this.el.innerHTML = "";
       return this.set(text);
+    },
+    // The rows so far fade away together, each from how it looks now, and the board is empty (the working
+    // of a balance done with, before its check is written: one thing after another, never a blink).
+    async clear() {
+      const rows = Array.from(this.el.children);
+      if (!rows.length) return;
+      await Promise.all(rows.map((r) => CQ.anim(r, [{ opacity: 0 }], { duration: 380, easing: CQ.EASE.in, essential: true })));
+      this.el.innerHTML = "";
     },
     // The next step: a new row under the others, written in letter by letter, while the earlier rows
     // fade back. Resolves when it is written. opts.side ("lhs", "rhs"): a check's side, as Part 1's check
