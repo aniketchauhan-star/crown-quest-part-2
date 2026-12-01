@@ -108,7 +108,7 @@
     CQ.audio.stopSpeech();
     CQ.ui.reset({ keepSpot: opts.keepSpot, keepSoft: carry ? "activity" : null });
     // (a Choose box's row of tiles left out, Part 2: js/part2.js; and its tap-here hand)
-    document.querySelectorAll(".p2-tiles, .p2-strip, .p2-shelf").forEach((e) => e.remove());
+    document.querySelectorAll(".p2-tiles, .p2-strip").forEach((e) => e.remove());
     CQ.idle.disarm();
     document.querySelectorAll(carry ? ".activity:not(.handover)" : ".activity").forEach((e) => e.remove());
     CQ.world.drag.querySelectorAll(".wlabel, .ledge, .ledge-bar, .flyer").forEach((e) => e.remove());
@@ -625,10 +625,12 @@
   }
 
   // ------------------------------------------------------------------ INTRO (storyboard slides 2–4)
-  // The jungle fades in round Grumble's snore and Zippy drops in. "Whoa! Look at all those crowns!": two
-  // shelves of crowns pop up, one after another. "Zippy wants to collect them. But wait!": the shelves go,
-  // and the light comes onto sleeping Grumble, his name beside him. "The guardian only allows fair swaps.
-  // Can you help Zippy?": the balance glows, crowns on both its pans, and the gold bars rise a moment.
+  // The jungle fades in round Grumble's snore and Zippy drops in. "Whoa! Look at all those crowns!": the
+  // crowns on the balance's pans glow. "The guardian only allows fair swaps. Can you help Zippy?": the
+  // light comes onto sleeping Grumble, his name beside him; on "fair swaps" it goes, the balance glows,
+  // crowns on both its pans, and the gold bars rise a moment. (Until 2026-12-01 two shelves of crowns
+  // popped up over the scene on "those crowns", with "Zippy wants to collect them. But wait!" after
+  // them; asked: "no need of this screen please remove this screen".)
   async function runIntro() {
     const z = CQ.zippy;
     const g = CQ.grumble;
@@ -649,36 +651,26 @@
     CQ.audio.play("zippy.giggle");
     await R.when(CQ.camera.to(960, 540, 1, 1100));
     z.pose("idle");
-    // "Whoa! Look at all those crowns!"
+    // "Whoa! Look at all those crowns!": the crowns on the pans
     const t1 = CQ.T("intro-1");
-    const shelf = crownShelf();
-    const said1 = say("intro-1", { advance: "auto", pause: 1100 });
+    const said1 = say("intro-1", { advance: "auto", pause: 800 });
     await R.when(untilSaid(t1, "Whoa"));
     z.pose("wow");
     await R.when(untilSaid(t1, "those crowns"));
-    CQ.focus.dimAll();
-    await R.when(shelfIn(shelf));
+    look(() => SIDES.reduce((a, side) => a.concat(onPan(side, "crown").map((it) => it.el)), []));
     await said1;
-    // "Zippy wants to collect them. But wait!"
-    const t2 = CQ.T("intro-2");
-    const said2 = say("intro-2", { advance: "auto", pause: 700 });
-    await R.when(untilSaid(t2, "Zippy wants"));
-    z.pose("celebrate");
-    await R.when(untilSaid(t2, "But wait"));
-    shelfOut(shelf);
     look(null);
+    // "The guardian only allows fair swaps. Can you help Zippy?": the guardian, Grumble, in the light
+    const t3 = CQ.T("intro-3");
+    const said3 = say("intro-3", { advance: "auto", pause: 900 });
     z.pose("look");
     CQ.audio.play("zippy.gulp");
     CQ.spot.on(() => g.center(), 430, CQ.world.grumbleLayer);
     const gp = CQ.camera.toScreen(g.center());
     const burst = CQ.nameBurst(C().names.grumble, C().names.grumbleTag, gp.x + 560, gp.y - 190, "purple");
-    await said2;
-    await CQ.hideBurst(burst);
-    CQ.spot.off();
-    // "The guardian only allows fair swaps. Can you help Zippy?"
-    const t3 = CQ.T("intro-3");
-    const said3 = say("intro-3", { advance: "auto", pause: 900 });
     await R.when(untilSaid(t3, "fair swaps"));
+    CQ.hideBurst(burst);
+    CQ.spot.off();
     look(bothPans);
     b.glowSides(true);
     CQ.bars.setVisible(true, 500);
@@ -691,37 +683,6 @@
     CQ.bars.setVisible(false, 400);
     z.pose("idle");
     CQ.ui.skip.classList.add("hidden");
-  }
-  // Two wooden shelves of crowns over the scene (slide 2), each crown popping up in turn.
-  function crownShelf() {
-    const e = CQ.el("div", "p2-shelf", CQ.ui.layer);
-    e.setAttribute("aria-hidden", "true");
-    for (let r = 0; r < 2; r++) {
-      const row = CQ.el("div", "p2-shelf-row", e);
-      for (let i = 0; i < 5; i++) CQ.img("crown", "p2-shelf-crown", row);
-      CQ.el("div", "p2-plank", row);
-    }
-    CQ.hideNow([...e.querySelectorAll(".p2-shelf-crown, .p2-plank")]);
-    return e;
-  }
-  async function shelfIn(e) {
-    const planks = [...e.querySelectorAll(".p2-plank")];
-    planks.forEach((p) => CQ.anim(p, [{ opacity: 0, transform: "scaleX(.6)" }, { opacity: 1, transform: "scaleX(1)" }], { duration: 380, easing: CQ.EASE.out }));
-    CQ.audio.play("crown.sparkle");
-    const crowns = [...e.querySelectorAll(".p2-shelf-crown")];
-    await Promise.all(
-      crowns.map((c, i) =>
-        CQ.anim(c, [{ opacity: 0, transform: "translateY(24px) scale(.5)" }, { opacity: 1, transform: "translateY(0) scale(1)" }], { duration: 420, delay: 120 + i * 70, easing: CQ.EASE.back })
-      )
-    );
-    const r = e.getBoundingClientRect();
-    if (r.width) {
-      const c = CQ.stage.toStage(r.left + r.width / 2, r.top + r.height / 2);
-      CQ.fx.sparkle(CQ.ui.layer, c.x, c.y, 16, 260);
-    }
-  }
-  function shelfOut(e) {
-    CQ.anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: CQ.EASE.in, essential: true }).then(() => e.remove());
   }
 
   // ------------------------------------------------------------------ PART 2: the balances (slides 5–59)
@@ -831,7 +792,7 @@
     const row = eb.el.lastElementChild;
     // (the row as wide as it will be once answered, so its = stays under the others)
     row.eqText = st.ask.replace("□", st.answer);
-    const f = eb.fit([...eb.el.children].map((r) => [r.eqText || "", r.classList.contains("final")]));
+    const f = eb.fit([...eb.el.children].map((r) => [r.eqText || "", r.classList.contains("final"), r.side]));
     eb.size = f.size;
     eb.cols(f);
     const at = [...row.querySelectorAll(".wch")].find((c) => c.textContent === "□");
@@ -895,7 +856,9 @@
   // The check (slides 25–26, 40–41, 57): the balance as it began, with a gold bar of x's units in each
   // crown's place, as the line says so (checkOn: "Let's check!"; Balance 3 has no line, so at once); then
   // the equation and the working of both sides written; then "Both sides weigh 14 units…", both pans
-  // glowing on "Both sides", the hub flashing.
+  // glowing on "Both sides", the hub flashing. A side's working (LHS = …, RHS = …) is written as Part 1's
+  // check wrote it (asked 2026-12-01): smaller than the equation, from its left edge, in the side's colour,
+  // its pan glowing in that colour as it is written; on "Both sides" both sides light up together.
   async function checkOnBalance(L) {
     const b = CQ.balance;
     const eb = CQ.eqBoard;
@@ -904,17 +867,24 @@
     if (k.say && k.checkOn) await R.when(untilSaid(CQ.T(k.say), k.checkOn));
     await swapPans(() => setPans(L, L.crown));
     await R.when(eb.show(L.eq));
-    for (const r of k.rows) await R.when(eb.set(r));
+    for (const r of k.rows) {
+      const side = /^LHS\b/.test(r) ? "lhs" : /^RHS\b/.test(r) ? "rhs" : null;
+      if (side) b.glowSides(true, side === "lhs" ? "left" : "right");
+      await R.when(eb.set(r, { side }));
+    }
+    b.glowSides(false);
     if (said) await said;
     const done = CQ.T(k.done);
     const saidDone = say(k.done, { advance: "auto", pause: 900 });
     onSaid(done, "Both sides", () => {
       b.glowSides(true);
+      eb.lightSides(true);
       b.flashEmblem();
       CQ.audio.play("balance.level");
     });
     await saidDone;
     b.glowSides(false);
+    eb.lightSides(false);
   }
   // Back to the scene: the crowns back on the pans, the working gone, the view back out.
   async function backToScene(L) {

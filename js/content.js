@@ -30,7 +30,6 @@ window.CONTENT = {
   lines: {
     // Intro (slides 2–4)
     "intro-1": "Whoa! Look at all those crowns!",
-    "intro-2": "Zippy wants to collect them. But wait!",
     "intro-3": "The guardian only allows fair swaps. Can you help Zippy?",
 
     // Balance 1: 3x + 2 = x + 10 (slides 5–29)
@@ -212,7 +211,9 @@ window.CONTENT = {
    *   (A row the storyboard shows a slide early, "3x + 2 − x = x + 10 − x" with "A crown on each side!",
    *   is written with the line that names its step, "What if we remove one from both?")
    * check = the answer put back in: a bar of x's units in each crown's place (checkOn: as the line says
-   * those words), the rows written, then done.
+   * those words), the rows written, then done. A row that starts LHS or RHS is that side's working, written
+   * as Part 1's check wrote it (LHS = 4 + 3 = 7: smaller than the equation, from its left edge, in the
+   * side's colour; asked 2026-12-01).
    * ask / ready / won = which bar? / tap a crown / the crown is won.
    */
   levels: {
@@ -230,7 +231,7 @@ window.CONTENT = {
         { ask: "x = □", options: ["4", "8"], answer: "4", final: true, keepOne: true },
         { say: "b1-15" },
       ],
-      check: { say: "b1-16", checkOn: "Let's check", rows: ["LHS: 3 × 4 + 2 = 14", "RHS: 4 + 10 = 14"], done: "b1-17" },
+      check: { say: "b1-16", checkOn: "Let's check", rows: ["LHS = 3 × 4 + 2 = 14", "RHS = 4 + 10 = 14"], done: "b1-17" },
       ask: "b1-18", ready: "b1-ready", won: "b1-won",
     },
     B2: {
@@ -245,7 +246,7 @@ window.CONTENT = {
         { ask: "x = □", options: ["4", "8"], answer: "4", final: true, keepOne: true },
         { say: "b2-5" },
       ],
-      check: { say: "b2-6", checkOn: "make sure", rows: ["LHS: 4 × 4 + 3 = 19", "RHS: 2 × 4 + 11 = 19"], done: "b2-7" },
+      check: { say: "b2-6", checkOn: "make sure", rows: ["LHS = 4 × 4 + 3 = 19", "RHS = 2 × 4 + 11 = 19"], done: "b2-7" },
       ask: "b2-8", ready: "b2-ready", won: "b2-won",
     },
     // the child tries a bar first (intro); a wrong one: "Not quite!" (wrong) and the balance is solved together

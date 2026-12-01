@@ -1710,25 +1710,26 @@
       this.isOpen = false;
     },
     // a row's parts: its left side, =, its right side; every row's = stands under the one above (review,
-    // 2026-11-08: "Keep the equal signs vertically aligned")
-    rowHTML(text) {
+    // 2026-11-08: "Keep the equal signs vertically aligned"). A check's side (LHS = …, RHS = …) is one piece.
+    rowHTML(text, side) {
       const i = text.indexOf(" = ");
-      return i < 0
+      return i < 0 || side
         ? `<span class="eb-all">${CQ.rich(text)}</span>`
         : `<span class="eb-l">${CQ.rich(text.slice(0, i))}</span><span class="eb-eq">=</span><span class="eb-r">${CQ.rich(text.slice(i + 3))}</span>`;
     },
-    // The biggest size (px) at which these rows, [text, final], fit the board, and the widths of its two
-    // columns at that size: { size, lw (the longest left side), rw (the longest right side) }. Measured in
-    // the unseen copy at BASE, and scaled. The answer row (final) is a box of its own round its = (its two
-    // sides as wide as each other: CSS), moved over so its = stands under the others: it needs its width
-    // and that move.
+    // The biggest size (px) at which these rows, [text, final, side], fit the board, and the widths of its
+    // two columns at that size: { size, lw (the longest left side), rw (the longest right side), tw (both
+    // columns and the = between them) }. Measured in the unseen copy at BASE, and scaled. The answer row
+    // (final) is a box of its own round its = (its two sides as wide as each other: CSS), moved over so its
+    // = stands under the others: it needs its width and that move. A check's side (LHS, RHS: smaller) starts
+    // where the columns do, so they are made at least as wide as it.
     fit(rows) {
       const p = this.probe;
       p.style.fontSize = this.BASE + "px";
       p.replaceChildren(
-        ...rows.map(([text, final]) => {
-          const r = CQ.el("div", "eb-row" + (final ? " final" : ""));
-          r.innerHTML = this.rowHTML(text);
+        ...rows.map(([text, final, side]) => {
+          const r = CQ.el("div", "eb-row" + (final ? " final" : "") + (side ? " side " + side : ""));
+          r.innerHTML = this.rowHTML(text, side);
           return r;
         })
       );
@@ -1739,7 +1740,9 @@
       let mid = 0; // (the = and the gaps either side of it)
       let all = 0; // (a row with no =)
       let fin = 0;
+      let sides = 0; // (a check's LHS and RHS)
       [...p.children].forEach((r) => {
+        if (r.classList.contains("side")) return (sides = Math.max(sides, wd(r)));
         if (r.classList.contains("final")) return (fin = Math.max(fin, wd(r)));
         const l = r.querySelector(".eb-l");
         if (!l) return (all = Math.max(all, wd(r)));
@@ -1747,6 +1750,7 @@
         R = Math.max(R, wd(r.querySelector(".eb-r")));
         mid = Math.max(mid, wd(r.querySelector(".eb-eq")) + 2 * (parseFloat(getComputedStyle(r).columnGap) || 0));
       });
+      R = Math.max(R, sides - L - mid);
       const w = Math.max(L + mid + R, all, fin + Math.abs(L - R));
       const h = p.offsetHeight;
       p.replaceChildren();
@@ -1757,7 +1761,7 @@
       const size = !w || !h || !roomW || !roomH ? this.BASE : CQ.clamp(Math.floor(0.98 * this.BASE * Math.min(roomW / w, roomH / h)), this.SMALL, this.BIG);
       // (a pixel or two to spare: a side drawn at the new size can come out a hair wider than scaled)
       const at = (v) => (v ? Math.ceil((v * size) / this.BASE) + 2 : 0);
-      return { size, lw: at(L), rw: at(R) };
+      return { size, lw: at(L), rw: at(R), tw: at(L + mid + R) };
     },
     // The board drawn at a fit's size, its columns that wide (styles.css: body.solving .eb-row, and the
     // answer row moved over by --fx); none: back to the plain board.
@@ -1765,11 +1769,12 @@
       const st = this.el.style;
       if (!f) {
         st.fontSize = "";
-        ["--lw", "--rw", "--fx"].forEach((v) => st.removeProperty(v));
+        ["--lw", "--rw", "--fx", "--tw"].forEach((v) => st.removeProperty(v));
         return;
       }
       st.fontSize = f.size + "px";
-      if (!f.lw || !f.rw) return ["--lw", "--rw", "--fx"].forEach((v) => st.removeProperty(v));
+      if (!f.lw || !f.rw) return ["--lw", "--rw", "--fx", "--tw"].forEach((v) => st.removeProperty(v));
+      st.setProperty("--tw", f.tw + "px");
       st.setProperty("--lw", f.lw + "px");
       st.setProperty("--rw", f.rw + "px");
       st.setProperty("--fx", (f.lw - f.rw) / 2 + "px");
@@ -1812,8 +1817,12 @@
       return this.set(text);
     },
     // The next step: a new row under the others, written in letter by letter, while the earlier rows
-    // fade back. Resolves when it is written.
-    set(text) {
+    // fade back. Resolves when it is written. opts.side ("lhs", "rhs"): a check's side, as Part 1's check
+    // showed it (asked 2026-12-01: "the LHS and RHS should same part 1… smaller than equation"): smaller,
+    // starting at the equation's left edge, in its side's colour and lit as it is written; the equation
+    // stays bright over it, and the side before it fades back a little (styles.css, .eb-row.side).
+    set(text, opts) {
+      const side = (opts && opts.side) || null;
       if (this.isOpen) this.el.classList.remove("hidden");
       // the rows already there, where they stand now (each by its =, which stays under the others): the
       // board keeps its rows in the middle of its room (asked 2026-11-09: "utilise the negative space"),
@@ -1821,14 +1830,20 @@
       const anchor = (r) => r.querySelector(".eb-eq") || r;
       const before = Array.from(this.el.children).map((r) => [r, anchor(r).getBoundingClientRect()]);
       const was = this.size;
-      const f = this.fit(before.map(([r]) => [r.eqText || "", r.classList.contains("final")]).concat([[text, false]]));
+      const f = this.fit(before.map(([r]) => [r.eqText || "", r.classList.contains("final"), r.side]).concat([[text, false, side]]));
       this.size = f.size;
       this.cols(f);
-      this.el.querySelectorAll(".eb-row").forEach((r) => r.classList.add("done"));
+      if (side)
+        this.el.querySelectorAll(".eb-row.side").forEach((r) => {
+          r.classList.remove("lit");
+          r.classList.add("faded");
+        });
+      else this.el.querySelectorAll(".eb-row").forEach((r) => r.classList.add("done"));
       this.unmark(); // the step before is done: its − x / ÷ 2 marks go back to plain
-      const row = CQ.el("div", "eb-row", this.el);
+      const row = CQ.el("div", "eb-row" + (side ? " side lit " + side : ""), this.el);
       row.eqText = text;
-      row.innerHTML = this.rowHTML(text);
+      row.side = side;
+      row.innerHTML = this.rowHTML(text, side);
       // (while the rows before glide to their new places, the new row waits unseen: it is written once they
       // have made room for it, so a big row gliding up never runs over it)
       let glide = 0;
@@ -1855,6 +1870,13 @@
         }, glide);
       } else CQ.audio.play("ui.pop", { volume: 0.6 });
       return CQ.sleep(CQ.writeIn(row, glide, 55));
+    },
+    // A check's two sides lit together, in full ("Both sides weigh 14 units…"), or both plain (off).
+    lightSides(on) {
+      this.el.querySelectorAll(".eb-row.side").forEach((r) => {
+        r.classList.remove("faded");
+        r.classList.toggle("lit", !!on);
+      });
     },
     // The {{…}} marks of the rows so far (the x of − x on both sides, the 2 of ÷ 2) back to plain, their
     // boxes fading: lit only while their step is talked about (asked 2026-11-19: "after this no need to

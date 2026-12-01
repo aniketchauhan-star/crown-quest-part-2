@@ -2058,6 +2058,36 @@ body.solving .eb-row {
   align-items: center;
   width: 100%;
 }
+/* A check's two sides (Balances 1 and 2: js/ui.js, eqBoard.set with opts.side), as Part 1's check showed
+   them (asked 2026-12-01: "the LHS and RHS should same part 1… the alignment should also change. It should
+   small smaller than equation"): under the equation, smaller than it (Part 1: 82 px under a 144 px
+   equation), each starting at the equation's left edge, like lines in a notebook (--tw: the equation's
+   columns, js/ui.js, eqBoard.fit), the LHS teal and the RHS orange. The side being written glows in its
+   colour; the side before it fades back a little; on "Both sides…" both light up together. */
+body.solving .eb-row.side {
+  display: block;
+  width: var(--tw, auto);
+  margin-top: 0.2em;
+  font-size: 0.58em;
+  text-align: left;
+  white-space: nowrap;
+  transition: opacity 0.6s ease, text-shadow 0.5s ease;
+}
+body.solving .eb-probe .eb-row.side {
+  width: max-content;
+}
+body.solving .eb-row.side.lhs {
+  color: #5ee6dc;
+}
+body.solving .eb-row.side.rhs {
+  color: #ffc35c;
+}
+body.solving .eb-row.side.lit {
+  text-shadow: 0 0 16px currentColor;
+}
+body.solving .eb-row.side.faded {
+  opacity: 0.45;
+}
 /* a little more room between the terms and signs of the working (Levels 8–9 and practice), so a lit
    number's box stands clear of the + or − beside it (asked 2026-11-19: only the number lit); the longest
    row (2x + 4 − 4 = 4 + 14 − 4) still fits the board, every = under the others */
