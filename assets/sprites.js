@@ -2,7 +2,7 @@
 // Sprite strips: frames sit side by side in cells of w x h; (ax, ay) is the anchor inside a cell
 // (Zippy = tip of his tail, Grumble = bottom-centre, Zippy dancing = his feet).
 window.SPRITES = {
-  grumble_sleep: { w: 478, h: 329, count: 8, ax: 240, ay: 325, src: "assets/grumble/sleep.webp" },
+  grumble_sleep: { w: 487, h: 326, count: 8, ax: 258, ay: 321, src: "assets/grumble/sleep.webp" },
   grumble_wake: { w: 427, h: 317, count: 8, ax: 207, ay: 310, src: "assets/grumble/wake.webp" },
   grumble_roar: { w: 398, h: 394, count: 8, ax: 195, ay: 387, src: "assets/grumble/roar.webp" },
   zippy_hold: { w: 358, h: 491, count: 8, ax: 167, ay: 6, src: "assets/zippy/hold.webp" },
@@ -33,7 +33,6 @@ window.IMAGES = {
   tPlate: { src: "assets/title/plate.webp", w: 1672, h: 941 },
   tLogo: { src: "assets/title/logo.webp", w: 1529, h: 692, x: 891.6, y: 51.0, s: 0.4714 },
   tCrown: { src: "assets/title/crown.webp", w: 534, h: 386, x: 1271, y: 445.7, s: 0.5582 },
-  tRibbon: { src: "assets/title/ribbon.webp", w: 1025, h: 219, x: 966.0, y: 297.8, s: 0.558, tx: 0.1142, ty: 0.1128, tw: 0.7716, th: 0.5752 },
   balBeam: { src: "assets/balance/beam.webp", w: 924, h: 152 },
   balHub: { src: "assets/balance/hub.webp", w: 280, h: 285 },
   balPost: { src: "assets/balance/post.webp", w: 184, h: 597 },
