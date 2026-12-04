@@ -876,7 +876,14 @@
     if (at) at.replaceWith(blank);
     else row.appendChild(blank);
     CQ.fitBlank(blank, st.options);
-    await R.when(CQ.choose(blank, st.options, st.answer).promise);
+    // (its tiles drop out under it; where there is no room under it, they stand beside it on its own side,
+    // as on the equations' board (CQ.choose, beside), and never over the balance: within the working's room)
+    const room = () => {
+      const k = CQ.stage.scale || 1;
+      const s = document.getElementById("stage").getBoundingClientRect();
+      return { l: (eb.el.getBoundingClientRect().left - s.left) / k, r: CQ.W - 40 };
+    };
+    await R.when(CQ.choose(blank, st.options, st.answer, { beside: row, within: room }).promise);
     row.eqText = st.ask.replace("□", st.answer);
     if (st.final) {
       // x found, the last answer of the set: praise, over a shower of confetti from the answer (the

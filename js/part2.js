@@ -44,7 +44,8 @@
     let finished = false;
     let resolve;
     const promise = new Promise((res) => (resolve = res));
-    // the tiles' row floats in the screen's own layer, under the box (over it, if there is no room under);
+    // the tiles' row floats in the screen's own layer, under the box (beside it, if there is no room under:
+    // place);
     // opts.within(): { l, r }, stage px, the strip it keeps inside (the column of an equation's working
     // its box is in, when the working stands in two: never over the other column's rows)
     const tray = CQ.el("div", "p2-tiles", CQ.ui.layer);
@@ -57,19 +58,41 @@
       const lim = (opts.within && opts.within()) || { l: 40, r: CQ.W - 40 };
       const lo = Math.max(40, lim.l);
       const hi = Math.min(CQ.W - 40, lim.r);
-      // opts.beside (an equation's row, its working in one column): where there is no room under the box,
-      // the tiles stand at the row's right, level with the box, never over the rows above it
+      // The tiles stay by their box, never across the equation from it (asked 2026-12-04, of 12 and 6 at
+      // the far right of □ = 3x, its box at the row's left: "These two 12 and 6 drag things should come
+      // left of the question mark. Please do wherever this type of things come up"). In turn, the first
+      // that has room: (1) under the box, a drop-down from it; (2) with opts.beside (the box's row), beside
+      // it on its own side of the row's =, level with it: a box in the left side (□ = 3x) has them just at
+      // its left, one in the right side (x = □) just at the row's right; (3) under it, closer (its little
+      // arrow fades as they come); (4) beside it on the row's other side; (5) over it. Beside the row they
+      // stand level with the box but never higher than its row, so never over the rows above it.
+      const bottom = CQ.H - 24;
+      const underX = CQ.clamp((a.x + z.x) / 2 - w / 2, lo, Math.max(lo, hi - w));
+      const at = (x, y) => {
+        tray.style.left = x + "px";
+        tray.style.top = y + "px";
+      };
+      const gap = Math.min(40, bottom - h - z.y); // (the room there is under the box, 40 at most)
+      if (gap >= 40) return at(underX, z.y + 40);
       const row = opts.beside;
-      if (row && row.isConnected && z.y + 40 + h > CQ.H - 24) {
-        // (the row's own box takes no room, its cells being the working's grid's: its right side's edge)
-        const right = Math.max(r.right, ...[...row.children].map((c) => c.getBoundingClientRect().right));
-        const re = CQ.stage.toStage(right, r.bottom);
-        tray.style.left = Math.min(re.x + 56, CQ.W - 40 - w) + "px";
-        tray.style.top = CQ.clamp((a.y + z.y) / 2 - h / 2, 140, CQ.H - 24 - h) + "px";
-        return;
-      }
-      tray.style.left = CQ.clamp((a.x + z.x) / 2 - w / 2, lo, Math.max(lo, hi - w)) + "px";
-      tray.style.top = (z.y + 40 + h > CQ.H - 24 ? a.y - 30 - h : z.y + 40) + "px";
+      if (row && row.isConnected) {
+        // (the row's own box takes no room, its cells being the working's grid's: the cells' edges)
+        const cells = [...row.children].map((c) => c.getBoundingClientRect()).filter((c) => c.width);
+        const left = CQ.stage.toStage(Math.min(r.left, ...cells.map((c) => c.left)), r.top).x;
+        const right = CQ.stage.toStage(Math.max(r.right, ...cells.map((c) => c.right)), r.bottom).x;
+        const rowTop = CQ.stage.toStage(r.left, Math.min(r.top, ...cells.map((c) => c.top))).y;
+        const level = CQ.clamp(Math.max((a.y + z.y) / 2 - h / 2, rowTop), 140, bottom - h);
+        const GAP = 56;
+        const sides = [
+          { x: left - GAP - w, ok: left - GAP - w >= lo },
+          { x: right + GAP, ok: right + GAP + w <= hi },
+        ];
+        if (!blank.closest(".pl, .eb-l")) sides.reverse(); // (its own side first)
+        if (sides[0].ok) return at(sides[0].x, level);
+        if (gap >= 14) return at(underX, z.y + gap);
+        if (sides[1].ok) return at(sides[1].x, level);
+      } else if (gap >= 14) return at(underX, z.y + gap);
+      at(underX, a.y - 30 - h);
     };
     const ctl = CQ.numberTiles(tray, blank, options, {
       label: C().ui.answers,
