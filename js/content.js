@@ -11,7 +11,7 @@
  */
 window.CONTENT = {
   title: {
-    name: "Zippy's Crown Quest", // browser tab name (the title screen shows its painted title)
+    name: "Zippy's Sneaky Swap", // the game's name (asked 2026-12-04), for the browser tab and screen readers (the title screen shows its painted title)
     subtitle: "Part 2", // on the ribbon under the title sign (shown, not spoken)
     start: "Start", // the play button's name for screen readers (not shown)
     loading: "Loading the jungle…",
