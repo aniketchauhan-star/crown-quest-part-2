@@ -71,7 +71,10 @@
   // or, with no voice, when a voice would say it). All of it once the line has been said or has gone, or
   // after 15 s at the latest. From `at` ms; first(): as its first letter comes. Resolves when all of it is
   // in. (CQ.eqBoard.set, opts.along; asked 2026-12-01: "the audio will say X, then X come".)
-  function writeAlong(el, src, line, at, first) {
+  // light: each part is lit as the voice says it, the one before going back to plain (CQ.lit: "3x" on
+  // "3x", the + on "plus", the = on "equals"; asked 2026-12-04); the last stays lit until the caller puts
+  // it out, when the line has been said.
+  function writeAlong(el, src, line, at, first, light) {
     src = String(src);
     line = String(line);
     const chars = letters(el);
@@ -95,6 +98,10 @@
       j = p + 1;
       return wordAt(base + p);
     });
+    // (the parts of the maths each word of the line names: its letters' spans, CQ.richEq)
+    const TOK = ".v, .cn, .op, .br";
+    const partsOf = (w) => [...new Set(chars.filter((sp, i) => word[i] === w).map((sp) => sp.closest(TOK)).filter((t) => t && el.contains(t)))];
+    let litWord = -1;
     const t0 = performance.now() + (at || 0);
     return new Promise((res) => {
       let shown = 0;
@@ -108,6 +115,16 @@
           const k = now - t0 > 15000 ? Infinity : here ? CQ.caption.saidUpTo() : seen ? Infinity : -1;
           if (!shown && chars.length && word[0] <= k && first) first();
           while (shown < chars.length && word[shown] <= k) chars[shown++].classList.add("on");
+          // (the word being said now, if it is one of the row's: lit by itself; once the line has gone, all
+          // of it is written at once and nothing new is lit)
+          if (light && here && shown) {
+            const w = word[shown - 1];
+            if (w !== litWord) {
+              litWord = w;
+              const parts = partsOf(w);
+              if (parts.length) CQ.lit.on(parts);
+            }
+          }
           if (shown >= chars.length) {
             el.classList.remove("writing");
             return res();

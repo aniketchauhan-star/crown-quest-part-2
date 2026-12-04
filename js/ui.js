@@ -391,8 +391,9 @@
   // 364, as clear of the buttons at the top left as of that place (asked 2026-11-19 of "A value that makes
   // an equation true is its solution. / So, x = 5!": "text panel ko thda lamba krdo..neeche So, x=5. ajeeb
   // lgra").
-  const CAP_SCENE = { from: 470, to: 1660 };
-  const CAP_DARK = { from: 364, to: 1660 };
+  // (both end at 1600 since 2026-12-04: 34 px short of Back and Next at the top right, .nav-steps)
+  const CAP_SCENE = { from: 470, to: 1600 };
+  const CAP_DARK = { from: 364, to: 1600 };
   const CAP_DARK_BY = ["solve", "activity"];
   CQ.caption = {
     build(ui) {
@@ -1372,6 +1373,11 @@
       this.replayBtn = button("btn-wood nav-btn", ICON.restart, C().ui.replay, this.el, () => this.replay());
       this.listBtn.setAttribute("aria-haspopup", "true");
       this.listBtn.setAttribute("aria-expanded", "false");
+      // top right: Back and Next, to the screen before and the screen after (asked 2026-12-04: "add a next
+      // button and a back button. In upper corner"). Hidden while the intro's Skip stands in that corner.
+      this.steps = CQ.el("div", "nav nav-steps hidden", ui);
+      this.prevBtn = button("btn-wood nav-btn nav-step", ICON.back, C().ui.back, this.steps, () => this.step(-1));
+      this.nextBtn = button("btn-wood nav-btn nav-step", ICON.next, C().ui.next, this.steps, () => this.step(1));
       this.list = CQ.el("div", "panel nav-list hidden", ui);
       this.list.setAttribute("role", "menu");
       this.items = C().screens.map((s) => {
@@ -1402,7 +1408,17 @@
     },
     show(on) {
       this.el.classList.toggle("hidden", !on);
+      this.steps.classList.toggle("hidden", !on); // (the intro hides them again while its Skip is up: js/flow.js)
       if (!on) this.close();
+    },
+    // Back / Next (top right): the screen before or after the one on now, from its beginning
+    step(d) {
+      const list = C().screens;
+      const to = list[list.findIndex((s) => s.id === this.current) + d];
+      if (!to || !CQ.flow || CQ.flow.jumping) return;
+      CQ.flow.jumping = true; // one jump per tap, even when tapped twice quickly
+      setTimeout(() => (CQ.flow.jumping = false), 1500);
+      this.go(to.id);
     },
     // the two buttons fade back while Zippy swings past their corner, and come back after (design review,
     // 2026-11-23: "Zippy overlaps the HUD. In Level 2 the monkey covers the Menu and Restart buttons.
@@ -1415,6 +1431,9 @@
     setCurrent(cp) {
       this.current = cp;
       this.items.forEach((b) => b.classList.toggle("now", b.dataset.cp === cp));
+      const i = C().screens.findIndex((s) => s.id === cp);
+      this.prevBtn.disabled = i <= 0;
+      this.nextBtn.disabled = i < 0 || i >= C().screens.length - 1;
     },
     toggle() {
       if (this.isOpen) this.close();
@@ -1738,9 +1757,10 @@
     // 2026-11-08: "Keep the equal signs vertically aligned"). A check's side (LHS = …, RHS = …) is one piece.
     rowHTML(text, side) {
       const i = text.indexOf(" = ");
+      // (each sign, bracket, x and number in a span of its own, so the one the voice names can be lit: CQ.lit)
       return i < 0 || side
-        ? `<span class="eb-all">${CQ.rich(text)}</span>`
-        : `<span class="eb-l">${CQ.rich(text.slice(0, i))}</span><span class="eb-eq">=</span><span class="eb-r">${CQ.rich(text.slice(i + 3))}</span>`;
+        ? `<span class="eb-all">${CQ.richEq(text)}</span>`
+        : `<span class="eb-l">${CQ.richEq(text.slice(0, i))}</span><span class="eb-eq"><span class="op">=</span></span><span class="eb-r">${CQ.richEq(text.slice(i + 3))}</span>`;
     },
     // The biggest size (px) at which these rows, [text, final, side], fit the board, and the widths of its
     // two columns at that size: { size, lw (the longest left side), rw (the longest right side), tw (both
@@ -1878,6 +1898,7 @@
         });
       else this.el.querySelectorAll(".eb-row").forEach((r) => r.classList.add("done"));
       this.unmark(); // the step before is done: its − x / ÷ 2 marks go back to plain
+      CQ.lit.off(); // (and what the voice named in the rows before: the new row is what is talked about now)
       const row = CQ.el("div", "eb-row" + (side ? " side lit " + side : ""), this.el);
       row.eqText = text;
       row.side = side;
@@ -1909,7 +1930,9 @@
           if (!along) pop();
         }, glide);
       } else if (!along) pop();
-      if (along) return CQ.writeAlong(row, text, along, glide, pop); // (its pop as its first letter comes)
+      // (read out word for word: each part lit as the voice says it, "3x", then "+", "2", "=" on "equals"…:
+      // asked 2026-12-04, "X should highlight where we're talking about X… plus sign… equal sign")
+      if (along) return CQ.writeAlong(row, text, along, glide, pop, true); // (its pop as its first letter comes)
       return CQ.sleep(CQ.writeIn(row, glide, 55));
     },
     // A check's two sides lit together, in full ("Both sides weigh 14 units…"), or both plain (off).

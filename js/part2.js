@@ -143,6 +143,8 @@
   // (p2.css, .p2-room, and the main column's gap over it): they drop out of the box into it, never onto
   // the rows.
   const ROOM = 140 + 34;
+  // ms: a light that came on a line's last words stays this long once they are said, to be seen
+  const LIT_HOLD = 700;
 
   function newBoard(i) {
     const wrap = CQ.el("div", "activity p2-eq-act", CQ.ui.overlay);
@@ -226,8 +228,9 @@
     const makeRow = (text, cls) => {
       const at = text.indexOf(" = ");
       const row = CQ.el("div", "pr-row " + (cls || ""));
-      const rich = (t) => CQ.rich(t).replace("□", '<span class="p2-slot"></span>');
-      row.cells = [CQ.el("span", "pl", row, rich(text.slice(0, at))), CQ.el("span", "pe", row, "="), CQ.el("span", "pr", row, rich(text.slice(at + 3)))];
+      // (each sign, bracket, x and number in a span of its own, so the one the voice names can be lit: CQ.lit)
+      const rich = (t) => CQ.richEq(t).replace("□", '<span class="p2-slot"></span>');
+      row.cells = [CQ.el("span", "pl", row, rich(text.slice(0, at))), CQ.el("span", "pe", row, '<span class="op">=</span>'), CQ.el("span", "pr", row, rich(text.slice(at + 3)))];
       CQ.hideNow(row.cells);
       return row;
     };
@@ -271,6 +274,7 @@
     // a new row under the others, written in by hand; the rows before step back, the board resizing
     // round them in one glide
     const addRow = async (text, cls) => {
+      CQ.lit.off(); // (what the voice named in the rows before goes back to plain: the new row is talked about now)
       const row = makeRow(text, cls);
       // a blank takes about the room of its answer while the board is fitted
       const f = fitWith(row);
@@ -347,6 +351,15 @@
     };
     const say = (id, o) => CQ.say(id, o);
     const untilEnd = (id) => run.when(CQ.caption.when(CQ.T(id), CQ.T(id)));
+    // What a line names lights up on the board as it is said (content.js: lit, askLit, doneLit; CQ.lit):
+    // in the equation ("eq") or the newest row (otherwise). Put out when the line has been said, after a
+    // short look at it if its last words lit it ("Can we still find x?").
+    const rowOf = (w) => (w === "eq" ? rowsOf()[0] : rowsOf().slice(-1)[0]);
+    const lightAlong = (id, beats) => (beats ? CQ.lit.along(CQ.T(id), beats, rowOf) : null);
+    const litOff = async () => {
+      if (CQ.lit.els.length) await run.wait(LIT_HOLD);
+      CQ.lit.off();
+    };
 
     // ---- the board cleared for this equation (handed over: the last one's working fades)
     if (carried) {
@@ -362,10 +375,16 @@
     // the equation, big by itself, written as its line names it (eqOn: "another crown", "brackets",
     // "minus sign"…), not as the line begins (asked 2026-12-01: "show them one by one"); then, the line
     // said, x = Choose under it
+    // (what the line names in it lights up as it is said: the brackets on "brackets", x on "find x"…; the
+    // row is there, still unwritten, before the lights are armed: a light on eqOn's own words lights it
+    // as it is written)
     say(p.ask, { advance: "none" });
     await run.when(CQ.caption.when(CQ.T(p.ask), p.eqOn));
-    const eqRow = await addRow(p.eq, "p2-eq hero");
+    const adding = addRow(p.eq, "p2-eq hero");
+    lightAlong(p.ask, p.askLit);
+    const eqRow = await adding;
     await untilEnd(p.ask);
+    await litOff();
     eqRow.classList.remove("hero");
     const first = await askRow("x = □", p.choices, p.x, { once: true });
     const res = await run.when(first.promise);
@@ -395,7 +414,9 @@
         if (st.ask) {
           if (st.say) {
             say(st.say, { advance: "none" });
+            lightAlong(st.say, st.lit);
             await untilEnd(st.say);
+            await litOff();
           } else CQ.caption.hide();
           const isX = /^x = □$/.test(st.ask);
           const ch = await askRow(st.ask, st.options, st.answer);
@@ -412,12 +433,14 @@
         let said = null;
         if (st.say) {
           said = say(st.say, { advance: "auto", pause: 300 });
+          lightAlong(st.say, st.lit); // (what it names in the rows there, before its row comes: "x on both sides")
           await run.when(CQ.caption.when(CQ.T(st.say), st.rowOn || CQ.T(st.say).split(" ")[0]));
         }
         const row = await addRow(st.row, st.final ? "final" : "");
         if (st.final) xRow = row;
         if (said) await said;
         else await run.wait(700);
+        CQ.lit.off();
       }
       CQ.fx.confetti(CQ.ui.layer, 960, 420, 40);
       CQ.audio.play("confetti");
@@ -435,11 +458,13 @@
     const sentences = doneText.split(/(?<=[.!?])\s+/);
     const firstWords = (s) => s.split(" ").slice(0, 2).join(" ");
     const done = say(p.done, { advance: "auto", pause: 600 });
+    lightAlong(p.done, p.doneLit); // (the equation's = on "Both sides equal…")
     await run.when(CQ.caption.when(doneText, sentences.length > 1 ? firstWords(sentences[1]) : doneText));
     CQ.audio.play("crown.sparkle");
     CQ.audio.play("correct");
     CQ.hud.crowns++;
     await done;
+    CQ.lit.off();
     CQ.track(i === E.length - 1 ? "level_complete" : "answer", { level: p.id });
     // ---- Next: the next equation (or the finale), the board handed over to it
     CQ.caption.hide();

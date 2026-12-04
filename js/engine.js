@@ -105,6 +105,107 @@
       .map((part, i) => (i % 2 ? part : part.replace(/\d+(?:\.\d+)?/g, '<span class="cn">$&</span>')))
       .join("");
   };
+  // The maths of a board or label: CQ.rich, with each sign (+ − × ÷ =) and bracket in a span of its own
+  // (.op, .br), so that it can be lit by itself as the voice names it (CQ.lit). (A sign with no space
+  // after it is a number's own: −5 stays one number.)
+  CQ.richEq = (s) =>
+    CQ.rich(s)
+      .split(/(<[^>]*>)/)
+      .map((p, i) =>
+        i % 2
+          ? p
+          : p.replace(/([+−×÷=])(?= )/g, '<span class="op">$1</span>').replace(/[()]/g, '<span class="br">$&</span>')
+      )
+      .join("");
+  // What the voice is naming, lit (asked 2026-12-04: "X should highlight where we're talking about X, and
+  // we're talking about the plus. So plus sign highlighted, and when we're talking about the equal sign,
+  // so equal sign highlighted. So just see all the game"): an x, a sign, a bracket, a number or a fraction
+  // of the maths on screen turns gold, in a ring that takes no room (styles.css, .said), while its words are
+  // said, and goes back to plain as the next thing is named or the line ends. One thing at a time, all
+  // game long: lighting one puts out the one before. Nothing is lit all the time (x was the crown's gold on
+  // every board until then).
+  CQ.lit = {
+    els: [],
+    on(els) {
+      this.off();
+      this.els = Array.from(els || []).filter(Boolean);
+      this.els.forEach((e) => e.classList.add("said"));
+      return this.els.length;
+    },
+    off() {
+      this.els.forEach((e) => e.classList.remove("said"));
+      this.els = [];
+    },
+    // The parts of the maths in root that `what` names: "x" (every x), "xterm" (every x with its number:
+    // 3x, 0.5x), "=", "+", "−", "×", "÷" (that sign), "brackets", "inBracket" (the terms inside a bracket,
+    // not its signs), "bracketBy" (what multiplies a bracket: the 3 of 3(…), the − 2 of − 2(…)),
+    // "minusBracket" (the − before a bracket's number), "fractions", "denominators", "decimals", or a
+    // number ("13": every one).
+    find(root, what) {
+      if (!root) return [];
+      const all = (sel) => Array.from(root.querySelectorAll(sel));
+      const toks = all(".v, .cn, .op, .br");
+      const isOp = (t, s) => t && t.classList.contains("op") && (!s || t.textContent === s);
+      const isNum = (t) => t && t.classList.contains("cn");
+      const opens = toks.filter((t) => t.classList.contains("br") && t.textContent === "(");
+      switch (what) {
+        case "x":
+          return all(".v");
+        case "xterm":
+          return all(".v").reduce((a, v) => {
+            const n = v.previousSibling;
+            if (n && n.nodeType === 1 && n.classList.contains("cn")) a.push(n);
+            a.push(v);
+            return a;
+          }, []);
+        case "brackets":
+          return all(".br");
+        case "inBracket": {
+          let depth = 0;
+          return toks.filter((t) => {
+            if (t.classList.contains("br")) depth += t.textContent === "(" ? 1 : -1;
+            return depth > 0 && !t.classList.contains("br") && !t.classList.contains("op");
+          });
+        }
+        case "bracketBy":
+        case "minusBracket":
+          return opens.reduce((a, br) => {
+            const i = toks.indexOf(br);
+            const n = isNum(toks[i - 1]) ? toks[i - 1] : null;
+            const m = n && isOp(toks[i - 2], "−") ? toks[i - 2] : null;
+            if (what === "minusBracket") return m ? a.concat([m]) : a;
+            return a.concat([m, n].filter(Boolean));
+          }, []);
+        case "fractions":
+          return all(".frac");
+        case "denominators":
+          return all(".fd");
+        case "decimals":
+          return all(".cn").filter((t) => /\./.test(t.textContent));
+        default:
+          if (/^[+−×÷=]$/.test(what)) return toks.filter((t) => isOp(t, what));
+          return all(".cn").filter((t) => t.textContent === what);
+      }
+    },
+    // A line's lights (beats: [{ on, what, in }]): each lights what it names in rowOf(in) as the voice
+    // gets to `on` (an exact piece of the line: CQ.caption.when). A step's blue boxes in that row go back
+    // to plain first, so only the gold of what is named shows. Resolves once every beat has come; the
+    // caller puts the light out when the line has been said (off).
+    along(text, beats, rowOf) {
+      const gen = CQ.gen;
+      return Promise.all(
+        (beats || []).map((bt) =>
+          CQ.caption.when(text, bt.on).then(() => {
+            if (gen !== CQ.gen) return;
+            const root = rowOf(bt.in);
+            if (!root) return;
+            root.querySelectorAll(".same:not(.unmark)").forEach((e) => e.classList.add("unmark"));
+            this.on(this.find(root, bt.what));
+          })
+        )
+      );
+    },
+  };
   // Text for the speech engine: read maths the way a teacher would say it.
   CQ.speakable = function (s) {
     return String(s)
