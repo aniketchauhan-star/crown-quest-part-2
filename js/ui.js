@@ -1824,13 +1824,17 @@
       st.setProperty("--rw", f.rw + "px");
       st.setProperty("--fx", (f.lw - f.rw) / 2 + "px");
     },
-    async open() {
+    // opts.dark false: the jungle stays as it is behind the balance and the working (blurred), its words
+    // outlined like the labels on the scene, until darken() (Balance 1: "Since the balance is level, 3x + 2 =
+    // x + 10." with the scene still there, then "Let's find x…" as it fades to dark; review of 2026-12-04)
+    async open(opts) {
       if (this.isOpen) return;
       this.isOpen = true;
       document.body.classList.add("solving");
       CQ.world.root.classList.add("solving");
       CQ.soft.set("solve", [CQ.world.balanceLayer, CQ.world.drag], 2);
-      CQ.balance.present(true);
+      if (opts && opts.dark === false) document.body.classList.add("eb-scene");
+      else CQ.balance.present(true);
       CQ.audio.play("focus.in");
       const A = CQ.ASIDE; // the balance at the left, the working at the right
       await CQ.camera.to(A.x, A.y, A.z, 1400, null, A.free);
@@ -1842,9 +1846,21 @@
         await CQ.anim(this.el, [{ opacity: 0 }, { opacity: 1 }], { duration: 450, essential: true });
       }
     },
+    // The dark comes in behind the balance and the working (opened with opts.dark false); slow: gradually,
+    // as a line is said ("Gradually fade the game background to dark").
+    darken(slow) {
+      const root = CQ.world.root;
+      if (slow) {
+        root.classList.add("slow-dark");
+        setTimeout(() => root.classList.remove("slow-dark"), 2600);
+      }
+      document.body.classList.remove("eb-scene");
+      CQ.balance.present(true);
+    },
     async close() {
       if (!this.isOpen) return;
       this.isOpen = false;
+      document.body.classList.remove("eb-scene");
       CQ.focus.off();
       if (!this.el.classList.contains("hidden")) await CQ.anim(this.el, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: CQ.EASE.in, essential: true });
       this.el.classList.add("hidden");
@@ -1888,7 +1904,8 @@
       const anchor = (r) => r.querySelector(".eb-eq") || r;
       const before = Array.from(this.el.children).map((r) => [r, anchor(r).getBoundingClientRect()]);
       const was = this.size;
-      const f = this.fit(before.map(([r]) => [r.eqText || "", r.classList.contains("final"), r.side]).concat([[text, false, side]]));
+      const final = !!(opts && opts.final); // (the answer, x = 4: green, in its outline)
+      const f = this.fit(before.map(([r]) => [r.eqText || "", r.classList.contains("final"), r.side]).concat([[text, final, side]]));
       this.size = f.size;
       this.cols(f);
       if (side)
@@ -1899,7 +1916,7 @@
       else this.el.querySelectorAll(".eb-row").forEach((r) => r.classList.add("done"));
       this.unmark(); // the step before is done: its − x / ÷ 2 marks go back to plain
       CQ.lit.off(); // (and what the voice named in the rows before: the new row is what is talked about now)
-      const row = CQ.el("div", "eb-row" + (side ? " side lit " + side : ""), this.el);
+      const row = CQ.el("div", "eb-row" + (side ? " side lit " + side : "") + (final ? " final" : ""), this.el);
       row.eqText = text;
       row.side = side;
       row.innerHTML = this.rowHTML(text, side);
@@ -1921,6 +1938,9 @@
           glide = 380;
         }
       });
+      // opts.instant: there at once, all of it (it takes the place of the words that flew there: Balance 1's
+      // equation, from the two labels under the pans)
+      if (opts && opts.instant) return Promise.resolve(row);
       const along = opts && opts.along && String(opts.along).indexOf(text) >= 0 ? String(opts.along) : null;
       const pop = () => CQ.audio.play("ui.pop", { volume: 0.6 });
       if (glide) {
@@ -1934,6 +1954,28 @@
       // asked 2026-12-04, "X should highlight where we're talking about X… plus sign… equal sign")
       if (along) return CQ.writeAlong(row, text, along, glide, pop, true); // (its pop as its first letter comes)
       return CQ.sleep(CQ.writeIn(row, glide, 55));
+    },
+    // Only `keepRows` stay (Balance 2's x = 4, review of 2026-12-04: "Retain only x = 4 on the right. Fade out
+    // the previous calculation steps."): the others fade away together, and what stays glides to the
+    // middle of the board, at the size that fits it now.
+    async keep(keepRows) {
+      keepRows = keepRows.filter(Boolean);
+      const gone = Array.from(this.el.children).filter((r) => !keepRows.includes(r));
+      if (!gone.length) return;
+      await Promise.all(gone.map((r) => CQ.anim(r, [{ opacity: 0 }], { duration: 380, easing: CQ.EASE.in, essential: true })));
+      const was = this.size;
+      const f = this.fit(keepRows.map((r) => [r.eqText || "", r.classList.contains("final"), r.side]));
+      CQ.flip(
+        keepRows,
+        () => {
+          gone.forEach((r) => r.remove());
+          this.size = f.size;
+          this.cols(f);
+        },
+        560,
+        { scale: Math.abs(was / f.size - 1) > 0.01 ? was / f.size : undefined }
+      );
+      await CQ.sleep(560);
     },
     // A check's two sides lit together, in full ("Both sides weigh 14 units…"), or both plain (off).
     lightSides(on) {
@@ -1951,7 +1993,8 @@
     hide(now) {
       // (a chapter jump: the scene, the blur and the camera are put back by the reset)
       this.isOpen = false;
-      document.body.classList.remove("solving");
+      document.body.classList.remove("solving", "eb-scene");
+      if (CQ.world.root) CQ.world.root.classList.remove("slow-dark");
       if (CQ.world.root) CQ.world.root.classList.remove("solving");
       this.el.classList.add("hidden");
       this.el.style.opacity = "";

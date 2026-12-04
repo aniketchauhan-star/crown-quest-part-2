@@ -28,6 +28,10 @@
   const z = (1050 - 40) / (2 * CQ.BAL.REACH * S);
   const mid = CQ.L.PIVOT_Y + ((CQ.BAL.FLOOR - CQ.BAL.HUB_R) / 2) * S; // the balance's middle, up and down
   const ASIDE = { x: CQ.L.BX + (CQ.W / 2 - (40 + 1050) / 2) / z, y: mid + (CQ.H / 2 - 573) / z, z, free: true };
+  // (never above the scene's top: zoomed out past it, with the widest pans of 2026-12-04, z 0.95, a strip
+  // of the stage's own teal showed over the jungle under the question bar, the sky's edge a bright line
+  // under it: "upper side there is some another layer showing")
+  ASIDE.y = Math.max(ASIDE.y, CQ.H / 2 / z);
   CQ.ASIDE = ASIDE; // (js/ui.js, CQ.eqBoard.open; js/world.js, the mirrored scene past its edge)
 
   // ------------------------------------------------------------------ writing a row in
@@ -104,8 +108,10 @@
       return wordAt(base + p);
     });
     // (the parts of the maths each word of the line names: its letters' spans, CQ.richEq)
+    // (a term with x, 3x, is one part: one ring round it)
     const TOK = ".v, .cn, .op, .br";
-    const partsOf = (w) => [...new Set(chars.filter((sp, i) => word[i] === w).map((sp) => sp.closest(TOK)).filter((t) => t && el.contains(t)))];
+    const partOf = (sp) => (sp.closest(".xt") && el.contains(sp.closest(".xt")) ? sp.closest(".xt") : sp.closest(TOK));
+    const partsOf = (w) => [...new Set(chars.filter((sp, i) => word[i] === w).map(partOf).filter((t) => t && el.contains(t)))];
     let litWord = -1;
     const t0 = performance.now() + (at || 0);
     return new Promise((res) => {

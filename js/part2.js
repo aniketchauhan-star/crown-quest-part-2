@@ -23,6 +23,20 @@
   CQ.chooseBlank = function () {
     return CQ.el("span", "pr-box p2-box", null, "?");
   };
+  // A Choose box's blank as wide as the widest of its answers in its row's own letters, so the box is the
+  // size of what goes in it (review of 2026-12-04: "The size of this should be acc to option size").
+  CQ.fitBlank = function (blank, options) {
+    if (!blank || !blank.parentNode || !options || !options.length) return;
+    const probe = CQ.el("span", "p2-measure", blank.parentNode);
+    let w = 0;
+    options.forEach((o) => {
+      probe.innerHTML = CQ.richEq(String(o));
+      w = Math.max(w, probe.offsetWidth);
+    });
+    const fs = parseFloat(getComputedStyle(probe).fontSize) || 1;
+    probe.remove();
+    blank.style.minWidth = (w / fs).toFixed(3) + "em";
+  };
   CQ.choose = function (blank, options, answer, opts) {
     opts = opts || {};
     const key = (v) => String(v);
@@ -43,6 +57,17 @@
       const lim = (opts.within && opts.within()) || { l: 40, r: CQ.W - 40 };
       const lo = Math.max(40, lim.l);
       const hi = Math.min(CQ.W - 40, lim.r);
+      // opts.beside (an equation's row, its working in one column): where there is no room under the box,
+      // the tiles stand at the row's right, level with the box, never over the rows above it
+      const row = opts.beside;
+      if (row && row.isConnected && z.y + 40 + h > CQ.H - 24) {
+        // (the row's own box takes no room, its cells being the working's grid's: its right side's edge)
+        const right = Math.max(r.right, ...[...row.children].map((c) => c.getBoundingClientRect().right));
+        const re = CQ.stage.toStage(right, r.bottom);
+        tray.style.left = Math.min(re.x + 56, CQ.W - 40 - w) + "px";
+        tray.style.top = CQ.clamp((a.y + z.y) / 2 - h / 2, 140, CQ.H - 24 - h) + "px";
+        return;
+      }
       tray.style.left = CQ.clamp((a.x + z.x) / 2 - w / 2, lo, Math.max(lo, hi - w)) + "px";
       tray.style.top = (z.y + 40 + h > CQ.H - 24 ? a.y - 30 - h : z.y + 40) + "px";
     };
@@ -173,10 +198,14 @@
     return wrap;
   }
 
-  CQ.activityEquation = async function (i) {
+  // opts.worked (the screen "Drag to both sides", js/flow.js, Q1D; asked 2026-12-04: "Make another screen
+  // of this so that I can see"): no x to choose first; the equation is solved step by step straight away,
+  // every both-sides step dragged into the left side and the right one, every simplified row a Choose box
+  CQ.activityEquation = async function (i, opts) {
+    const worked = !!(opts && opts.worked);
     const run = R();
     const E = C().equations;
-    const p = E[i];
+    const p = Object.assign({}, E[i], worked ? { intro: null } : {});
     CQ.next.showNext(false);
     let wrap = CQ.ui.overlay.querySelector(".activity.p2-eq-act.handover");
     const carried = !!wrap;
@@ -230,11 +259,14 @@
       const right = rowsOf().indexOf(row) >= P.split;
       return right ? { l: x(g.right), r: CQ.W - 40 } : { l: 40, r: x(g.left) };
     };
-    const makeRow = (text, cls) => {
+    // (options: a blank's answers; its slot holds the widest of them, unseen, so the row is measured as wide
+    // as it can be once answered, and the box that takes the slot's place is that wide too: CQ.fitBlank)
+    const makeRow = (text, cls, options) => {
       const at = text.indexOf(" = ");
       const row = CQ.el("div", "pr-row " + (cls || ""));
+      const wide = options && options.length ? CQ.richEq(String(options.reduce((a, o) => (CQ.speakable(String(o)).length > CQ.speakable(String(a)).length ? o : a)))) : "";
       // (each sign, bracket, x and number in a span of its own, so the one the voice names can be lit: CQ.lit)
-      const rich = (t) => CQ.richEq(t).replace("□", '<span class="p2-slot"></span>');
+      const rich = (t) => CQ.richEq(t).replace("□", `<span class="p2-slot"><span class="p2-wide">${wide}</span></span>`);
       row.cells = [CQ.el("span", "pl", row, rich(text.slice(0, at))), CQ.el("span", "pe", row, '<span class="op">=</span>'), CQ.el("span", "pr", row, rich(text.slice(at + 3)))];
       CQ.hideNow(row.cells);
       return row;
@@ -278,9 +310,11 @@
     const keepRoom = () => (room.hidden = !P.reserve); // (in a glide's change: the rows glide round it)
     // a new row under the others, written in by hand; the rows before step back, the board resizing
     // round them in one glide
-    const addRow = async (text, cls) => {
+    // (hold: its {{…}} marks, the same done to both sides, left empty for the child to drag in: dropBoth)
+    const addRow = async (text, cls, options, hold) => {
       CQ.lit.off(); // (what the voice named in the rows before goes back to plain: the new row is talked about now)
-      const row = makeRow(text, cls);
+      const row = makeRow(text, cls, options);
+      if (hold) row.querySelectorAll(".both").forEach((m) => m.classList.add("p2-hold"));
       // a blank takes about the room of its answer while the board is fitted
       const f = fitWith(row);
       const k = P.size / f.size;
@@ -344,15 +378,187 @@
     };
     // a row with a blank: the Choose box in its place (the tiles' strip kept under the rows for it)
     const askRow = async (text, options, answer, o) => {
-      P.reserve = true;
-      const row = await addRow(text, (o && o.cls) || "");
+      // (no strip kept free under the rows for the tiles any more: the rows, in one column, are drawn as
+      // big as the whole board lets them, and the tiles drop out under the box where there is room, or
+      // beside its row: CQ.choose, beside)
+      const row = await addRow(text, (o && o.cls) || "", options);
       const slot = row.querySelector(".p2-slot");
       const blank = CQ.chooseBlank();
       if (slot) slot.replaceWith(blank);
+      CQ.fitBlank(blank, options); // (as wide as its answers: "The size of this should be acc to option size")
       CQ.anim(blank, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 280, easing: CQ.EASE.back, keep: false });
-      const ch = CQ.choose(blank, options, answer, Object.assign({ within: () => columnOf(row) }, o));
+      const ch = CQ.choose(blank, options, answer, Object.assign({ within: () => columnOf(row), beside: row }, o));
       ch.row = row;
       return ch;
+    };
+    // ---- the same done to both sides, by the child (review of 2026-12-04: "add some drag… like we are doing
+    // in part 1. Drop in left side… Right side… Before we had add and now in this also add": as the
+    // balances' crowns and coins are dragged off the left pan, then the right one). The step's row is
+    // written with its two marks (− 2x, ÷ 3, 15 ×) held back, each an empty dashed place; a golden tile
+    // with the mark stands in the strip under the rows, and the child drags it into the left side (its
+    // place glows), then once more into the right side. Each time it lands, the mark pops into its place,
+    // lit as every step's is. A tap on the tile, or Enter, sends it gliding in; let go anywhere else, it
+    // glides home. After a while with nothing done, the hand shows the drag. talk: the lines "Drag it to
+    // the left side." and "Now drag it to the right side." are said (an equation's first such step).
+    const GRIP = { x: 0, y: 30 }; // (the hand's fingertip under the tile's middle, as js/tiles.js has it)
+    const shift = (d) => `${d.x}px ${d.y}px`;
+    const stageRect = (el, pad) => {
+      const r = el.getBoundingClientRect();
+      const a = CQ.stage.toStage(r.left, r.top);
+      const z = CQ.stage.toStage(r.right, r.bottom);
+      return { x0: a.x - pad, y0: a.y - pad, x1: z.x + pad, y1: z.y + pad };
+    };
+    const dropBoth = async (row, talk) => {
+      const spots = [row.cells[0], row.cells[2]].map((c) => c.querySelector(".both.p2-hold"));
+      if (spots.some((m) => !m)) return spots.forEach((m) => m && m.classList.remove("p2-hold"));
+      const mark = spots[0].textContent.trim();
+      const tray = CQ.el("div", "p2-tiles p2-ops nt-tray nt-open", CQ.ui.layer);
+      const tile = CQ.el("div", "nt-tile", CQ.el("div", "nt-slot", tray), `<span class="nt-face">${CQ.rich(mark)}</span>`);
+      tile.setAttribute("role", "button");
+      tile.setAttribute("aria-label", CQ.fmt(C().ui.dragMark, { v: CQ.speakable(mark) }));
+      tile.tabIndex = 0;
+      // under the row, in the strip kept free for it, its middle under the row's =
+      const r = stageRect(row.cells[1], 0);
+      const low = Math.max(...row.cells.map((c) => stageRect(c, 0).y1));
+      tray.style.left = CQ.clamp((r.x0 + r.x1) / 2 - tray.offsetWidth / 2, 40, CQ.W - 40 - tray.offsetWidth) + "px";
+      tray.style.top = Math.min(low + 36, CQ.H - 24 - tray.offsetHeight) + "px";
+      CQ.anim(tray, [{ opacity: 0, transform: "translateY(-24px) scale(.7)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: CQ.EASE.back, keep: false });
+      CQ.audio.play("ui.pop", { volume: 0.6 });
+
+      let alive = true;
+      let target = null; // the empty place the tile goes to now
+      let landed = null; // resolves the side's wait
+      let at = { x: 0, y: 0 }; // the tile's shift from its home
+      let grab = null;
+      let busy = false; // gliding (in, or home)
+      const free = () => alive && !busy && !!target;
+      const over = () => {
+        const c = CQ.centerOf(tile);
+        const b = target && stageRect(target, 46);
+        return !!(c && b && c.x >= b.x0 && c.x <= b.x1 && c.y >= b.y0 && c.y <= b.y1);
+      };
+      const glide = (to, ms, easing) => {
+        const from = at;
+        at = to;
+        tile.style.translate = shift(to);
+        return CQ.anim(tile, [{ translate: shift(from) }, { translate: shift(to) }], { duration: ms, easing, keep: false });
+      };
+      const home = async () => {
+        busy = true;
+        CQ.audio.play("bar.return", { volume: 0.5 });
+        await glide({ x: 0, y: 0 }, 300, CQ.EASE.out);
+        tile.classList.remove("nt-lifted");
+        tile.style.translate = "";
+        busy = false;
+      };
+      // it glides into its place, and melts into the mark there
+      const land = async (ms, easing) => {
+        busy = true;
+        CQ.hand.stop();
+        CQ.idle.disarm();
+        const spot = target;
+        spot.classList.remove("p2-hover");
+        const a = CQ.centerOf(tile);
+        const z = CQ.centerOf(spot);
+        tile.classList.add("nt-lifted");
+        if (a && z) await glide({ x: at.x + z.x - a.x, y: at.y + z.y - a.y }, ms, easing);
+        if (!alive) return;
+        tile.style.opacity = "0";
+        spot.classList.remove("p2-hold", "p2-target");
+        CQ.audio.play("ui.pop");
+        spot.style.display = "inline-block";
+        const kf = CQ.motion.reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [
+              { opacity: 0, transform: "scale(.4)" },
+              { opacity: 1, transform: "scale(1)" },
+            ];
+        await CQ.anim(spot, kf, { duration: 380, easing: CQ.EASE.back, keep: false, essential: true });
+        spot.style.display = "";
+        target = null;
+        busy = false;
+        const r = landed;
+        landed = null;
+        if (r) r();
+      };
+      CQ.drag(tile, {
+        enabled: free,
+        start: (pt) => {
+          grab = { pt, at };
+          tile.classList.add("nt-lifted");
+          CQ.audio.play("bar.pick");
+          CQ.hand.stop();
+        },
+        move: (pt) => {
+          if (!grab) return;
+          at = { x: grab.at.x + pt.x - grab.pt.x, y: grab.at.y + pt.y - grab.pt.y };
+          tile.style.translate = shift(at);
+          if (target) target.classList.toggle("p2-hover", over());
+        },
+        end: () => {
+          if (!grab) return;
+          grab = null;
+          if (target) target.classList.remove("p2-hover");
+          if (free() && over()) land(160, CQ.EASE.out);
+          else home();
+        },
+        tap: () => {
+          grab = null;
+          if (free()) land(420, CQ.EASE.inOut);
+          else tile.classList.remove("nt-lifted");
+        },
+        key: () => free() && land(420, CQ.EASE.inOut),
+      });
+      // the hand shows it: from the tile to the place that glows
+      const nudge = () => {
+        if (!free() || grab) return;
+        const a = CQ.centerOf(tile);
+        const z = CQ.centerOf(target);
+        if (a && z) CQ.hand.drag({ x: a.x + GRIP.x, y: a.y + GRIP.y + 96 }, { x: z.x + GRIP.x, y: z.y + GRIP.y }, 1).then(() => CQ.idle.fn === nudge && CQ.idle.reset());
+      };
+      const finish = () => {
+        if (!alive) return;
+        alive = false;
+        if (CQ.idle.fn === nudge) CQ.idle.disarm();
+        if (CQ.hand.active) CQ.hand.stop();
+        spots.forEach((m) => m.classList.remove("p2-target", "p2-hover"));
+        const r = landed;
+        landed = null;
+        if (r) r();
+        CQ.anim(tray, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: CQ.EASE.in, keep: false }).then(() => tray.remove());
+        tray.style.opacity = "0";
+      };
+      run.onCancel(finish); // (a jump to another screen: the tile goes with the board)
+      try {
+        for (let k = 0; k < 2; k++) {
+          if (k) {
+            // the tile is back in its place for the right side
+            at = { x: 0, y: 0 };
+            tile.style.translate = "";
+            tile.classList.remove("nt-lifted");
+            tile.style.opacity = "";
+            CQ.anim(tile, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 300, easing: CQ.EASE.back, keep: false });
+            CQ.audio.play("ui.pop", { volume: 0.5 });
+          }
+          target = spots[k];
+          target.classList.add("p2-target");
+          const waiting = new Promise((res) => (landed = res));
+          if (talk) await say(k ? "eq-right" : "eq-left", { advance: "auto", pause: 150 });
+          else CQ.caption.hide();
+          if (target) {
+            const first = !CQ.store.get("markDragSeen", false);
+            CQ.store.set("markDragSeen", true);
+            CQ.idle.arm(nudge, first && !k ? 900 : 6000);
+          }
+          await run.when(waiting);
+          CQ.track("answer", { step: "drop", side: k ? "right" : "left", correct: true });
+          await run.wait(250);
+        }
+      } finally {
+        finish();
+      }
+      P.reserve = false; // (the strip under the rows goes with the next row's glide)
+      await run.wait(300);
     };
     const say = (id, o) => CQ.say(id, o);
     const untilEnd = (id) => run.when(CQ.caption.when(CQ.T(id), CQ.T(id)));
@@ -391,9 +597,9 @@
     await untilEnd(p.ask);
     await litOff();
     eqRow.classList.remove("hero");
-    const first = await askRow("x = □", p.choices, p.x, { once: true });
-    const res = await run.when(first.promise);
-    let xRow = first.row;
+    const first = worked ? null : await askRow("x = □", p.choices, p.x, { once: true });
+    const res = worked ? { ok: false } : await run.when(first.promise);
+    let xRow = first && first.row;
     if (res.ok) {
       xRow.classList.add("final");
       CQ.fx.confetti(CQ.ui.layer, 960, 420, 40);
@@ -401,21 +607,23 @@
       await run.wait(900);
     } else {
       // worked through together: the x row goes, and the steps come under the equation
-      CQ.track("hint_shown", { level: p.id, tier: 1 });
-      await run.wait(700);
-      await dropRows([xRow]);
-      xRow = null;
-      // (the working will come to the equation and a row for each step: half of them, the first half
-      // rounded up, in the left column, should it go on in a second)
-      P.split = Math.ceil((1 + p.steps.length) / 2);
+      if (xRow) {
+        CQ.track("hint_shown", { level: p.id, tier: 1 });
+        await run.wait(700);
+        await dropRows([xRow]);
+        xRow = null;
+      }
+      // (the working stays in one column, each row under the one before, however long it runs: review of
+      // 2026-12-04, "Do not split the screen. Show below."; P.split stays 0, so arrange never opens a second
+      // column)
       // (a first step that says the wrong line itself writes its row on that line's words: Q3's
       // "…Multiply both terms in the bracket by −2." and 5x − 2x + 6 = x + 10 on "by −2")
-      if (!(p.steps[0] && p.steps[0].say === p.wrong)) await say(p.wrong, { advance: "auto", pause: 300 });
+      if (worked) await say("q-steps", { advance: "auto", pause: 300 });
+      else if (!(p.steps[0] && p.steps[0].say === p.wrong)) await say(p.wrong, { advance: "auto", pause: 300 });
+      let told = false; // ("Drag it to the left side." said once an equation)
       for (let k = 0; k < p.steps.length; k++) {
         const st = p.steps[k];
         const last = k === p.steps.length - 1;
-        // (the tiles' strip is kept only while a Choose box is still to come: Q4's last rows have the room)
-        P.reserve = p.steps.slice(k).some((s) => s.ask);
         if (st.ask) {
           if (st.say) {
             say(st.say, { advance: "none" });
@@ -441,11 +649,19 @@
           lightAlong(st.say, st.lit); // (what it names in the rows there, before its row comes: "x on both sides")
           await run.when(CQ.caption.when(CQ.T(st.say), st.rowOn || CQ.T(st.say).split(" ")[0]));
         }
-        const row = await addRow(st.row, st.final ? "final" : "");
+        // (a row doing the same to both sides: its two marks left empty, for the child to drag in, the strip
+        // under the rows kept free for the mark's tile: dropBoth)
+        const hold = /\{\{.+?\}\}.* = .*\{\{.+?\}\}/.test(st.row);
+        if (hold) P.reserve = true;
+        const row = await addRow(st.row, st.final ? "final" : "", null, hold);
         if (st.final) xRow = row;
         if (said) await said;
         else await run.wait(700);
         CQ.lit.off();
+        if (hold) {
+          await dropBoth(row, !told);
+          told = true;
+        }
       }
       CQ.fx.confetti(CQ.ui.layer, 960, 420, 40);
       CQ.audio.play("confetti");
@@ -458,18 +674,25 @@
     await dropRows(rowsOf().filter((r) => r !== eqRow && r !== xRow));
     if (xRow) xRow.classList.remove("p2-now", "p2-done");
     // the crown is won, with its chime, as the line says so (the learning-section skill: its second
-    // sentence, "We've found the right value!", "The guardian approves…")
-    const doneText = CQ.T(p.done);
-    const sentences = doneText.split(/(?<=[.!?])\s+/);
-    const firstWords = (s) => s.split(" ").slice(0, 2).join(" ");
-    const done = say(p.done, { advance: "auto", pause: 600 });
-    lightAlong(p.done, p.doneLit); // (the equation's = on "Both sides equal…")
-    await run.when(CQ.caption.when(doneText, sentences.length > 1 ? firstWords(sentences[1]) : doneText));
-    CQ.audio.play("crown.sparkle");
-    CQ.audio.play("correct");
-    CQ.hud.crowns++;
-    await done;
-    CQ.lit.off();
+    // sentence, "The guardian approves…"); with no line (Q1: its screen "Both sides equal 13. We've found
+    // the right value!" was taken out, review of 2026-12-04), as x stands found
+    if (p.done) {
+      const doneText = CQ.T(p.done);
+      const sentences = doneText.split(/(?<=[.!?])\s+/);
+      const firstWords = (s) => s.split(" ").slice(0, 2).join(" ");
+      const done = say(p.done, { advance: "auto", pause: 600 });
+      lightAlong(p.done, p.doneLit); // (the equation's = on "Both sides equal…")
+      await run.when(CQ.caption.when(doneText, sentences.length > 1 ? firstWords(sentences[1]) : doneText));
+      CQ.audio.play("crown.sparkle");
+      CQ.audio.play("correct");
+      CQ.hud.crowns++;
+      await done;
+      CQ.lit.off();
+    } else {
+      CQ.audio.play("crown.sparkle");
+      CQ.hud.crowns++;
+      await run.wait(600);
+    }
     CQ.track(i === E.length - 1 ? "level_complete" : "answer", { level: p.id });
     // ---- Next: the next equation (or the finale), the board handed over to it
     CQ.caption.hide();

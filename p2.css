@@ -129,11 +129,18 @@
   opacity: 0;
   transition: filter 0.5s ease, z-index 0s 0.9s, opacity 0.5s ease-in;
 }
+/* (darker since the review of 2026-12-04, "Background is distracting": the tree and the sleeping Grumble
+   still showed through round the equation; now the jungle is only a faint glow at the edges, and Grumble
+   fades out with the balance) */
 .p2-eq-act > .nb-dim:not(.light) {
-  background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.88) 0%, rgba(5, 16, 24, 0.8) 62%, rgba(5, 16, 24, 0.68) 100%);
+  background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.95) 0%, rgba(5, 16, 24, 0.92) 62%, rgba(5, 16, 24, 0.86) 100%);
 }
 html.lite .p2-eq-act > .nb-dim:not(.light) {
-  background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.92) 0%, rgba(5, 16, 24, 0.88) 62%, rgba(5, 16, 24, 0.78) 100%);
+  background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.96) 0%, rgba(5, 16, 24, 0.94) 62%, rgba(5, 16, 24, 0.9) 100%);
+}
+#world.eq-only > :is(.grumble-layer, .bar-layer) {
+  opacity: 0;
+  transition: filter 0.5s ease, transform 0.5s ease, z-index 0s 0.9s, opacity 0.5s ease-in;
 }
 
 /* ------------------------------------------------------------------ just equations: the board
@@ -213,4 +220,158 @@ html.lite .p2-eq-act > .nb-dim:not(.light) {
 }
 .p2-note:empty {
   display: none;
+}
+
+/* ------------------------------------------------------------------ the jungle a little less bright
+   The background a little less saturated, so the crowns, the coins and the balance are what the eye goes
+   to (review of 2026-12-04: "Slightly reduce the saturation of the background so that the crowns, coins and
+   balance become the primary focus"). Only the scene's own pictures: the balance, Zippy, Grumble and the
+   gold bars keep their colour, and so does Zippy as he peeks out from behind the tree (he is in the scene's
+   own layer, by the trunk). (A colour matrix on each picture, cheap to draw, also while the clouds drift.) */
+#world > .bg-scene :is(.bg-here, .bg-beyond) > :not(.bg-props),
+#world > .bg-scene .bg-props > :not(.zippy-peek) {
+  filter: saturate(0.78);
+}
+#viewport::before {
+  filter: blur(28px) brightness(0.82) saturate(0.75);
+}
+
+/* ------------------------------------------------------------------ two equal groups on a pan
+   "Divide both sides into two equal groups." (js/world.js, Balance.groupBoxes; as the storyboard drew it,
+   review of 2026-12-04): a dashed box round each group, lilac then pink, a soft tint inside, behind the
+   crowns and coins in it. */
+.grp-box {
+  position: absolute;
+  z-index: 0;
+  border: 5px dashed;
+  border-radius: 22px;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+.grp-box.grp-a {
+  border-color: #a98bff;
+  background: rgba(169, 139, 255, 0.2);
+}
+.grp-box.grp-b {
+  border-color: #ff78b8;
+  background: rgba(255, 120, 184, 0.2);
+}
+
+/* ------------------------------------------------------------------ crowns and coins to drag off a pan
+   (js/flow.js, dragOff: "Remove one crown from the left side.", review of 2026-12-04) */
+.pan-item.p2-drag {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.pan-item.p2-drag.dragging {
+  cursor: grabbing;
+  z-index: 60 !important;
+}
+.pan-item.p2-drag:focus-visible {
+  outline: 6px solid var(--focus);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+html.vo-on .pan-item.p2-drag {
+  cursor: default;
+}
+
+/* ------------------------------------------------------------------ only the 4-unit bar can be given
+   (review of 2026-12-04: "Fade out the gold bars labelled 3 and 5. Highlight the gold bar labelled 4") */
+.bar-slot.p2-faded,
+.pedestal.p2-faded {
+  opacity: 0.3 !important;
+  transition: opacity 0.5s ease-in !important;
+  pointer-events: none !important;
+}
+
+/* ------------------------------------------------------------------ "Let's find x to help Zippy swap!"
+   The jungle fades to dark slowly, as the line is said (review of 2026-12-04: "Gradually fade the game
+   background to dark"), not in the side view's usual 0.7 s. */
+#world.slow-dark > .world-shade.aside {
+  transition: opacity 2.4s ease-in-out;
+}
+
+/* ------------------------------------------------------------------ a Choose box as wide as its answers
+   (js/flow.js, CQ.fitBlank: review of 2026-12-04, "The size of this should be acc to option size"): the
+   widest answer measured in its row's own letters, unseen */
+.p2-measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pr-box.p2-box {
+  box-sizing: content-box;
+}
+
+/* ------------------------------------------------------------------ the working on the bright scene
+   Balance 1's equation as its two sides come together at the right, the jungle still behind it (CQ.eqBoard
+   opened with dark: false, until "Let's find x…" brings the dark): outlined like the labels on the scene,
+   so it reads on the bright, blurred jungle. */
+body.solving.eb-scene .eq-board {
+  text-shadow: var(--scene-line);
+}
+/* (the widest answer in a blank's slot, unseen: the row is measured with it) */
+.p2-slot .p2-wide {
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ the same done to both sides, dragged in
+   (js/part2.js, dropBoth; review of 2026-12-04, "Drop in left side… Right side"): a step's two marks (− 2x,
+   ÷ 3) wait as empty dashed places, their room kept so nothing moves as they come; the one the tile goes to
+   now glows gold and breathes, and lights up while the tile is held over it. */
+.both.p2-hold {
+  position: relative;
+  visibility: hidden;
+}
+.both.p2-hold::before,
+.both.p2-hold::after {
+  content: "";
+  position: absolute;
+  inset: -0.04em -0.05em;
+  visibility: visible;
+  border-radius: 0.16em;
+  pointer-events: none;
+}
+.both.p2-hold::before {
+  border: 0.045em dashed rgba(255, 250, 240, 0.45);
+}
+.both.p2-hold.p2-target::before {
+  border-color: var(--focus);
+}
+/* the glow round the place to drop into: only its opacity breathes */
+.both.p2-hold::after {
+  opacity: 0;
+  background: rgba(255, 216, 77, 0.14);
+  box-shadow: 0 0 0.16em rgba(255, 216, 77, 0.75), inset 0 0 0.12em rgba(255, 216, 77, 0.5);
+}
+.both.p2-hold.p2-target::after {
+  animation: p2DropBreathe 1.1s ease-in-out infinite alternate;
+}
+.both.p2-hold.p2-hover::after {
+  animation: none;
+  opacity: 1;
+  background: rgba(255, 216, 77, 0.3);
+}
+@keyframes p2DropBreathe {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .both.p2-hold.p2-target::after {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+/* the step's golden tile, to drag */
+.p2-ops .nt-tile {
+  cursor: grab;
 }

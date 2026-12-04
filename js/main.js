@@ -57,18 +57,6 @@
     wave: 5, // hello!
     idle: { frames: [5, 8, 6, 8, 6, 8, 6, 8], ms: [1600, 2600, 130, 2400, 120, 150, 120, 2500] }, // 5: hello! (a wave)
   };
-  // The stretch of the background's vine drawn in front of the curl of his tail (background px), so the
-  // tail wraps round it: along the vine's top edge, down the inner edge of the curl's right side (the
-  // tail's own dark line, which stays in front, so the tail keeps its outline) to the vine's lower edge,
-  // and back along that. Each edge sits half a pixel inside the vine's outline. The curl is the same in
-  // every frame of his sheet; re-measure if the background or ZIPPY.hook/curl change.
-  const VINE_FRONT = [
-    [335, 174.5], [340, 172.5], [348, 169.5], [356, 166.5], [364, 163.5], [372, 159.5], [380, 155.5], [388, 151.5],
-    [392, 149.5], [396, 147], [404, 143.5], [412, 138.5], [420, 133],
-    [420, 150], [421, 155], [421, 166], [419, 168], [417, 170], [413.5, 173], [410, 175], [407, 176.5], [404, 178],
-    [403.5, 182.5], [400, 185.5], [396, 187.5], [392, 189.5], [388, 191.5], [380, 195.5], [372, 198.5], [364, 202.5],
-    [356, 205.5], [348, 208.5], [340, 211.5], [335, 213],
-  ];
   const GRUMBLE = {
     sheet: "grumble_roar",
     k: 1,
@@ -273,23 +261,10 @@
       this.zippy = zippy.wrap;
       this.zippySprite = zippy.sprite;
       this.cast.zippy = zippy;
-      // ...and wraps round it (asked 2026-12-04, "this tail should wrap with the bail"): a copy of the
-      // background, cut to the stretch of vine that passes the curl's left side and middle, is drawn over
-      // him, so his tail rises in front of the vine, curls over it and tucks in behind it. It shows once he
-      // hangs still (the opening's drop and bounce move his tail off the vine; finish shows it too).
-      this.vineFront = CQ.img("tPlate", "t-plate t-vine-front", this.card);
-      this.vineFront.style.clipPath = `polygon(${VINE_FRONT.map(([x, y]) => {
-        const q = st(x, y);
-        return `${q.x.toFixed(1)}px ${q.y.toFixed(1)}px`;
-      }).join(", ")})`;
-      // The card is a 3D scene (preserve-3d): a child with no transform of its own is drawn flat into the
-      // wall, behind Zippy (his piece has a transform), whatever its place in the page, so the vine never
-      // showed over his tail (asked again 2026-12-04, the same words). It is its own plane 1 px in front
-      // of him, scaled back about the vanishing point (as the layers below are) so it sits exactly on the
-      // wall's vine.
-      const VZ = 1;
-      this.vineFront.style.transformOrigin = `${TITLE.ox}px ${TITLE.oy}px`;
-      this.vineFront.style.transform = `translateZ(${VZ}px) scale(${((TITLE.P - VZ) / TITLE.P).toFixed(6)})`;
+      // (From 2026-12-04 a copy of the vine was drawn over the curl of his tail, so it wrapped round the vine;
+      // gone the same day, "remove the monkey tail… There is a cut in [the vine]… No need to see this cutting":
+      // the copy ended in a hard edge inside the curl, and as he sways the edge showed. Now the vine is whole,
+      // behind him, and his tail hangs over it.)
       // the fireflies drift in the air in front of the wall, and the sign stands a little in front of it
       // (each layer drawn so that, seen through the perspective, it is exactly in place at rest)
       const layer = (cls, z) => {
@@ -470,7 +445,6 @@
       at(T.zippy + T.zippyFor * 0.62, () => sfx("zippy.giggle", { volume: 0.8 }));
       at(T.zippy + T.zippyFor, () => {
         this.zippySprite.show(ZIPPY.sheet, ZIPPY.rest);
-        this.vineFront.classList.add("on"); // he hangs still: his tail wraps round the vine
       });
       // the crown spins up in a beam of light on its pedestal
       A(this.beam, [
@@ -605,7 +579,6 @@
         el && el.getAnimations().forEach((a) => !(window.CSSAnimation && a instanceof CSSAnimation) && a.cancel())
       );
       this.black.classList.add("gone");
-      this.vineFront.classList.add("on");
       this.root.classList.remove("t-opening", "t-waiting");
       this.root.classList.add("t-idle");
       this.idle();

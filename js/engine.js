@@ -18,8 +18,11 @@
     PIVOT_Y: 390, // the balance's pivot (the hub's centre): its base stands on the paving, above the gold bars
     // (scale was 1.35: asked 2026-12-01, "make grumble slightly small"; then 1.15 until 2026-12-04, when
     // his curled-up sleep came in and he was asked smaller again: "looking is too big, so make him
-    // slightly small". x was 262 until Part 2's own sheets, 2026-12-01: further in, so more of him shows)
-    GRUMBLE: { x: 290, y: 950, scale: 1 },
+    // slightly small". x was 262 until Part 2's own sheets, 2026-12-01: further in, so more of him shows;
+    // then 290 until the review of 2026-12-04, "Grumble is partially cut off. Move him slightly inward
+    // without reducing the space available for the balance": all of him shows in the balances' first view,
+    // js/flow.js, LEARN_VIEW, just clear of the left pan's plate)
+    GRUMBLE: { x: 318, y: 950, scale: 1 },
     // Zippy hangs by his tail from a tree root that comes down from above the screen.
     // (ax, ay) = where the root swings from (off-screen), len = root length to his tail.
     ZIPPY: { ax: 420, ay: -120, len: 236, scale: 0.72 },
@@ -108,6 +111,9 @@
   // The maths of a board or label: CQ.rich, with each sign (+ − × ÷ =) and bracket in a span of its own
   // (.op, .br), so that it can be lit by itself as the voice names it (CQ.lit). (A sign with no space
   // after it is a number's own: −5 stays one number.)
+  // A term with x and its number (3x, 0.5x) is one piece too (.xt), lit as one term, one ring round it
+  // (review of 2026-12-04: "Highlight 4x and 2x as complete terms rather than highlighting the coefficients
+  // and variables separately").
   CQ.richEq = (s) =>
     CQ.rich(s)
       .split(/(<[^>]*>)/)
@@ -116,7 +122,8 @@
           ? p
           : p.replace(/([+−×÷=])(?= )/g, '<span class="op">$1</span>').replace(/[()]/g, '<span class="br">$&</span>')
       )
-      .join("");
+      .join("")
+      .replace(/(<span class="cn">[^<]*<\/span>)(<i class="v">x<\/i>)/g, '<span class="xt">$1$2</span>');
   // What the voice is naming, lit (asked 2026-12-04: "X should highlight where we're talking about X, and
   // we're talking about the plus. So plus sign highlighted, and when we're talking about the equal sign,
   // so equal sign highlighted. So just see all the game"): an x, a sign, a bracket, a number or a fraction
@@ -152,10 +159,10 @@
         case "x":
           return all(".v");
         case "xterm":
+          // (a term in one piece, .xt: one ring round 4x; an x by itself, its own)
           return all(".v").reduce((a, v) => {
-            const n = v.previousSibling;
-            if (n && n.nodeType === 1 && n.classList.contains("cn")) a.push(n);
-            a.push(v);
+            const t = v.parentNode && v.parentNode.classList && v.parentNode.classList.contains("xt") ? v.parentNode : v;
+            if (!a.includes(t)) a.push(t);
             return a;
           }, []);
         case "brackets":
@@ -184,7 +191,8 @@
           return all(".cn").filter((t) => /\./.test(t.textContent));
         default:
           if (/^[+−×÷=]$/.test(what)) return toks.filter((t) => isOp(t, what));
-          return all(".cn").filter((t) => t.textContent === what);
+          // (a number by itself: "two coins" lights the 2 of + 2, not the 2 of 2x)
+          return all(".cn").filter((t) => t.textContent === what && !t.closest(".xt"));
       }
     },
     // A line's lights (beats: [{ on, what, in }]): each lights what it names in rowOf(in) as the voice

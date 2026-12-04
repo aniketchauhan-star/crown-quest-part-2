@@ -698,7 +698,7 @@ html[data-shade] .stage-edge::after {
 .grumble-shadow {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(10, 30, 16, 0.62), rgba(10, 30, 16, 0.4) 55%, rgba(10, 30, 16, 0));
+  background: radial-gradient(closest-side, rgba(6, 20, 10, 0.8), rgba(6, 20, 10, 0.55) 50%, rgba(6, 20, 10, 0.2) 80%, rgba(6, 20, 10, 0));
   transition: transform 0.35s ease;
   pointer-events: none;
 }
@@ -714,6 +714,10 @@ html[data-shade] .stage-edge::after {
 .grumble-sprite {
   pointer-events: auto;
   cursor: pointer;
+  filter: drop-shadow(0 10px 8px rgba(0, 25, 20, 0.38)); /* (as Zippy's, .zippy-sprite: his body grounded too) */
+}
+html.lite .grumble-sprite {
+  filter: none; /* (a slow device: the shadow on the ground is enough) */
 }
 /* The green vine from tree bails.png that Zippy hangs from by his tail. js/world.js places and
    rotates it so its pointed end sits in the curl of his tail. */
@@ -728,8 +732,7 @@ html[data-shade] .stage-edge::after {
   top: 0;
   width: 0;
   height: 0;
-  transform-origin: 0 0; /* the tip of his tail: his body swings from it (js/world.js places it) */
-  pointer-events: none;
+  pointer-events: none; /* (js/world.js places it, and tips his head out about his chin) */
 }
 .peek-sprite {
   filter: drop-shadow(0 10px 8px rgba(0, 25, 35, 0.35)); /* (as Zippy's own, .zippy-sprite) */
@@ -1865,20 +1868,19 @@ html.reduced-motion .hand-ring.b {
    display: inline-block), so nothing in its row moves as it comes or goes and its sign keeps its usual gap */
 .same {
   color: var(--same);
-  background: rgba(47, 123, 216, 0.12);
-  box-shadow: 0 0 0 4px rgba(47, 123, 216, 0.55);
+  text-shadow: 0 0 10px rgba(47, 123, 216, 0.8), 0 0 22px rgba(47, 123, 216, 0.5);
   border-radius: 12px;
 }
+/* (Every highlight is light only since 2026-12-04, "Do not highlight with this box. Highlight with only light…
+   in all game": its colour and a glow round its letters, no ring and no tinted box behind them. This, .hot,
+   .mark-new and .said below.) */
 .eb-row.final {
   color: var(--ok);
   font-size: 1.2em;
 }
 .hot {
   color: var(--no);
-  background: rgba(200, 71, 59, 0.1);
-  border: 4px dashed rgba(200, 71, 59, 0.65);
-  border-radius: 14px;
-  padding: 0 10px;
+  text-shadow: 0 0 10px rgba(200, 71, 59, 0.8), 0 0 22px rgba(200, 71, 59, 0.5);
 }
 .frac {
   display: inline-flex;
@@ -2025,13 +2027,11 @@ html.reduced-motion .hand-ring.b {
 }
 :is(body.lit, body.checking, body.solving) .same {
   color: #8fc2ff;
-  background: rgba(143, 194, 255, 0.12);
-  box-shadow: 0 0 0 4px rgba(143, 194, 255, 0.6);
+  text-shadow: 0 0 10px rgba(143, 194, 255, 0.85), 0 0 24px rgba(143, 194, 255, 0.55);
 }
 :is(body.lit, body.checking, body.solving) .hot {
   color: #ff8f80;
-  background: rgba(255, 143, 128, 0.1);
-  border-color: rgba(255, 143, 128, 0.65);
+  text-shadow: 0 0 10px rgba(255, 143, 128, 0.85), 0 0 24px rgba(255, 143, 128, 0.55);
 }
 
 /* Levels 8–9's working, like the formula screen (body.solving: CQ.eqBoard.open in js/ui.js): the
@@ -2139,19 +2139,17 @@ body.solving .eb-row.side.faded {
    a highlight holds the numbers, never the + − × ÷ between them, asked 2026-11-19; CQ.rich) */
 .mark-new {
   color: #ffd84d;
-  background: rgba(255, 216, 77, 0.14);
-  box-shadow: 0 0 0 4px rgba(255, 216, 77, 0.7);
+  text-shadow: 0 0 10px rgba(255, 216, 77, 0.9), 0 0 24px rgba(255, 216, 77, 0.6);
   border-radius: 12px;
 }
 /* ##…## gone back to plain (Level 8's 8 + 15, once the voice moves on to the 8 beside the crown:
    review, 2026-11-13): its box fades, the numbers stay where they are */
 .mark-new {
-  transition: color 0.5s ease, background-color 0.5s ease, box-shadow 0.5s ease;
+  transition: color 0.5s ease, text-shadow 0.5s ease;
 }
 .mark-new.unmark {
   color: inherit;
-  background: transparent;
-  box-shadow: 0 0 0 4px transparent;
+  text-shadow: inherit;
 }
 /* What the voice is naming (CQ.lit, js/engine.js; asked 2026-12-04: "X should highlight where we're
    talking about X, and we're talking about the plus. So plus sign highlighted, and when we're talking about
@@ -2176,21 +2174,17 @@ body.solving .eb-row.side.faded {
 .said {
   --x-ink: #ffd84d;
   color: #ffd84d;
-  background-color: rgba(255, 216, 77, 0.16);
-  box-shadow: 0 0 0 4px rgba(255, 216, 77, 0.75);
-  text-shadow: 0 0 14px rgba(255, 216, 77, 0.55);
+  text-shadow: 0 0 10px rgba(255, 216, 77, 0.95), 0 0 26px rgba(255, 216, 77, 0.65);
   border-radius: 12px;
 }
-/* (a part lit while its row is still being written: its ring comes with its first letter, never an empty
-   box ahead of the pen: "A minus sign…" lights the − as the equation is written) */
-.writing .said:not(:has(.wch.on)) {
-  background-color: transparent;
-  box-shadow: none;
-}
-/* (a label's part on the bright scene keeps its dark outline under the glow, so it stays crisp there) */
-.wlabel .said {
-  text-shadow: var(--scene-line), 0 0 18px rgba(255, 216, 77, 0.7);
-  background-color: rgba(13, 34, 41, 0.3);
+/* (a label's part, or the working, on the bright scene keeps its dark outline, so it stays crisp there,
+   without the outline's drop shadow, and its light is stronger: a pale core and a gold halo, layered, so it
+   shows on the bright jungle too) */
+.wlabel .said,
+body.solving.eb-scene .eq-board .said {
+  text-shadow: 0.065em 0 0 #0d2229, -0.065em 0 0 #0d2229, 0 0.065em 0 #0d2229, 0 -0.065em 0 #0d2229,
+    0.046em 0.046em 0 #0d2229, -0.046em 0.046em 0 #0d2229, 0.046em -0.046em 0 #0d2229, -0.046em -0.046em 0 #0d2229,
+    0 0 14px #fff2a8, 0 0 28px #ffd84d, 0 0 28px #ffd84d, 0 0 56px rgba(255, 190, 50, 0.95);
 }
 html.reduced-motion :is(.eq-board, .pr-work) :is(.v, .cn, .op, .br, .frac, .fd),
 html.reduced-motion .wlabel .wl-part {
@@ -2209,8 +2203,7 @@ html.reduced-motion .wlabel .wl-part {
    they are. (body: it outranks the lit and activity colours of .same.) */
 body .same.unmark {
   color: inherit;
-  background: transparent;
-  box-shadow: 0 0 0 4px transparent;
+  text-shadow: inherit;
 }
 .both {
   white-space: nowrap; /* a sign never ends a line without its number */
@@ -2499,18 +2492,6 @@ body.solving .eb-row.final {
   top: 0;
   width: 1920px;
   height: 1080px;
-}
-/* the stretch of vine in front of the curl of Zippy's tail, so the tail wraps round it (its cut:
-   js/main.js, VINE_FRONT): it comes in, a quick fade, once he hangs still */
-.t-vine-front {
-  opacity: 0;
-  transition: opacity 0.2s ease-out;
-}
-.t-vine-front.on {
-  opacity: 1;
-}
-html.reduced-motion .t-vine-front {
-  transition: none;
 }
 .t-piece {
   position: absolute;
@@ -3164,13 +3145,11 @@ html.lite #title .t-drift {
 
 .activity .same {
   color: #8fc0ff;
-  background: rgba(143, 192, 255, 0.16);
-  box-shadow: 0 0 0 4px rgba(143, 192, 255, 0.6);
+  text-shadow: var(--scene-line), 0 0 12px rgba(143, 192, 255, 0.85), 0 0 26px rgba(143, 192, 255, 0.55);
 }
 .activity .hot {
   color: #ff8f80;
-  background: rgba(255, 143, 128, 0.12);
-  border-color: rgba(255, 143, 128, 0.7);
+  text-shadow: var(--scene-line), 0 0 12px rgba(255, 143, 128, 0.85), 0 0 26px rgba(255, 143, 128, 0.55);
 }
 
 /* ---------------------------------------------------------------- light mode (slow devices: CQ.screen.lite) */

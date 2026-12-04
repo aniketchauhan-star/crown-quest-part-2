@@ -35,14 +35,18 @@ equations alone.
 ## Highlights
 
 - **Three balances, then five equations.** Balance 1 (3x + 2 = x + 10) and Balance 2
-  (4x + 3 = 2x + 11) are worked through on the balance, step by step; in Balance 3
-  (3x + 2 = x + 12) the child tries a bar first. Then x on both sides, brackets, a minus before a
-  bracket, fractions and decimals, with no balance at all
-- **A balance that really weighs things.** Pans tip by the mass on them; taking the same off both
-  pans keeps them level, and each step is written beside the balance as the voice says it
+  (4x + 3 = 2x + 11) are worked through on the balance, step by step, and checked by putting x back
+  in; in Balance 3 (3x + 2 = x + 12) the child tries any bar and checks it. Then x on both sides,
+  brackets, a minus before a bracket, fractions and decimals, with no balance at all
+- **A balance that really weighs things.** Pans tip by the mass on them. The child drags the same
+  crowns or coins off one pan (the balance tips) and then the other (it is level again), and each step
+  is written beside the balance as it happens; the crowns and coins stand in neat rows, easy to count
 - **Choose boxes.** A blank in the working is a box: tapped, its answers drop out as golden tiles,
   and the child drags (or taps) one in. Wrong answers shake and are struck out; after two misses
   the right one glows
+- **The same to both sides, by hand.** In the equations, a step done to both sides (− 2x, ÷ 3, 15 ×)
+  is a golden tile: the child drags it into the left side, then into the right side, as the crowns
+  and coins are dragged off the left pan, then the right one, on the balances
 - **Help when it is needed.** On an equation a wrong first answer is worked through together,
   a row at a time
 - **Teacher-friendly.** A screens list and a replay button sit at the top left, chapter links
@@ -54,10 +58,10 @@ equations alone.
 
 1. Press **Play** on the title screen and meet the crowns, Zippy and Grumble. (On the title screen, tap Zippy,
    Grumble or the crown to hear them.)
-2. Watch the first two balances solved step by step, choosing what goes in each blank, then give
-   Zippy the gold bar that matches the crown and tap a crown to swap it.
-3. On Balance 3, try a bar first: the right one is checked on the balance; a wrong one is worked
-   out together.
+2. Solve the first two balances step by step: drag the crowns and coins off the pans, choose what
+   goes in each blank, check the answer, then give Zippy the 4-unit bar and he swaps it for a crown.
+3. On Balance 3, give Zippy any bar and work out each side with it: if the balance stays level he
+   swaps it; if it tips, try another value.
 4. Solve the five equations: choose x. Tap **Next** after each solved one.
 5. Watch Zippy dance in the finale.
 
@@ -83,7 +87,7 @@ runs straight from the folder.
 
 | Shortcut | What it does |
 |---|---|
-| `index.html#B2` | Start at a chapter: `intro`, `B1`–`B3` (the balances), `Q1`–`Q5` (the equations), `finale` |
+| `index.html#B2` | Start at a chapter: `intro`, `B1`–`B3` (the balances), `Q1`–`Q5` (the equations), `Q1D` (Q1 dragged to both sides, step by step: a screen of the list only), `finale` |
 | `?qa=1` | Show **Next** on every screen for testing |
 | `?sound=0` | No sound at all (for automated tests) |
 | Esc | Pause, with Music, Sound effects, Voice and Reduced motion switches |

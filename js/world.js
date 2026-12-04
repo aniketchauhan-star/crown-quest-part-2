@@ -292,58 +292,30 @@
   }
 
   // ================================================================== Zippy peeking from behind the tree
-  // After a wrong swap, and before a new level, Zippy checks on Grumble: all of him swings out from behind
-  // the tree trunk, hanging by his tail from the branch, has a look, and swings back behind it. A copy of
-  // his sprite sits in the background, just behind the tree, so the trunk hides him until he comes out and
-  // the branch's leaves hide where his tail holds on.
-  // (Until 2026-12-01 only his head leaned out, the rest of him fading away in a soft oval, and it popped
-  // out fast, starting at full speed: asked 2026-12-01, "the way of monkey is coming from behind the tree…
-  // seems abruptness… the hand of the monkey is blurry and not fully visible… make a full monkey". Now the
-  // whole monkey, sharp, sets off from a standstill and slows to a stop, and his body swings like a
-  // pendulum from the tip of his tail: it trails behind as he sets off, swings on a little when he stops,
-  // and settles.)
+  // After a wrong swap, before a new level and at the start, Zippy checks on Grumble: only his head leans
+  // out from behind the tree trunk, tilted, has a look, and goes back behind it (asked 2026-12-04: "the
+  // monkey shouldn't come [full body from] behind the tree. Only his face tiltedly come"; from 2026-12-01
+  // all of him swung out on his tail, and before that his head came out in a soft oval that showed his
+  // hands blurred). A copy of his sprite sits in the background, just behind the tree, so the trunk hides
+  // him until his head comes out; a mask keeps his head and ears only (his tail above and his body and
+  // hands below are cut away, with an edge that runs along his chin), and he leans out about his chin, so
+  // his chin stays by the trunk and the top of his head tips out. He sets off from a standstill and slows
+  // to a stop (2026-12-01: "abruptness"), a little past the tilt, settling back to it.
   const PEEK = {
     frame: 7, // zippy_hold frame 7: eyes open, smiling, hands together (Part 2's sheet, 2026-12-01: "Chilling")
-    face: { x: 188, y: 282 }, // his face centre in that frame (sprite pixels)
-    y: 213, // stage: the tip of his tail, in the leaves under the branch (his face is at y 412)
-    // stage x of the tip of his tail when all of him is behind the trunk (it hides him up to x ~150 here)...
-    hidden: 120,
-    // ...and when all of him is out beside it (his ears are clear of the trunk's edge, x ~248, from x ~337)
-    out: 360,
-    outMs: 1200, // how long he takes to come out...
-    backMs: 850, // ...and to go back
-    settleMs: 1600, // how long his body swings on after he has come out
-    len: 230, // stage px: from the tip of his tail to his middle (the pendulum's length)
-    period: 1.05, // s: one swing of his body, to and fro
-    damp: 3.8, // how quickly the swinging dies down (per s)
+    face: { x: 188, y: 282 }, // his face centre in that frame (sprite pixels; frames 6 and 8 share his head)
+    chin: { x: 190, y: 322 }, // he leans out about this point, under his chin (sprite pixels)
+    // the head kept (sprite pixels): an oval round his head and ears, its edge along his chin, and above
+    // it his tail fades away where it meets his hair
+    mask: { x: 178, y: 213, rx: 154, ry: 124, tail: [131, 146] },
+    y: 452, // stage: his chin (his eyes are at y ~397, where the trunk is narrowest, its edge at x ~249)
+    hidden: 128, // stage x of his chin with all his head behind the trunk...
+    out: 252, // ...and as he leans out: both his eyes clear of the trunk, his left cheek and ear behind it
+    tilt: 28, // degrees, the top of his head tipped out (his head leans back a little in the frame itself)
+    over: 3.5, // how far past the tilt he leans before he settles (degrees)
+    outMs: 900, // how long he takes to lean out...
+    backMs: 560, // ...and to go back
   };
-  // His way from x0 to x1 (the tip of his tail), worked out before he moves (every STEP ms over dur ms and
-  // rest ms after): where the tip of his tail is, and how far his body has swung (degrees, + = its feet
-  // to the left). The tip glides on a smooth curve, from a standstill to a standstill; his body is a
-  // pendulum hanging from it.
-  const STEP = 4;
-  function swingPath(x0, x1, dur, rest) {
-    const n = Math.ceil((dur + rest) / STEP) + 1;
-    const xs = new Float32Array(n);
-    const th = new Float32Array(n);
-    const T = dur / 1000;
-    const d = x1 - x0;
-    const w2 = Math.pow((2 * Math.PI) / PEEK.period, 2); // gravity / length
-    const h = STEP / 1000 / 4; // (four small steps a sample, so the swing is worked out accurately)
-    let a = 0; // the swing (radians)...
-    let v = 0; // ...and how fast it changes
-    for (let i = 0; i < n; i++) {
-      const u = Math.min(1, (i * STEP) / dur);
-      xs[i] = x0 + (d * (1 - Math.cos(Math.PI * u))) / 2;
-      th[i] = a / deg;
-      const acc = u < 1 ? ((d * Math.PI * Math.PI) / (2 * T * T)) * Math.cos(Math.PI * u) : 0; // the tip's (px/s²)
-      for (let s = 0; s < 4; s++) {
-        v += ((acc / PEEK.len) * Math.cos(a) - w2 * Math.sin(a) - PEEK.damp * v) * h;
-        a += v * h;
-      }
-    }
-    return { xs, th, n };
-  }
   CQ.peek = {
     build(layer, before) {
       const k = L.ZIPPY.scale;
@@ -352,60 +324,71 @@
       layer.insertBefore(this.el, before || null);
       this.sprite = new CQ.Sprite(this.el, "peek-sprite", k);
       this.sprite.show("zippy_hold", PEEK.frame);
-      this.face = { x: (PEEK.face.x - s.ax) * k, y: (PEEK.face.y - s.ay) * k }; // from the sprite's anchor
-      this.paths = {
-        out: swingPath(PEEK.hidden, PEEK.out, PEEK.outMs, PEEK.settleMs),
-        back: swingPath(PEEK.out, PEEK.hidden, PEEK.backMs, 0),
-      };
-    },
-    // the tip of his tail at (x, PEEK.y), his body swung by th degrees about it (the box is his tail's tip)
-    place(x, th) {
-      this.el.style.transform = `translate(${x.toFixed(1)}px, ${PEEK.y}px) rotate(${(th || 0).toFixed(2)}deg)`;
-    },
-    // along a path (swingPath): resolves as he gets there (the swinging may go on a little after that)
-    swing(path, dur) {
-      const total = (path.n - 1) * STEP;
-      let arrived;
-      const there = new Promise((res) => (arrived = res));
-      const id = (this.swings = (this.swings || 0) + 1);
-      this.el.style.willChange = "transform";
-      const done = CQ.tween(
-        total,
-        (k, t) => {
-          const f = Math.min(path.n - 1, (t * total) / STEP);
-          const i = Math.floor(f);
-          const j = Math.min(path.n - 1, i + 1);
-          const r = f - i;
-          this.place(CQ.lerp(path.xs[i], path.xs[j], r), CQ.lerp(path.th[i], path.th[j], r));
-          if (t * total >= dur) arrived(true);
-        },
-        CQ.ease.linear,
-        "peek"
-      ).then((ok) => {
-        if (id === this.swings) this.el.style.willChange = ""; // (not when another swing has taken over)
-        arrived(ok);
-        return ok;
+      const m = PEEK.mask;
+      const px = (v) => (v * k).toFixed(1) + "px";
+      const mask =
+        `linear-gradient(to bottom, transparent ${px(m.tail[0])}, #000 ${px(m.tail[1])}), ` +
+        `radial-gradient(${px(m.rx)} ${px(m.ry)} at ${px(m.x)} ${px(m.y)}, #000 92%, transparent 100%)`;
+      Object.assign(this.sprite.el.style, {
+        maskImage: mask,
+        webkitMaskImage: mask,
+        maskRepeat: "no-repeat",
+        webkitMaskRepeat: "no-repeat",
+        maskComposite: "intersect", // (both: the oval, less the tail above it)
+        webkitMaskComposite: "source-in",
       });
-      return Promise.race([there, done]);
+      // the point he leans about and his face, from the box's corner (the sprite's anchor)
+      this.pivot = { x: (PEEK.chin.x - s.ax) * k, y: (PEEK.chin.y - s.ay) * k };
+      this.face = { x: (PEEK.face.x - PEEK.chin.x) * k, y: (PEEK.face.y - PEEK.chin.y) * k }; // from the pivot
+      this.el.style.transformOrigin = `${this.pivot.x.toFixed(1)}px ${this.pivot.y.toFixed(1)}px`;
+    },
+    // his chin at (x, PEEK.y), his head tipped out by tilt degrees about it
+    place(x, tilt) {
+      const p = this.pivot;
+      this.el.style.transform = `translate(${(x - p.x).toFixed(1)}px, ${(PEEK.y - p.y).toFixed(1)}px) rotate(${(tilt || 0).toFixed(2)}deg)`;
     },
     // out from behind the trunk (smiling), and back again
     out() {
       this.sprite.show("zippy_hold", PEEK.frame);
       this.el.classList.remove("hidden");
       if (CQ.motion.reduced) {
-        // (no swinging: he is simply there, fading in)
-        this.place(PEEK.out, 0);
+        // (no lean: he is simply there, fading in)
+        this.place(PEEK.out, PEEK.tilt);
         return CQ.anim(this.el, [{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: CQ.EASE.out, essential: true }).then(() => true);
       }
       this.el.style.opacity = "";
       this.place(PEEK.hidden, 0);
-      return this.swing(this.paths.out, PEEK.outMs);
+      this.el.style.willChange = "transform";
+      return CQ.tween(
+        PEEK.outMs,
+        (k) => {
+          const u = CQ.ease.sine(k); // (from a standstill to a standstill)
+          // the tilt runs a little ahead and past, and settles back as he stops
+          const lean = Math.min(1, k * 1.25);
+          const tilt = PEEK.tilt * CQ.ease.sine(lean) + PEEK.over * Math.sin(Math.PI * Math.max(0, (k - 0.35) / 0.65));
+          this.place(CQ.lerp(PEEK.hidden, PEEK.out, u), tilt);
+        },
+        CQ.ease.linear,
+        "peek"
+      ).then((ok) => {
+        this.el.style.willChange = "";
+        return ok;
+      });
     },
     back() {
       CQ.stopTween("peek");
       if (CQ.motion.reduced)
         return CQ.anim(this.el, [{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: CQ.EASE.in, essential: true }).then(() => this.hide());
-      return this.swing(this.paths.back, PEEK.backMs).then(() => this.hide());
+      this.el.style.willChange = "transform";
+      return CQ.tween(
+        PEEK.backMs,
+        (k) => {
+          const u = CQ.ease.sine(k);
+          this.place(CQ.lerp(PEEK.out, PEEK.hidden, u), PEEK.tilt * (1 - u));
+        },
+        CQ.ease.linear,
+        "peek"
+      ).then(() => this.hide());
     },
     hide() {
       if (!this.el) return;
@@ -414,14 +397,22 @@
       this.el.style.opacity = "";
       this.el.style.willChange = "";
     },
+    // another face while he is out (zippy_hold's frames: 8, all smiles, his mouth open: "ooh, look!"; frame
+    // 5's wave would be cut off by the mask); none: his smile again
+    expression(frame) {
+      if (this.sprite) this.sprite.show("zippy_hold", frame || PEEK.frame);
+    },
     // his face, out beside the trunk (for the comic words beside him)
     center() {
-      return { x: PEEK.out + this.face.x, y: PEEK.y + this.face.y };
+      const a = PEEK.tilt * deg;
+      const f = this.face;
+      return {
+        x: PEEK.out + f.x * Math.cos(a) - f.y * Math.sin(a),
+        y: PEEK.y + f.x * Math.sin(a) + f.y * Math.cos(a),
+      };
     },
     // He blinks at Grumble, twice, with a funny "bwip-bwip" (asked 2026-11-09): frame 6 has the same
-    // smile with his eyes shut. (In Part 1's sheet its head sat lower and to the left, and was moved over
-    // frame 7's; in Part 2's the two frames lie exactly over each other, so it stays put: moved, all of
-    // him jumped at each blink.)
+    // smile with his eyes shut (in Part 2's sheet the two frames lie exactly over each other).
     async blink(times) {
       CQ.audio.play("zippy.blink");
       for (let i = 0; i < (times || 2); i++) {
@@ -466,11 +457,13 @@
       this.y = G.y;
       this.rig = CQ.el("div", "grumble-rig", layer);
       CQ.pos(this.rig, this.x, this.y);
-      // his shadow on the ground (it stays put when he squashes, and narrows when he stands up)
+      // his shadow on the ground (it stays put when he squashes, and narrows when he stands up); since a
+      // look on 2026-12-04 ("add a shadow on grumble": it was so faint it hardly showed on the grass) darker,
+      // a little wider than him and deeper, reaching out from under his curled-up body (styles.css)
       this.shadow = CQ.el("div", "grumble-shadow", this.rig);
-      const sw = window.SPRITES.grumble_sleep.w * this.k * 0.95; // (asleep, curled up in a ball, he fills his frame's width)
-      const sh = sw * 0.15;
-      CQ.box(this.shadow, -sw / 2, -sh * 0.5, sw, sh);
+      const sw = window.SPRITES.grumble_sleep.w * this.k * 1.04; // (asleep, curled up in a ball, he fills his frame's width)
+      const sh = sw * 0.22;
+      CQ.box(this.shadow, -sw / 2, -sh * 0.36, sw, sh);
       this.squash = CQ.el("div", "grumble-squash", this.rig);
       this.sprite = new CQ.Sprite(this.squash, "grumble-sprite", this.k);
       this.sprite.show("grumble_sleep", 1);
@@ -1305,10 +1298,18 @@
   // as wide and PAN.H times as deep (it stays a round plate, only a little flatter), its two ropes spread
   // to land as far out on it as on the sheet's plate (hangerCanvas), and the beam is longer (ART.R), so
   // the plates keep about the room they had beside the post. Everything on the pans is the same size.
-  const PAN = { W: 1.35, H: 1.12 };
+  // (1.35 until the review of 2026-12-04, "Increase the width of both pans slightly and keep all objects
+  // within them": with the crowns side by side, never over one another, and the coins in neat rows,
+  // Balance 2's left pan, four crowns and three coins, needs 553 units; its beam a little longer, ART.R, so
+  // the wider plates stay clear of the post)
+  // (1.65 x 1.12 until a later look on 2026-12-04, "the balance left and right plates are too big… make them
+  // small, not too much": now about a ninth narrower and a little flatter, as narrow as the widest pans
+  // allow with their coins still in neat rows beside the crowns, Balance 3's two coins side by side by its
+  // three crowns and Balance 2's three coins two and one; the beam shorter to match, ART.R)
+  const PAN = { W: 1.48, H: 1.05 };
   const ART = {
     pivot: { x: 1124.5, y: 171.5 }, // the hub's centre
-    R: 480, // pivot to each hanging point, under the rope wrapped round the beam (425, as on the sheet, until the wider pans of 2026-12-04)
+    R: 485, // pivot to each hanging point, under the rope wrapped round the beam (425, as on the sheet, until the wider pans of 2026-12-04; then 480, then 505 for the widest plates)
     hangY: 58, // ...just below the beam: the hanger's knot tucks behind it
     beam: { axisY: 167, wrapL: 139, wrapR: 869, cutL: 170, cutR: 840 }, // between the cuts it is stretched, so the wraps sit at ±R
     knot: { x: 658.5, y: 254 }, // the top of the rope hanger's knot: it hangs from the hanging point
@@ -1399,6 +1400,35 @@
   }
   // how wide such a pile is: its bottom row
   const coinPileW = (n, base, step) => (n ? (coinBase(n, base) - 1) * step + L.COIN_W : 0);
+  // Part 2's coins in neat rows, so they can be counted at a glance (review of 2026-12-04: "the coins on the
+  // right are stacked in a pyramid. Arrange them neatly so that the learner can count them easily without
+  // extra cognitive effort"): one row of up to 6; more in two rows, or three, as even as they can be, the
+  // fuller rows at the bottom (10: 5 + 5, 11: 6 + 5, 14: 5 + 5 + 4, 19: 7 + 7 + 5), each row standing on
+  // the one under it (a full row right on top of the one below, a shorter one in the dips between its
+  // coins), never more than `avail` across. per: coins in a row (a group's two rows, for one). Gives the
+  // grid's width and each coin's centre x from its middle, its bottom y (up is negative), and its row, in
+  // counting order: the bottom row first, left to right.
+  function coinRows(n, avail, per) {
+    if (!n) return { w: 0, h: 0, pos: [] };
+    const STEP = BAL.COIN_TOUCH;
+    const fits = (k) => (k - 1) * STEP + L.COIN_W <= avail;
+    if (!per) {
+      for (let r = 1; r <= 4; r++) {
+        per = Math.ceil(n / r);
+        if ((r === 1 && n > 6) || (per > 6 && r < 3)) continue;
+        if (fits(per) || r === 4) break;
+      }
+    }
+    const sizes = [];
+    for (let left = n; left > 0; left -= per) sizes.push(Math.min(per, left));
+    const pos = [];
+    let y = 0;
+    sizes.forEach((s, r) => {
+      if (r) y -= (sizes[r - 1] - s) % 2 ? Math.sqrt(STEP * STEP - (STEP / 2) * (STEP / 2)) : STEP; // (in the dips, or right on top)
+      for (let i = 0; i < s; i++) pos.push({ x: (i - (s - 1) / 2) * STEP, y, row: r });
+    });
+    return { w: (sizes[0] - 1) * STEP + L.COIN_W, h: L.COIN_W - y, pos };
+  }
   // On-pan sizes in stage pixels (for bars and crowns flying to and from the pans).
   L.PAN_BAR_PX = L.PAN_BAR_W * BAL.S;
   L.CROWN_PX = L.CROWN_W * BAL.S;
@@ -1711,7 +1741,7 @@
     }
     layout(side) {
       const items = this.items[side];
-      const pos = side === "left" ? this.layoutLeft(items) : this.layoutRight(items);
+      const pos = this.p2 ? this.layoutP2(items, side) : side === "left" ? this.layoutLeft(items) : this.layoutRight(items);
       items.forEach((it, i) => {
         const p = pos[i] || { x: 0, y: 0, z: 1 };
         it.x = p.x;
@@ -1805,6 +1835,84 @@
       // fewer than 6: one row, in the middle)
       coinPile(coins.length, 5, BAL.COIN_TOUCH).forEach((p, i) => res.set(coins[i], { x: p.x, y: p.y, z: 3 + p.row * 6 + p.i }));
       return items.map((it) => res.get(it));
+    }
+    // Part 2's pans (review of 2026-12-04: "The crowns on the left are overlapping… Arrange them neatly"; "keep
+    // all objects within them"): the crowns, or the gold bars in their places, side by side and never over
+    // one another, then the coins beside them in neat rows (coinRows), all of it in the middle of the plate,
+    // a little in from its rims. Shared into two equal groups (it.grp "a" / "b", set by js/flow.js), each
+    // group is a block of its own, its coins in two rows, the two blocks a little apart, and where each
+    // stands is kept (this.blocks) for the dashed box round it (groupBoxes).
+    layoutP2(items, side) {
+      const res = new Map();
+      const room = BAL.PLATE_ROOM - 16;
+      const CG = 4; // between two crowns
+      const GAP = 14; // between the crowns and the coins
+      const block = (list, avail, grouped) => {
+        const main = list.filter((it) => it.slot === "main");
+        const coins = list.filter((it) => it.type === "coin");
+        const mainW = main.reduce((w, m) => w + m.w, 0) + Math.max(0, main.length - 1) * CG;
+        const gap = main.length && coins.length ? GAP : 0;
+        const per = grouped && coins.length > 2 ? Math.ceil(coins.length / 2) : 0;
+        const grid = coinRows(coins.length, avail - mainW - gap, per);
+        const h = Math.max(grid.h, ...main.map((m) => m.h), 0);
+        return { main, coins, mainW, gap, grid, w: mainW + gap + grid.w, h };
+      };
+      const place = (b, x0) => {
+        let x = x0;
+        b.main.forEach((m) => {
+          res.set(m, { x: x + m.w / 2, y: 0, z: 2 });
+          x += m.w + CG;
+        });
+        const gx = x0 + b.mainW + b.gap + b.grid.w / 2;
+        b.coins.forEach((c, i) => {
+          const p = b.grid.pos[i];
+          res.set(c, { x: gx + p.x, y: p.y, z: 3 + p.row * 8 + i });
+        });
+      };
+      const grouped = items.some((it) => it.grp);
+      this.blocks = this.blocks || {};
+      if (grouped) {
+        const GRP = 40; // between the two groups
+        const A = block(items.filter((it) => it.grp !== "b"), (room - GRP) / 2, true);
+        const B = block(items.filter((it) => it.grp === "b"), (room - GRP) / 2, true);
+        const x0 = -(A.w + GRP + B.w) / 2;
+        place(A, x0);
+        place(B, x0 + A.w + GRP);
+        this.blocks[side] = [
+          { g: "a", x0, x1: x0 + A.w, h: A.h },
+          { g: "b", x0: x0 + A.w + GRP, x1: x0 + A.w + GRP + B.w, h: B.h },
+        ];
+      } else {
+        const b = block(items, room, false);
+        place(b, -b.w / 2);
+        this.blocks[side] = null;
+      }
+      return items.map((it) => res.get(it));
+    }
+    // A dashed box round each of a pan's two equal groups (as the storyboard drew them, review of
+    // 2026-12-04: "Show grouping like this"), the first group's lilac, the second's pink, a soft tint in
+    // each, behind the things in it; it pops in round them (they have glided into their groups by then).
+    // off: they go.
+    groupBoxes(side, on) {
+      const host = this.sides[side].items;
+      host.querySelectorAll(".grp-box").forEach((e) => {
+        if (on !== false) return e.remove();
+        CQ.anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: CQ.EASE.in, keep: false }).then(() => e.remove());
+      });
+      if (on === false || !this.blocks || !this.blocks[side]) return;
+      const PAD = 12;
+      this.blocks[side].forEach((bk, i) => {
+        const e = CQ.el("div", "grp-box grp-" + bk.g);
+        host.insertBefore(e, host.firstChild);
+        CQ.box(e, bk.x0 - PAD, -bk.h - PAD, bk.x1 - bk.x0 + 2 * PAD, bk.h + PAD + 6);
+        const kf = CQ.motion.reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [
+              { opacity: 0, transform: "scale(.85)" },
+              { opacity: 1, transform: "scale(1)" },
+            ];
+        CQ.anim(e, kf, { duration: 320, delay: i * 120, easing: CQ.EASE.back, keep: false });
+      });
     }
     // World position of an item's centre (follows the beam).
     itemCenter(it) {
@@ -1913,6 +2021,8 @@
     setup(cfg) {
       this.crownMass = cfg.crown;
       this.itemK = cfg.itemScale || 1;
+      this.p2 = !!cfg.pans; // (laid out by layoutP2)
+      this.blocks = {};
       // Part 2: crowns and coins on both pans, cfg.pans = { left: { crowns, coins }, right: { crowns, coins } }
       if (cfg.pans) {
         ["left", "right"].forEach((side) => this.setPan(side, CQ.panSpecs(cfg.pans[side])));
