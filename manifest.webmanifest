@@ -1,6 +1,6 @@
 {
-  "name": "Zippy's Crown Quest",
-  "short_name": "Crown Quest",
+  "name": "Zippy's Sneaky Swap",
+  "short_name": "Sneaky Swap",
   "description": "A story-led learning game about linear equations in one variable (Class 8).",
   "start_url": "./index.html",
   "scope": "./",

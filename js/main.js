@@ -16,8 +16,8 @@
   };
 
   // ------------------------------------------------------------------ the title screen
-  // The temple, with only its characters coming in, in an opening like a film (asked 2026-11-06; about 14
-  // seconds long since 2026-12-04, slowed so each thing can be followed: OPEN). Part 2's opening is a
+  // The temple, with only its characters coming in, in an opening like a film (asked 2026-11-06; about 10
+  // seconds long since 2026-12-04, slow enough that each thing can be followed: OPEN). Part 2's opening is a
   // sunrise (asked 2026-11-30: "slightly change the animation, different from part 1"): the same cast as
   // Part 1, each coming in a new way. Out of the dark the camera cranes down from the canopy as the sun comes up and its rays swing in, the doorways' fires light one after the
   // other, Zippy drops out of the leaves and catches the vine with his tail, with a bounce, the crown spins
@@ -156,41 +156,43 @@
   const SIGN_Z = 110; // the title sign stands this far in front of the wall
   // The opening: when each part of it begins (ms after it starts), and how long each move takes. Slowed
   // down (asked 2026-12-04: "the things happens in very fast ... so that user can understand what's
-  // happening"): one thing at a time, each with its own moment before the next comes in, about 14 s in
-  // all (it was 5.5 s, with Zippy, the crown, Grumble and the sign all coming in at once). A tap still
-  // skips to its end.
+  // happening"): one thing at a time, each with its own moment before the next comes in. Then a little
+  // faster again the same day ("too slow ... slightly fast ... slow but not too much slow, user can
+  // read"): still one thing at a time, in the same order, but the gaps between them shorter and each
+  // move a touch quicker, so the play button rises at about 9.3 s and it all ends at about 10 s (it was
+  // 12.9 s and 13.8 s; 5.5 s before that). A tap still skips to its end.
   const OPEN = {
-    darkFor: 1400, // the dark lifts
-    craneFor: 3600, // the camera cranes down from the canopy
-    sunFor: 2600, // the sun comes up...
-    shafts: 300, // ...and its rays swing in, one shaftGap after the other
-    shaftGap: 450,
-    shaftsFor: 2200,
-    chime: 400, // the dawn's bells
-    fires: 1000, // the small doorway's fire lights, the big one fireGap later
-    fireGap: 600,
-    fireFor: 1300,
-    zippy: 3000, // Zippy drops out of the leaves...
-    zippyFor: 1700, // ...and has caught his vine at 42% of this
-    crown: 5200, // the crown spins up in its beam of light (the beam comes beamLead before it)
-    crownFor: 1400,
-    beamLead: 400,
-    beamFor: 2400,
-    grumble: 6900, // Grumble rises, sleepily...
-    grumbleFor: 1200,
-    yawn: 8300, // ...and yawns
-    yawnFor: 1300,
-    sign: 9900, // the sign drops in on its vines...
-    signFor: 1400, // ...and lands at 42% of this
-    ribbon: 11300, // the ribbon unrolls under it
-    ribbonFor: 800,
-    words: 11800, // the subtitle comes in, a word every WORD_GAP ms
-    wordFor: 560,
-    play: 12900, // the play button rises
-    playFor: 850,
-    end: 13800, // the idle life begins
+    darkFor: 1100, // the dark lifts
+    craneFor: 2800, // the camera cranes down from the canopy
+    sunFor: 2000, // the sun comes up...
+    shafts: 250, // ...and its rays swing in, one shaftGap after the other
+    shaftGap: 350,
+    shaftsFor: 1800,
+    chime: 300, // the dawn's bells
+    fires: 800, // the small doorway's fire lights, the big one fireGap later
+    fireGap: 450,
+    fireFor: 1100,
+    zippy: 2200, // Zippy drops out of the leaves...
+    zippyFor: 1500, // ...and has caught his vine at 42% of this
+    crown: 3900, // the crown spins up in its beam of light (the beam comes beamLead before it)
+    crownFor: 1200,
+    beamLead: 350,
+    beamFor: 2000,
+    grumble: 5000, // Grumble rises, sleepily...
+    grumbleFor: 1000,
+    yawn: 6100, // ...and yawns
+    yawnFor: 1100,
+    sign: 7200, // the sign drops in on its vines...
+    signFor: 1300, // ...and lands at 42% of this
+    ribbon: 8450, // the ribbon unrolls under it
+    ribbonFor: 700,
+    words: 8850, // the subtitle comes in, a word every WORD_GAP ms
+    wordFor: 500,
+    play: 9300, // the play button rises
+    playFor: 800,
+    end: 10100, // the idle life begins
   };
-  const WORD_GAP = 260;
+  const WORD_GAP = 220;
 
   CQ.title = {
     // Only the start screen and the play button: no other words.
@@ -278,6 +280,14 @@
         const q = st(x, y);
         return `${q.x.toFixed(1)}px ${q.y.toFixed(1)}px`;
       }).join(", ")})`;
+      // The card is a 3D scene (preserve-3d): a child with no transform of its own is drawn flat into the
+      // wall, behind Zippy (his piece has a transform), whatever its place in the page, so the vine never
+      // showed over his tail (asked again 2026-12-04, the same words). It is its own plane 1 px in front
+      // of him, scaled back about the vanishing point (as the layers below are) so it sits exactly on the
+      // wall's vine.
+      const VZ = 1;
+      this.vineFront.style.transformOrigin = `${TITLE.ox}px ${TITLE.oy}px`;
+      this.vineFront.style.transform = `translateZ(${VZ}px) scale(${((TITLE.P - VZ) / TITLE.P).toFixed(6)})`;
       // the fireflies drift in the air in front of the wall, and the sign stands a little in front of it
       // (each layer drawn so that, seen through the perspective, it is exactly in place at rest)
       const layer = (cls, z) => {

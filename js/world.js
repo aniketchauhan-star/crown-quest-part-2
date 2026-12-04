@@ -468,7 +468,7 @@
       CQ.pos(this.rig, this.x, this.y);
       // his shadow on the ground (it stays put when he squashes, and narrows when he stands up)
       this.shadow = CQ.el("div", "grumble-shadow", this.rig);
-      const sw = window.SPRITES.grumble_sleep.w * this.k * 0.95; // (his sprawl on his back fills its frame)
+      const sw = window.SPRITES.grumble_sleep.w * this.k * 0.95; // (asleep, curled up in a ball, he fills his frame's width)
       const sh = sw * 0.15;
       CQ.box(this.shadow, -sw / 2, -sh * 0.5, sw, sh);
       this.squash = CQ.el("div", "grumble-squash", this.rig);
@@ -486,13 +486,15 @@
         this.tapped();
       });
     }
-    // Body centre in world coordinates (for the spotlight). Part 2's sheets (2026-12-01): asleep he lies
-    // sprawled on his back, his middle 150 sheet pixels up from his feet; standing he is 355 pixels tall.
+    // Body centre in world coordinates (for the spotlight). Asleep (his sleep sheet since 2026-12-04: curled
+    // up on his tummy like a furry ball, his chin on his paws, asked "the grumple should sleep like this")
+    // his middle is 140 sheet pixels up from his tummy; standing he is 355 pixels tall.
     center() {
-      return { x: this.x, y: this.y - (this.state === "awake" ? 180 : 150) * this.k };
+      return { x: this.x, y: this.y - (this.state === "awake" ? 180 : 140) * this.k };
     }
     // Just over his head, for his comic words and speech bubble (sheet pixels from his anchor, at his
-    // size): asleep, over his face at the right of his sprawl; awake, over his horns.
+    // size): awake, over his horns; otherwise over his face in his waking sheet (on his back), which is
+    // what shows whenever these words come (stir, tapped), never his curled-up sleep.
     head() {
       const k = this.k;
       return this.state === "awake" ? { x: this.x + 6 * k, y: this.y - 332 * k } : { x: this.x + 87 * k, y: this.y - 205 * k };
@@ -572,8 +574,9 @@
       this.snoreEnd = 0;
     }
     // Woken with a start (a near miss, a tap, a wrong swap): the sleep bubble bursts on his nose, he snorts
-    // and jerks. His waking sheet lies another way from his sleeping one (feet towards us: Part 2's sheets,
-    // 2026-12-01), so the jerk carries him from one pose to the other; its frame 1 is never shown.
+    // and jerks. His waking sheet lies another way from his sleeping one (on his back, feet towards us:
+    // Part 2's sheets, 2026-12-01; asleep he is curled up on his tummy), so the jerk carries him from one
+    // pose to the other; its frame 1 is never shown.
     jolt() {
       CQ.audio.play("grumble.snort");
       if (CQ.motion.reduced) return;

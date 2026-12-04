@@ -1,6 +1,8 @@
 <div align="center">
 
-# 👑 Zippy's Crown Quest, Part 2
+# 👑 Zippy's Sneaky Swap
+
+*Zippy's Crown Quest, Part 2*
 
 **Class 8 linear equations with the variable on both sides, on a balance scale and then with equations alone.**
 
@@ -10,7 +12,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 ![PWA](https://img.shields.io/badge/PWA-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
 
-<img src="assets/title/logo.webp" width="70%" alt="Zippy's Crown Quest title sign: a wooden board with leaves and golden lettering">
+<img src="assets/title/logo.webp" width="70%" alt="Zippy's Sneaky Swap title sign: a wooden board with leaves and golden lettering">
 
 <img src="assets/title/zippy.webp" height="150" alt="Zippy the monkey, mid-swing">
 &nbsp;&nbsp;
