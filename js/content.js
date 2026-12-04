@@ -202,7 +202,12 @@ window.CONTENT = {
    *   sides shared into two equal groups, the left pan on groupsOn and the right one on groupsRightOn;
    *   remove: taken off both pans on removeOn (otherwise once the line is said); ask: a row with a blank
    *   (□) and its Choose list (options, answer); final: that row is the answer; keepOne: once it is
-   *   answered, one group stays on each pan.
+   *   answered, one group stays on each pan. lit: what the line names in the working, lit as it is said
+   *   ([{ on, what, in }]: on = the words, what = "x", "xterm" (3x), "=", "+", "−", "brackets", "inBracket",
+   *   "bracketBy", "minusBracket", "fractions", "denominators", "decimals" or a number; in: "eq" for the
+   *   equation's row, otherwise the newest row; js/engine.js, CQ.lit). Nothing is lit all the time: x, a
+   *   sign or a number lights up only while the voice talks about it (asked 2026-12-04: "X should
+   *   highlight where we're talking about X… plus sign highlighted… equal sign highlighted").
    *   A cue (…On) is an exact piece of the line's words; the mark comes as the voice begins its last word
    *   (with no cue, or one the line doesn't have, as the voice begins the line). Each mark waits for its
    *   own words, never for the mark before it, so the row can still be being written as the pans move.
@@ -226,7 +231,7 @@ window.CONTENT = {
       n: 1, crown: 4, itemScale: 0.8, bars: [3, 4, 5], eq: "3x + 2 = x + 10",
       pans: { left: { crowns: 3, coins: 2 }, right: { crowns: 1, coins: 10 } },
       solve: [
-        { say: "b1-10", glow: { crowns: [1, 1] }, glowOn: "A crown", keep: true },
+        { say: "b1-10", glow: { crowns: [1, 1] }, glowOn: "A crown", lit: [{ on: "A crown", what: "x" }], keep: true },
         { say: "b1-11", row: "3x + 2 {{− x}} = x + 10 {{− x}}", rowOn: "remove one", remove: { crowns: [1, 1] }, removeOn: "from both" },
         { ask: "□ + 2 = 10", options: ["4x", "2x"], answer: "2x" },
         { say: "b1-12", glow: { coins: [2, 2] }, glowOn: "extra coins", keep: true },
@@ -234,7 +239,7 @@ window.CONTENT = {
         { ask: "2x = □", options: ["12", "8"], answer: "8" },
         { say: "b1-14", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "split", groups: true, groupsOn: "two equal", groupsRightOn: "equal groups" },
         { ask: "x = □", options: ["4", "8"], answer: "4", final: true, keepOne: true },
-        { say: "b1-15", glow: { crowns: [1, 0] }, glowOn: "One crown", count: { coins: [0, 4] }, countOn: "weighs 4" },
+        { say: "b1-15", glow: { crowns: [1, 0] }, glowOn: "One crown", count: { coins: [0, 4] }, countOn: "weighs 4", lit: [{ on: "One crown", what: "x" }, { on: "weighs 4", what: "4" }] },
       ],
       check: { say: "b1-16", checkOn: "Let's check", rows: ["LHS = 3 × 4 + 2 = 14", "RHS = 4 + 10 = 14"], done: "b1-17" },
       ask: "b1-18", ready: "b1-ready", tapOn: "Tap a crown", won: "b1-won", levelOn: "stays level", crownOn: "Zippy collects",
@@ -243,13 +248,13 @@ window.CONTENT = {
       n: 2, crown: 4, itemScale: 0.7, bars: [3, 4, 5], eq: "4x + 3 = 2x + 11", intro: "b2-1",
       pans: { left: { crowns: 4, coins: 3 }, right: { crowns: 2, coins: 11 } },
       solve: [
-        { say: "b2-2", glow: { crowns: [2, 2] }, glowOn: "Two crowns", row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}", rowOn: "remove these", remove: { crowns: [2, 2] }, removeOn: "these two" },
+        { say: "b2-2", glow: { crowns: [2, 2] }, glowOn: "Two crowns", lit: [{ on: "Two crowns", what: "xterm" }], row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}", rowOn: "remove these", remove: { crowns: [2, 2] }, removeOn: "these two" },
         { ask: "□ + 3 = 11", options: ["6x", "2x"], answer: "2x" },
         { say: "b2-3", glow: { coins: [3, 3] }, glowOn: "3 coins", row: "2x + 3 {{− 3}} = 11 {{− 3}}", rowOn: "from both", remove: { coins: [3, 3] }, removeOn: "both sides" },
         { ask: "2x = □", options: ["14", "8"], answer: "8" },
         { say: "b2-4", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "make two", groups: true, groupsOn: "two equal", groupsRightOn: "equal groups" },
         { ask: "x = □", options: ["4", "8"], answer: "4", final: true, keepOne: true },
-        { say: "b2-5", glow: { crowns: [1, 0] }, glowOn: "The crown", count: { coins: [0, 4] }, countOn: "weighs 4" },
+        { say: "b2-5", glow: { crowns: [1, 0] }, glowOn: "The crown", count: { coins: [0, 4] }, countOn: "weighs 4", lit: [{ on: "The crown", what: "x" }, { on: "weighs 4", what: "4" }] },
       ],
       check: { say: "b2-6", checkOn: "make sure", rows: ["LHS = 4 × 4 + 3 = 19", "RHS = 2 × 4 + 11 = 19"], done: "b2-7" },
       ask: "b2-8", ready: "b2-ready", tapOn: "tap a crown", won: "b2-won", levelOn: "fair swap", crownOn: "Zippy collects",
@@ -259,11 +264,11 @@ window.CONTENT = {
       n: 3, crown: 5, itemScale: 0.78, bars: [4, 5, 7], eq: "3x + 2 = x + 12", intro: "b3-1", eqOn: "One more crown", wrong: "b3-wrong", tryFirst: true,
       pans: { left: { crowns: 3, coins: 2 }, right: { crowns: 1, coins: 12 } },
       solve: [
-        { say: "b3-2", glow: { crowns: [1, 1] }, glowOn: "a crown", row: "3x + 2 {{− x}} = x + 12 {{− x}}", rowOn: "Remove one", remove: { crowns: [1, 1] }, removeOn: "from both" },
+        { say: "b3-2", glow: { crowns: [1, 1] }, glowOn: "a crown", lit: [{ on: "a crown", what: "x" }], row: "3x + 2 {{− x}} = x + 12 {{− x}}", rowOn: "Remove one", remove: { crowns: [1, 1] }, removeOn: "from both" },
         { ask: "□ + 2 = 12", options: ["4x", "2x"], answer: "2x" },
         { say: "b3-3", glow: { coins: [2, 2] }, glowOn: "two coins", row: "2x + 2 {{− 2}} = 12 {{− 2}}", rowOn: "on both", remove: { coins: [2, 2] }, removeOn: "both sides" },
         { ask: "2x = □", options: ["14", "10"], answer: "10" },
-        { say: "b3-4", glow: { crowns: [2, 0] }, glowOn: "Two crowns", groups: true, groupsOn: "share", groupsRightOn: "the coins" },
+        { say: "b3-4", glow: { crowns: [2, 0] }, glowOn: "Two crowns", lit: [{ on: "Two crowns", what: "xterm" }, { on: "the coins", what: "10" }], groups: true, groupsOn: "share", groupsRightOn: "the coins" },
         { say: "b3-5", row: "2x {{÷ 2}} = 10 {{÷ 2}}", rowOn: "Divide both" },
         { ask: "x = □", options: ["5", "10"], answer: "5", final: true, keepOne: true },
       ],
@@ -285,51 +290,59 @@ window.CONTENT = {
    * (introOn: the words on which the board comes, "just equations"; the balances are lit on "balances").
    * eqOn: the words of `ask` on which the equation is written, as the line names it ("another crown",
    * "brackets"…), not as the line begins (asked 2026-12-01: "show them one by one"); an exact piece of the line.
+   * askLit / a step's lit / doneLit: what the ask line, the step's line and the done line name on the board,
+   * lit as it is said, as a balance step's lit (above): x on "find x", the brackets on "brackets", the = on
+   * "Both sides equal…" (asked 2026-12-04: "X should highlight where we're talking about X… plus sign
+   * highlighted… equal sign highlighted").
    */
   equations: [
     {
       id: "Q1", intro: "q-intro", introOn: "just equations", eq: "2x + 9 = 5x + 3", ask: "q1-ask", eqOn: "another crown", choices: ["−2", "2", "4"], x: "2", wrong: "q1-wrong",
+      askLit: [{ on: "Find x", what: "x" }], doneLit: [{ on: "equal", what: "=", in: "eq" }],
       steps: [
-        { say: "q1-1", row: "2x + 9 {{− 2x}} = 5x + 3 {{− 2x}}", rowOn: "subtract 2x" },
+        { say: "q1-1", lit: [{ on: "x on both", what: "x" }], row: "2x + 9 {{− 2x}} = 5x + 3 {{− 2x}}", rowOn: "subtract 2x" },
         { ask: "9 = □", options: ["7x + 3", "3x + 3"], answer: "3x + 3" },
         { say: "q1-2", row: "9 {{− 3}} = 3x + 3 {{− 3}}", rowOn: "subtract 3" },
         { row: "6 = 3x" },
-        { say: "q1-3", row: "6 {{÷ 3}} = 3x {{÷ 3}}", rowOn: "divide both" },
+        { say: "q1-3", lit: [{ on: "Three x", what: "xterm" }], row: "6 {{÷ 3}} = 3x {{÷ 3}}", rowOn: "divide both" },
         { ask: "x = □", options: ["3", "2"], answer: "2" },
       ],
       done: "q1-done",
     },
     {
       id: "Q2", eq: "3(x + 2) = x + 1", ask: "q2-ask", eqOn: "brackets", choices: ["−5", "[[−5|2]]", "[[5|2]]"], x: "[[−5|2]]", wrong: "q2-wrong",
+      askLit: [{ on: "brackets", what: "brackets" }, { on: "find x", what: "x" }], doneLit: [{ on: "match", what: "=", in: "eq" }],
       steps: [
-        { say: "q2-1", row: "3x + 6 = x + 1", rowOn: "by 3" },
-        { say: "q2-2", row: "3x + 6 {{− x}} = x + 1 {{− x}}", rowOn: "subtract x" },
+        { say: "q2-1", lit: [{ on: "both terms", what: "inBracket" }], row: "3x + 6 = x + 1", rowOn: "by 3" },
+        { say: "q2-2", lit: [{ on: "x on both", what: "x" }], row: "3x + 6 {{− x}} = x + 1 {{− x}}", rowOn: "subtract x" },
         { ask: "□ = 1", options: ["2x + 6", "4x + 6"], answer: "2x + 6" },
         { say: "q2-3", row: "2x + 6 {{− 6}} = 1 {{− 6}}", rowOn: "subtract six" },
         { ask: "2x = □", options: ["−5", "5"], answer: "−5" },
-        { say: "q2-4", row: "2x {{÷ 2}} = −5 {{÷ 2}}", rowOn: "Divide both" },
+        { say: "q2-4", lit: [{ on: "Two x", what: "xterm" }], row: "2x {{÷ 2}} = −5 {{÷ 2}}", rowOn: "Divide both" },
         { ask: "x = □", options: ["[[−5|2]]", "[[5|2]]"], answer: "[[−5|2]]" },
       ],
       done: "q2-done",
     },
     {
       id: "Q3", eq: "5x − 2(x − 3) = x + 10", ask: "q3-ask", eqOn: "minus sign", choices: ["−2", "2", "4"], x: "2", wrong: "q3-wrong",
+      askLit: [{ on: "minus sign", what: "minusBracket" }, { on: "the bracket", what: "brackets" }], doneLit: [{ on: "equal", what: "=", in: "eq" }],
       steps: [
-        { say: "q3-wrong", row: "5x − 2x + 6 = x + 10", rowOn: "by −2" },
+        { say: "q3-wrong", lit: [{ on: "both terms", what: "inBracket" }], row: "5x − 2x + 6 = x + 10", rowOn: "by −2" },
         { ask: "□ = x + 10", options: ["3x − 6", "3x + 6"], answer: "3x + 6" },
         { say: "q3-1", row: "3x + 6 {{− x}} = x + 10 {{− x}}", rowOn: "subtract x" },
         { row: "2x + 6 = 10" },
         { say: "q3-2", row: "2x + 6 {{− 6}} = 10 {{− 6}}", rowOn: "Remove six" },
         { row: "2x = 4" },
-        { say: "q3-3", row: "2x {{÷ 2}} = 4 {{÷ 2}}", rowOn: "Divide both" },
+        { say: "q3-3", lit: [{ on: "Two x", what: "xterm" }], row: "2x {{÷ 2}} = 4 {{÷ 2}}", rowOn: "Divide both" },
         { ask: "x = □", options: ["4", "2"], answer: "2" },
       ],
       done: "q3-done",
     },
     {
       id: "Q4", eq: "[[x − 1|3]] = [[x + 3|5]]", ask: "q4-ask", eqOn: "fractions", choices: ["3", "7", "−7"], x: "7", wrong: "q4-wrong",
+      askLit: [{ on: "fractions", what: "fractions" }], doneLit: [{ on: "equal", what: "=", in: "eq" }],
       steps: [
-        { say: "q4-1", row: "15 × [[x − 1|3]] = 15 × [[x + 3|5]]", rowOn: "Multiply both" },
+        { say: "q4-1", lit: [{ on: "denominators", what: "denominators" }], row: "15 × [[x − 1|3]] = 15 × [[x + 3|5]]", rowOn: "Multiply both" },
         { ask: "□(x − 1) = 3(x + 3)", options: ["3", "5"], answer: "5" },
         { ask: "5x − 5 = □", options: ["3x + 9", "3x + 3"], answer: "3x + 9" },
         { say: "q4-2", row: "5x − 5 {{− 3x}} = 3x + 9 {{− 3x}}", rowOn: "subtract 3x" },
@@ -343,14 +356,15 @@ window.CONTENT = {
     },
     {
       id: "Q5", eq: "0.5x + 1.2 = 0.2x + 2.4", ask: "q5-ask", eqOn: "Decimals", choices: ["−4", "4", "2"], x: "4", wrong: "q5-wrong",
+      askLit: [{ on: "Decimals", what: "decimals" }], doneLit: [{ on: "equal", what: "=", in: "eq" }],
       steps: [
         { say: "q5-1", row: "10(0.5x + 1.2) = 10(0.2x + 2.4)", rowOn: "Multiply both" },
         { say: "q5-2", ask: "5x + 12 = □", options: ["0.2x + 24", "2x + 24"], answer: "2x + 24" },
         { say: "q5-3", row: "5x + 12 {{− 2x}} = 2x + 24 {{− 2x}}", rowOn: "subtract 2x" },
-        { say: "q5-4", row: "3x + 12 = 24", rowOn: "we get" },
+        { say: "q5-4", lit: [{ on: "x terms", what: "xterm" }], row: "3x + 12 = 24", rowOn: "we get" },
         { say: "q5-5", row: "3x + 12 {{− 12}} = 24 {{− 12}}", rowOn: "subtract twelve" },
         { row: "3x = 12" },
-        { say: "q5-6", row: "3x {{÷ 3}} = 12 {{÷ 3}}", rowOn: "Divide both" },
+        { say: "q5-6", lit: [{ on: "Three x", what: "xterm" }], row: "3x {{÷ 3}} = 12 {{÷ 3}}", rowOn: "Divide both" },
         { say: "q5-7", ask: "x = □", options: ["3", "4"], answer: "4" },
       ],
       done: "q5-done",

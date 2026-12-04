@@ -1339,6 +1339,25 @@ html[data-shade] .stage-edge::after {
 .nav-btn {
   min-width: 140px;
 }
+/* top right: Back and Next, the screen before and after (CQ.nav.step); the question bar ends 34 px short
+   of them (CAP_SCENE, CAP_DARK in js/ui.js) */
+.nav.nav-steps {
+  left: auto;
+  right: 36px;
+}
+.nav-step {
+  min-width: 0;
+  width: 118px;
+  border-width: 0 37px;
+  border-image-width: 0 37px;
+}
+.nav-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.nav-step:disabled:active {
+  transform: none;
+}
 /* Zippy swinging past the corner: the buttons fade back (js/ui.js, CQ.nav.dodge) */
 .nav {
   transition: opacity 0.25s ease;
@@ -2021,8 +2040,9 @@ html.reduced-motion .hand-ring.b {
    space at the balance's right, centred on the screen's middle (y 140–940, under the question bar),
    and the rows stand in the middle of it, up and down and across (asked 2026-11-25: "This equation
    should right side in middle and it should big"; the room ran from y 186 to 1066, so the rows stood
-   low, their middle at y 626). Part 2's balances carry more on their right pan (Balance 2's coins reach
-   x 1045 in this view), so the room starts at x 1094, clear of them, and ends 50 px from the edge. */
+   low, their middle at y 626). Part 2's balances carry more on their right pan (its plate, wider since
+   2026-12-04, reaches x 1050 in this view: CQ.ASIDE), so the room starts at x 1094, clear of it, and
+   ends 50 px from the edge. */
 body.solving .eq-board {
   left: 1482px;
   top: 140px;
@@ -2132,6 +2152,55 @@ body.solving .eb-row.side.faded {
   color: inherit;
   background: transparent;
   box-shadow: 0 0 0 4px transparent;
+}
+/* What the voice is naming (CQ.lit, js/engine.js; asked 2026-12-04: "X should highlight where we're
+   talking about X, and we're talking about the plus. So plus sign highlighted, and when we're talking about
+   the equal sign, so equal sign highlighted"): an x, a sign, a bracket, a number or a fraction of the maths
+   on screen (the balances' working, the equations' board, a label under a pan) turns gold in a ring, while
+   its words are said, then back to plain. One thing at a time. Each such part is a box of its own whose
+   ring takes no room (its padding given back by its margins, as .mark-new's), so nothing in its row moves
+   as it lights or goes out. */
+:is(.eq-board, .pr-work) :is(.v, .cn, .op, .br),
+.wlabel .wl-part {
+  display: inline-block;
+  line-height: 1;
+  padding: 0 4px;
+  margin: 0 -4px;
+  border-radius: 12px;
+  transition: color 0.3s ease-out, background-color 0.3s ease-out, box-shadow 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+:is(.eq-board, .pr-work) :is(.frac, .fd) {
+  border-radius: 12px;
+  transition: color 0.3s ease-out, background-color 0.3s ease-out, box-shadow 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+.said {
+  --x-ink: #ffd84d;
+  color: #ffd84d;
+  background-color: rgba(255, 216, 77, 0.16);
+  box-shadow: 0 0 0 4px rgba(255, 216, 77, 0.75);
+  text-shadow: 0 0 14px rgba(255, 216, 77, 0.55);
+  border-radius: 12px;
+}
+/* (a part lit while its row is still being written: its ring comes with its first letter, never an empty
+   box ahead of the pen: "A minus sign…" lights the − as the equation is written) */
+.writing .said:not(:has(.wch.on)) {
+  background-color: transparent;
+  box-shadow: none;
+}
+/* (a label's part on the bright scene keeps its dark outline under the glow, so it stays crisp there) */
+.wlabel .said {
+  text-shadow: var(--scene-line), 0 0 18px rgba(255, 216, 77, 0.7);
+  background-color: rgba(13, 34, 41, 0.3);
+}
+html.reduced-motion :is(.eq-board, .pr-work) :is(.v, .cn, .op, .br, .frac, .fd),
+html.reduced-motion .wlabel .wl-part {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.eq-board, .pr-work) :is(.v, .cn, .op, .br, .frac, .fd),
+  .wlabel .wl-part {
+    transition: none;
+  }
 }
 /* {{…}}, the same thing done to both sides (− 7, ÷ 2: the number boxed, its sign plain beside it, the
    two kept together in a .both span), likewise: lit while its step is talked about, plain like the rest
@@ -2430,6 +2499,18 @@ body.solving .eb-row.final {
   top: 0;
   width: 1920px;
   height: 1080px;
+}
+/* the stretch of vine in front of the curl of Zippy's tail, so the tail wraps round it (its cut:
+   js/main.js, VINE_FRONT): it comes in, a quick fade, once he hangs still */
+.t-vine-front {
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.t-vine-front.on {
+  opacity: 1;
+}
+html.reduced-motion .t-vine-front {
+  transition: none;
 }
 .t-piece {
   position: absolute;
@@ -3435,21 +3516,15 @@ html.reduced-motion *::after {
   background-color: rgba(255, 143, 128, 0.14);
 }
 
-/* ---------------------------------------------------------------- the colour link (design review, 2026-11-23) */
-/* "Colour x the same as the crown…, everywhere": on the dark maths screens (the formula screen, the check,
-   Levels 8–9's working, the activities' equations, practice and its balance) x is the crown's gold. A part
-   that is lit or coloured keeps its own colour, x too (the LHS teal, the RHS orange, a highlight, a
-   verdict). The numbers are in the text's own bright ink, like + and =. (They were the silver of the
-   review's silver coin, each number in a span.cn from js/engine.js CQ.rich; the coin went back to the old
-   gold one, and the user found the silver numbers hard to read, 2026-11-23: "this text is not looking
-   visible properly", the label activity's 4, 3 and 19 grey against the hazy blue mountains behind them.
-   No grey or silver text on the scene.) */
+/* ---------------------------------------------------------------- the colour of x
+   x is in the text's own ink, like the numbers, + and = (no grey or silver text on the scene: the user,
+   2026-11-23). From the design review of 2026-11-23 to 2026-12-04 it was the crown's gold on every dark
+   maths screen, which read as x always highlighted (asked 2026-12-04: "X is highlight in every time. So X
+   should highlight where we're talking about X"): now x, like a sign or a number, turns gold only while the
+   voice names it (.said, below). A part that is lit or coloured keeps its own colour, x too (the LHS teal,
+   the RHS orange, a highlight, a verdict). */
 .v {
   color: var(--x-ink);
-}
-.eq-board,
-.activity .pr-work {
-  --x-ink: #ffd84d;
 }
 .lit,
 .same:not(.unmark),

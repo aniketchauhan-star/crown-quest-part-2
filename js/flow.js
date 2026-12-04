@@ -104,6 +104,7 @@
     const carry = !!opts.carry;
     const finale = cp === "finale";
     CQ.gen++;
+    CQ.lit.off(); // (nothing the voice was naming stays lit into another screen)
     CQ.stopTweens();
     CQ.audio.stopSpeech();
     CQ.ui.reset({ keepSpot: opts.keepSpot, keepSoft: carry ? "activity" : null });
@@ -125,6 +126,9 @@
       [CQ.world.barLayer, "0"],
       [CQ.world.zippyLayer, "0"],
     ].forEach(([l, op]) => (l.style.opacity = finale ? op : ""));
+    // (the balance, gone from behind the equations' board (js/part2.js, newBoard), stays gone while the
+    // board is handed over; any other screen has it back)
+    if (!carry) CQ.world.root.classList.remove("eq-only");
     CQ.world.dark.style.opacity = 0;
     CQ.screen.shade("dark", false);
     CQ.Give.disable();
@@ -295,15 +299,20 @@
     if (it.type === "coin") CQ.audio.play("coin.clink", { index: i, volume: 0.5 });
     else CQ.audio.play("ui.tap", { volume: 0.4 });
   }
-  // A label built with the voice: its first words come now, the rest stands in its place unseen and comes
-  // on .more() (one label, so nothing moves as its rest comes in: as Part 1's x + 2 was built under the
-  // crown, its + 2 coming with "two coins")
-  function partLabel(make, first, rest) {
-    const e = make(`${CQ.rich(first)} <span class="wl-more">${CQ.rich(rest)}</span>`);
-    const m = e.querySelector(".wl-more");
-    CQ.hideNow(m);
+  // A label built with the voice, a part at a time (parts: "3x", "+", "2"): its first part comes now, the
+  // rest stand in their places unseen and come one by one on .more() (one label, so nothing moves as they
+  // come in: as Part 1's x + 2 was built under the crown, its + 2 coming with "two coins"). .light(i): part
+  // i lit by itself as the voice names it (CQ.lit; asked 2026-12-04: "X should highlight where we're
+  // talking about X… plus sign highlighted").
+  function partLabel(make, parts) {
+    const e = make(parts.map((p, i) => `<span class="wl-part${i ? " wl-more" : ""}">${CQ.richEq(p)}</span>`).join(" "));
+    const all = [...e.querySelectorAll(".wl-part")];
+    const rest = all.slice(1);
+    rest.forEach((m) => CQ.hideNow(m));
+    e.light = (i) => CQ.lit.on(all[i] ? [all[i]] : []);
     e.more = () => {
-      if (!m.isConnected) return;
+      const m = rest.shift();
+      if (!m || !m.isConnected) return;
       m.style.opacity = "";
       const kf = CQ.motion.reduced
         ? [{ opacity: 0 }, { opacity: 1 }]
@@ -723,6 +732,7 @@
     const g = CQ.grumble;
     const b = CQ.balance;
     CQ.ui.skip.classList.remove("hidden");
+    CQ.nav.steps.classList.add("hidden"); // (Skip stands in their corner)
     z.setVisible(false);
     CQ.world.dark.style.opacity = 0.92;
     CQ.screen.shade("dark", 2);
@@ -779,6 +789,7 @@
     CQ.bars.setVisible(false, 400);
     z.pose("idle");
     CQ.ui.skip.classList.add("hidden");
+    CQ.nav.steps.classList.remove("hidden");
   }
 
   // ------------------------------------------------------------------ PART 2: the balances (slides 5–59)
@@ -947,6 +958,9 @@
           return oneByOne(list, lightUp, list.length > 5 ? CQ.PACE.count : CQ.PACE.each);
         });
       if (st.row) beat(st.rowOn, () => R.when(eb.set(st.row)));
+      // what the line names in the working lights up as it is said (lit: x on "A crown", the answer's 4 on
+      // "weighs 4"…; in the newest row, or the equation's, in: "eq"), until the next row or the line's end
+      if (st.lit) beats.push(CQ.lit.along(text, st.lit, (w) => (w === "eq" ? eb.el.firstElementChild : eb.el.lastElementChild)));
       if (st.groups)
         beat(st.groupsOn, () => {
           b.clearGlow();
@@ -962,7 +976,10 @@
         b.clearGlow();
         await takeOff(thingsOf(st.remove));
       }
-      if (!st.keep) b.clearGlow();
+      if (!st.keep) {
+        b.clearGlow();
+        CQ.lit.off();
+      }
     }
   }
   // A pan's crowns, one after another, each making way for a gold bar of x's units (the check: x = 4 put
@@ -1175,8 +1192,8 @@
       const p = under(side);
       return worldLabel(html, p.x, p.y, cls);
     };
-    // A label in two parts, built under a pan with the voice (partLabel): "3x" then "+ 2"
-    const labelIn = (side, first, rest, cls) => partLabel((html) => labelAt(side, html, cls), first, rest);
+    // A label in parts, built under a pan with the voice (partLabel): "3x", then "+", then "2"
+    const labelIn = (side, parts, cls) => partLabel((html) => labelAt(side, html, cls), parts);
     const crownsOf = () => SIDES.reduce((a, s) => a.concat(onPan(s, "crown")), []);
     // Everything in these lines comes one by one (asked 2026-12-01: "show them one by one so that user can
     // understand everything easily"): the balance is kept in view with the rest of the scene calm behind
@@ -1211,8 +1228,10 @@
     crown0.el.classList.add("glow");
     const c0 = b.itemCenter(crown0);
     const xName = pinLabel(worldLabel(CQ.rich("x"), c0.x, c0.y + dy, "xlabel small"), crown0, dy);
+    CQ.lit.on(xName.querySelectorAll(".v")); // (x, as it is named: lit with its crown)
     await said2;
     b.clearGlow();
+    CQ.lit.off();
     removeLabel(xName);
     // "Each coin weighs 1 unit. That's our clue!": one coin pops up, "1 unit" just above it
     const coin = onPan("left", "coin").slice(-1)[0];
@@ -1243,12 +1262,15 @@
       (it) => {
         b.clearGlow();
         it.el.classList.add("glow");
-        xTags.push(tagUnder('<i class="v">x</i>', it, dyUnder, "xlabel small"));
+        const tag = tagUnder('<i class="v">x</i>', it, dyUnder, "xlabel small");
+        xTags.push(tag);
+        CQ.lit.on(tag.querySelectorAll(".v")); // (lit with its crown, the x before it back to plain)
       },
       CQ.PACE.each + 140
     );
     await said4;
     b.clearGlow();
+    CQ.lit.off(); // (the x's stay under their crowns, plain: lit only while they are talked about)
     // "Three crowns and two coins. That makes 3x + 2.": the left pan in view and nothing on it lit (its
     // name going, to make room); on "Three crowns" its crowns light up one after another, as if counted,
     // then on "two coins" its coins (the crowns going back to plain); then 3x + 2 is built under it with
@@ -1263,16 +1285,24 @@
     await R.when(untilSaid(t5, "two coins"));
     b.clearGlow();
     await oneByOne(onPan("left", "coin"), lightUp, CQ.PACE.each);
+    // (each part lit by itself as it is said, asked 2026-12-04: "3x" with its crowns, the + on "plus",
+    // the 2 with its coins; plain once the line is said)
     await R.when(untilSaid(t5, "makes 3x"));
     b.clearGlow();
     b.glowItems("left", isCrown);
-    names[0] = labelIn("left", "3x", "+ 2", "xlabel");
-    await R.when(untilSaid(t5, "3x + 2"));
+    names[0] = labelIn("left", ["3x", "+", "2"], "xlabel");
+    names[0].light(0);
+    await R.when(untilSaid(t5, "3x +"));
     b.clearGlow();
+    names[0].more();
+    names[0].light(1);
+    await R.when(untilSaid(t5, "3x + 2"));
     b.glowItems("left", isCoin);
     names[0].more();
+    names[0].light(2);
     await said5;
     b.clearGlow();
+    CQ.lit.off();
     // "On this side, one crown and ten coins make x + 10.": on "this side" the right pan lights up in its
     // side's colour (nothing came with it until 2026-12-01: "the audio will say X, then X come"); then
     // the same as on the left pan, its name going as its crown lights up on "one crown", its ten coins
@@ -1292,13 +1322,19 @@
     await R.when(untilSaid(t6, "make x"));
     b.clearGlow();
     b.glowItems("right", isCrown);
-    names[1] = labelIn("right", "x", "+ 10", "xlabel seven");
-    await R.when(untilSaid(t6, "x + 10"));
+    names[1] = labelIn("right", ["x", "+", "10"], "xlabel seven");
+    names[1].light(0);
+    await R.when(untilSaid(t6, "x +"));
     b.clearGlow();
+    names[1].more();
+    names[1].light(1);
+    await R.when(untilSaid(t6, "x + 10"));
     b.glowItems("right", isCoin);
     names[1].more();
+    names[1].light(2);
     await said6;
     b.clearGlow();
+    CQ.lit.off();
     // "Both sides have equal mass.": both pans glow on "Both sides" (nothing lit before it); on "equal"
     // their glow hands over to the level beam
     const t7 = CQ.T("b1-7");
@@ -1325,6 +1361,7 @@
     await R.when(eb.open());
     await R.when(eb.show(L.eq, { along: t8 }));
     await said8;
+    CQ.lit.off(); // (each part was lit as it was said: "3x", "+", "2", "=" on "equals"…; now all plain)
     // "So, how much does one crown weigh?": the first crown, x = ? over it
     const t9 = CQ.T("b1-9");
     const said9 = say("b1-9");

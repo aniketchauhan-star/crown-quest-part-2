@@ -67,7 +67,6 @@ equations alone.
 - **Voice-over** as Ogg Opus clips plus AAC `.m4a` copies for Apple devices
 - **WebP** images, with fonts embedded in `styles.css` so the game works offline
 - **Web app manifest** for full-screen, landscape launch from a home screen
-- **Asset tools:** Python 3 (Pillow, NumPy, SciPy), Swift (macOS), Node.js, FFmpeg and `cwebp`
 
 ## Run locally
 
@@ -106,27 +105,21 @@ crown-quest/
 │   ├── tiles.js          # the answer tiles of a Choose box
 │   ├── audio.js / voice.js / vo_lines.js   # sound, voice playback and word timings
 │   └── main.js           # loading and the animated title screen
-├── assets/               # WebP art, sound effects (audio/) and voice clips (vo/)
-├── art/                  # source pictures and recordings the tools read (the game never loads it)
-├── docs/                 # voice-over guide, all game text, art briefs
-└── tools/                # scripts that rebuild art, background, sounds, music and voice clips
+└── assets/               # WebP art, sound effects (audio/) and voice clips (vo/)
 ```
 
 All game text and numbers live in `js/content.js`, so they can be changed without touching the
 game logic. Only one of Part 2's 80 voice lines is recorded so far, in a man's real voice like all
 of Part 1; the rest are read by the device's own voice (a man's, where the device has one) until
-they are recorded (the lines to read, and how they go in: `docs/VO_PART2_LINES.txt`). For full design and build notes (screen-by-screen behaviour, editing the content,
-remaking voice lines, replacing artwork), see [docs/DESIGN-NOTES.md](docs/DESIGN-NOTES.md) and
-[docs/VOICEOVER.md](docs/VOICEOVER.md).
+they are recorded.
 
 ## Credits
 
 - Design & development: **Aniket Chauhan**, UI/UX Designer & Developer
 - Design review feedback: Karan
 - Sound effects and the jungle ambience are cut from recordings, most of them Freesound CC0
-  (public domain) clips; each source is listed in `tools/make_sounds.py`
+  (public domain) clips
 - The music and its chimes are played on the recordings of a chamber orchestra,
-  [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (CC0, public domain):
-  `tools/make_music.mjs`
+  [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (CC0, public domain)
 - Fonts: Baloo 2 (SIL Open Font License) and Swifty Math for the x, based on Latin Modern Math
   (GUST Font License, see `assets/fonts/GUST-FONT-LICENSE.txt`)

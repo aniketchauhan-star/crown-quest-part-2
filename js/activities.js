@@ -19,10 +19,15 @@
   // 1.42 then, its right pan 30 px from the screen's edge). So the view looks past the scene's right
   // edge: there the scene goes on in a mirror image (free: js/world.js, mirrorBackground), blurred and
   // dark under the maths.
-  // (the balance is drawn bigger since 2026-11-23, BAL.GROW: the view zooms in that much less and keeps the
-  // pivot where it was on the screen, so the side view looks as it did: x 1403, y 550, z 1.3 then)
-  const G = CQ.BAL.GROW;
-  const ASIDE = { x: CQ.L.BX - (CQ.L.BX - 1403) * G, y: CQ.L.PIVOT_Y - (CQ.L.PIVOT_Y - 550) * G, z: 1.3 / G, free: true };
+  // (the balance is drawn bigger since 2026-11-23, BAL.GROW, and its pans wider since 2026-12-04, BAL.REACH,
+  // so all the crowns and coins stand on the plates: the view takes in the whole balance, from one plate's
+  // far end to the other's, across x 40–1050 on the screen, where it and Balance 2's coins reached before,
+  // clear of the working's room at x 1094; its middle, from the hub's top to the base's foot, stays as high
+  // on the screen as it was, y 573. It was x 1434.8, y 566, z 1.18.)
+  const S = CQ.BAL.S;
+  const z = (1050 - 40) / (2 * CQ.BAL.REACH * S);
+  const mid = CQ.L.PIVOT_Y + ((CQ.BAL.FLOOR - CQ.BAL.HUB_R) / 2) * S; // the balance's middle, up and down
+  const ASIDE = { x: CQ.L.BX + (CQ.W / 2 - (40 + 1050) / 2) / z, y: mid + (CQ.H / 2 - 573) / z, z, free: true };
   CQ.ASIDE = ASIDE; // (js/ui.js, CQ.eqBoard.open; js/world.js, the mirrored scene past its edge)
 
   // ------------------------------------------------------------------ writing a row in
@@ -71,7 +76,10 @@
   // or, with no voice, when a voice would say it). All of it once the line has been said or has gone, or
   // after 15 s at the latest. From `at` ms; first(): as its first letter comes. Resolves when all of it is
   // in. (CQ.eqBoard.set, opts.along; asked 2026-12-01: "the audio will say X, then X come".)
-  function writeAlong(el, src, line, at, first) {
+  // light: each part is lit as the voice says it, the one before going back to plain (CQ.lit: "3x" on
+  // "3x", the + on "plus", the = on "equals"; asked 2026-12-04); the last stays lit until the caller puts
+  // it out, when the line has been said.
+  function writeAlong(el, src, line, at, first, light) {
     src = String(src);
     line = String(line);
     const chars = letters(el);
@@ -95,6 +103,10 @@
       j = p + 1;
       return wordAt(base + p);
     });
+    // (the parts of the maths each word of the line names: its letters' spans, CQ.richEq)
+    const TOK = ".v, .cn, .op, .br";
+    const partsOf = (w) => [...new Set(chars.filter((sp, i) => word[i] === w).map((sp) => sp.closest(TOK)).filter((t) => t && el.contains(t)))];
+    let litWord = -1;
     const t0 = performance.now() + (at || 0);
     return new Promise((res) => {
       let shown = 0;
@@ -108,6 +120,16 @@
           const k = now - t0 > 15000 ? Infinity : here ? CQ.caption.saidUpTo() : seen ? Infinity : -1;
           if (!shown && chars.length && word[0] <= k && first) first();
           while (shown < chars.length && word[shown] <= k) chars[shown++].classList.add("on");
+          // (the word being said now, if it is one of the row's: lit by itself; once the line has gone, all
+          // of it is written at once and nothing new is lit)
+          if (light && here && shown) {
+            const w = word[shown - 1];
+            if (w !== litWord) {
+              litWord = w;
+              const parts = partsOf(w);
+              if (parts.length) CQ.lit.on(parts);
+            }
+          }
           if (shown >= chars.length) {
             el.classList.remove("writing");
             return res();

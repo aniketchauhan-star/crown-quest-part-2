@@ -16,10 +16,10 @@
   };
 
   // ------------------------------------------------------------------ the title screen
-  // The temple, with only its characters coming in, in an opening about 5 seconds long, like a film (asked
-  // 2026-11-06). Part 2's opening is a sunrise (asked 2026-11-30: "slightly change the animation, different
-  // from part 1"): the same cast as Part 1, each coming in a new way. Out of the dark the camera cranes down
-  // from the canopy as the sun comes up and its rays swing in, the doorways' fires light one after the
+  // The temple, with only its characters coming in, in an opening like a film (asked 2026-11-06; about 14
+  // seconds long since 2026-12-04, slowed so each thing can be followed: OPEN). Part 2's opening is a
+  // sunrise (asked 2026-11-30: "slightly change the animation, different from part 1"): the same cast as
+  // Part 1, each coming in a new way. Out of the dark the camera cranes down from the canopy as the sun comes up and its rays swing in, the doorways' fires light one after the
   // other, Zippy drops out of the leaves and catches the vine with his tail, with a bounce, the crown spins
   // up in a beam of light, Grumble rises sleepily and gives a big yawn, the title sign drops in on its vines
   // and swings, the ribbon unrolls under it with the subtitle word by word, and the play button rises from
@@ -57,6 +57,18 @@
     wave: 5, // hello!
     idle: { frames: [5, 8, 6, 8, 6, 8, 6, 8], ms: [1600, 2600, 130, 2400, 120, 150, 120, 2500] }, // 5: hello! (a wave)
   };
+  // The stretch of the background's vine drawn in front of the curl of his tail (background px), so the
+  // tail wraps round it: along the vine's top edge, down the inner edge of the curl's right side (the
+  // tail's own dark line, which stays in front, so the tail keeps its outline) to the vine's lower edge,
+  // and back along that. Each edge sits half a pixel inside the vine's outline. The curl is the same in
+  // every frame of his sheet; re-measure if the background or ZIPPY.hook/curl change.
+  const VINE_FRONT = [
+    [335, 174.5], [340, 172.5], [348, 169.5], [356, 166.5], [364, 163.5], [372, 159.5], [380, 155.5], [388, 151.5],
+    [392, 149.5], [396, 147], [404, 143.5], [412, 138.5], [420, 133],
+    [420, 150], [421, 155], [421, 166], [419, 168], [417, 170], [413.5, 173], [410, 175], [407, 176.5], [404, 178],
+    [403.5, 182.5], [400, 185.5], [396, 187.5], [392, 189.5], [388, 191.5], [380, 195.5], [372, 198.5], [364, 202.5],
+    [356, 205.5], [348, 208.5], [340, 211.5], [335, 213],
+  ];
   const GRUMBLE = {
     sheet: "grumble_roar",
     k: 1,
@@ -142,26 +154,43 @@
     wink: 830, // the last glint
   };
   const SIGN_Z = 110; // the title sign stands this far in front of the wall
-  // The opening: when each part of it begins (ms after it starts), and how long the longer moves take
+  // The opening: when each part of it begins (ms after it starts), and how long each move takes. Slowed
+  // down (asked 2026-12-04: "the things happens in very fast ... so that user can understand what's
+  // happening"): one thing at a time, each with its own moment before the next comes in, about 14 s in
+  // all (it was 5.5 s, with Zippy, the crown, Grumble and the sign all coming in at once). A tap still
+  // skips to its end.
   const OPEN = {
-    craneFor: 2800, // the camera cranes down from the canopy
-    chime: 250, // the dawn's bells
-    fires: 450, // the small doorway's fire lights (the big one 260 ms later)
-    zippy: 800, // Zippy drops out of the leaves...
-    zippyFor: 1250, // ...and has caught his vine at 42% of this
-    crown: 1850, // the crown spins up in its beam of light
-    crownFor: 950,
-    grumble: 2450, // Grumble rises, sleepily...
-    yawn: 3150, // ...and yawns
-    sign: 3600, // the sign drops in on its vines...
-    signFor: 1000, // ...and lands at 42% of this
-    ribbon: 4180, // the ribbon unrolls under it
-    ribbonFor: 560,
-    words: 4560, // the subtitle comes in, a word every WORD_GAP ms
-    play: 4850, // the play button rises
-    end: 5450, // the idle life begins
+    darkFor: 1400, // the dark lifts
+    craneFor: 3600, // the camera cranes down from the canopy
+    sunFor: 2600, // the sun comes up...
+    shafts: 300, // ...and its rays swing in, one shaftGap after the other
+    shaftGap: 450,
+    shaftsFor: 2200,
+    chime: 400, // the dawn's bells
+    fires: 1000, // the small doorway's fire lights, the big one fireGap later
+    fireGap: 600,
+    fireFor: 1300,
+    zippy: 3000, // Zippy drops out of the leaves...
+    zippyFor: 1700, // ...and has caught his vine at 42% of this
+    crown: 5200, // the crown spins up in its beam of light (the beam comes beamLead before it)
+    crownFor: 1400,
+    beamLead: 400,
+    beamFor: 2400,
+    grumble: 6900, // Grumble rises, sleepily...
+    grumbleFor: 1200,
+    yawn: 8300, // ...and yawns
+    yawnFor: 1300,
+    sign: 9900, // the sign drops in on its vines...
+    signFor: 1400, // ...and lands at 42% of this
+    ribbon: 11300, // the ribbon unrolls under it
+    ribbonFor: 800,
+    words: 11800, // the subtitle comes in, a word every WORD_GAP ms
+    wordFor: 560,
+    play: 12900, // the play button rises
+    playFor: 850,
+    end: 13800, // the idle life begins
   };
-  const WORD_GAP = 120;
+  const WORD_GAP = 260;
 
   CQ.title = {
     // Only the start screen and the play button: no other words.
@@ -240,6 +269,15 @@
       this.zippy = zippy.wrap;
       this.zippySprite = zippy.sprite;
       this.cast.zippy = zippy;
+      // ...and wraps round it (asked 2026-12-04, "this tail should wrap with the bail"): a copy of the
+      // background, cut to the stretch of vine that passes the curl's left side and middle, is drawn over
+      // him, so his tail rises in front of the vine, curls over it and tucks in behind it. It shows once he
+      // hangs still (the opening's drop and bounce move his tail off the vine; finish shows it too).
+      this.vineFront = CQ.img("tPlate", "t-plate t-vine-front", this.card);
+      this.vineFront.style.clipPath = `polygon(${VINE_FRONT.map(([x, y]) => {
+        const q = st(x, y);
+        return `${q.x.toFixed(1)}px ${q.y.toFixed(1)}px`;
+      }).join(", ")})`;
       // the fireflies drift in the air in front of the wall, and the sign stands a little in front of it
       // (each layer drawn so that, seen through the perspective, it is exactly in place at rest)
       const layer = (cls, z) => {
@@ -369,7 +407,7 @@
       const T = OPEN;
       // 0 s: the dark lifts as the sun comes up, and the camera cranes down from the canopy into the temple
       sfx("title.boom", { volume: 0.55 });
-      A(this.black, [{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: "ease-out" }).then(() => this.black.classList.add("gone"));
+      A(this.black, [{ opacity: 1 }, { opacity: 0 }], { duration: T.darkFor, easing: "ease-out" }).then(() => this.black.classList.add("gone"));
       // (it starts high and close, looking a little down at the vines, and comes down to the temple; the
       // scene's top edge stays above the screen's all the way)
       A(this.cam, [
@@ -380,20 +418,20 @@
         { transform: "scale(.35)", opacity: 0 },
         { transform: "scale(1.08)", opacity: 1, offset: 0.55 },
         { transform: "scale(1)", opacity: 0.75 },
-      ], { duration: 1800, easing: CQ.EASE.out });
+      ], { duration: T.sunFor, easing: CQ.EASE.out });
       // the sun's rays swing into place
       this.shafts.forEach((s, i) =>
-        A(s, [{ transform: "rotate(-52deg)", opacity: 0 }, { transform: "rotate(-24deg)", opacity: 0.8 }], { duration: 1600, delay: 150 + i * 220, easing: CQ.EASE.out })
+        A(s, [{ transform: "rotate(-52deg)", opacity: 0 }, { transform: "rotate(-24deg)", opacity: 0.8 }], { duration: T.shaftsFor, delay: T.shafts + i * T.shaftGap, easing: CQ.EASE.out })
       );
       at(T.chime, () => sfx("focus.in", { volume: 0.8 }));
       // the doorways' fires light, the small one first
       this.fires.forEach((f, i) => {
-        const d = T.fires + i * 260;
+        const d = T.fires + i * T.fireGap;
         A(f, [
           { transform: "translate(-50%,-60%) scale(.15)", opacity: 0 },
           { transform: "translate(-50%,-66%) scale(1.6,1.85)", opacity: 1, offset: 0.35 },
           { transform: "translate(-50%,-60%) scale(1)", opacity: 0.5 },
-        ], { duration: 900, delay: d, easing: "ease-out" });
+        ], { duration: T.fireFor, delay: d, easing: "ease-out" });
         at(d, () => sfx("torch.fwoom", { volume: 0.5 + i * 0.15 }));
       });
       // Zippy drops out of the leaves (arms flung wide), catches the vine with his tail, bounces on it,
@@ -418,15 +456,18 @@
         CQ.fx.sparkle(this.fx, h.x, h.y, 6, 40);
       });
       at(T.zippy + T.zippyFor * 0.62, () => sfx("zippy.giggle", { volume: 0.8 }));
-      at(T.zippy + T.zippyFor, () => this.zippySprite.show(ZIPPY.sheet, ZIPPY.rest));
+      at(T.zippy + T.zippyFor, () => {
+        this.zippySprite.show(ZIPPY.sheet, ZIPPY.rest);
+        this.vineFront.classList.add("on"); // he hangs still: his tail wraps round the vine
+      });
       // the crown spins up in a beam of light on its pedestal
       A(this.beam, [
         { transform: "scaleY(0)", opacity: 0 },
         { transform: "scaleY(1)", opacity: 1, offset: 0.3 },
         { transform: "scaleY(1)", opacity: 0.85, offset: 0.65 },
         { transform: "scaleY(1)", opacity: 0 },
-      ], { duration: 1600, delay: T.crown - 250, easing: "ease-out" });
-      at(T.crown - 250, () => sfx("bar.merge", { volume: 0.7 }));
+      ], { duration: T.beamFor, delay: T.crown - T.beamLead, easing: "ease-out" });
+      at(T.crown - T.beamLead, () => sfx("bar.merge", { volume: 0.7 }));
       A(this.crown, crownSpin(), { duration: T.crownFor, delay: T.crown, easing: "linear" });
       at(T.crown + T.crownFor * 0.7, () => {
         const c = this.at("tCrown", 0.5, 0.55);
@@ -436,15 +477,15 @@
       });
       // Grumble rises sleepily behind the ledge (his eyes half shut), then gives a big yawn, both arms up
       // (no roar this time); the fires waver in his breath
-      A(this.grumble, [{ transform: "translateY(300px)" }, { transform: "translateY(0)" }], { duration: 800, delay: T.grumble, easing: "cubic-bezier(.25,.8,.35,1)" });
+      A(this.grumble, [{ transform: "translateY(300px)" }, { transform: "translateY(0)" }], { duration: T.grumbleFor, delay: T.grumble, easing: "cubic-bezier(.25,.8,.35,1)" });
       at(T.grumble + 40, () => sfx("grumble.mumble", { volume: 0.8 }));
-      A(this.grumble, GRUMBLE.stretch, { duration: 1000, delay: T.yawn, easing: "ease-in-out", fill: "none" }); // (fill none: it must not hide his rise while it waits)
+      A(this.grumble, GRUMBLE.stretch, { duration: T.yawnFor, delay: T.yawn, easing: "ease-in-out", fill: "none" }); // (fill none: it must not hide his rise while it waits)
       at(T.yawn - 60, () => {
         sfx("grumble.yawn", { volume: 0.85 });
         this.flare(500);
         this.grumbleSprite.show(GRUMBLE.sheet, GRUMBLE.yawn);
       });
-      at(T.yawn + 1000, () => this.grumbleSprite.show(GRUMBLE.sheet, GRUMBLE.rest));
+      at(T.yawn + T.yawnFor, () => this.grumbleSprite.show(GRUMBLE.sheet, GRUMBLE.rest));
       // the sign drops in on its vines and swings to rest, hanging from its top middle
       A(this.sign, [
         { transform: "translateY(-820px) rotate(-7deg)", easing: "cubic-bezier(.55,0,.85,.55)" }, // falling
@@ -476,7 +517,7 @@
             { transform: "translateY(.35em) scale(.4)", opacity: 0 },
             { transform: "translateY(-.08em) scale(1.14)", opacity: 1, offset: 0.6 },
             { transform: "translateY(0) scale(1)", opacity: 1 },
-          ], { duration: 420, delay: d, easing: "ease-out" });
+          ], { duration: T.wordFor, delay: d, easing: "ease-out" });
           at(d, () => sfx("thought.pop", { volume: 0.4 }));
         });
         at(T.words + this.words.length * WORD_GAP + 120, () => {
@@ -533,8 +574,8 @@
         { transform: "translateY(-30px) scale(1.08)", opacity: 1, offset: 0.55, easing: "ease-in-out" },
         { transform: "translateY(7px) scale(.97)", opacity: 1, offset: 0.78, easing: "ease-in-out" },
         { transform: "translateY(0) scale(1)", opacity: 1 },
-      ], { duration: 650, keep: false, essential: true });
-      setTimeout(() => !this.going && CQ.fx.sparkle(this.fx, PLAY_AT.x, PLAY_AT.y, 10, 130), 300);
+      ], { duration: OPEN.playFor, keep: false, essential: true });
+      setTimeout(() => !this.going && CQ.fx.sparkle(this.fx, PLAY_AT.x, PLAY_AT.y, 10, 130), OPEN.playFor * 0.45);
     },
     // The end of the opening (also straight away on a tap during it, or with Reduced motion): every
     // character in its place, the play button shown and the idle life begins. No background music on
@@ -552,6 +593,7 @@
         el && el.getAnimations().forEach((a) => !(window.CSSAnimation && a instanceof CSSAnimation) && a.cancel())
       );
       this.black.classList.add("gone");
+      this.vineFront.classList.add("on");
       this.root.classList.remove("t-opening", "t-waiting");
       this.root.classList.add("t-idle");
       this.idle();
