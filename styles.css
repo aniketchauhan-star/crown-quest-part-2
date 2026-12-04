@@ -733,9 +733,9 @@ html.lite .grumble-sprite {
   width: 0;
   height: 0;
   pointer-events: none; /* (js/world.js places it, and tips his head out about his chin) */
-}
-.peek-sprite {
-  filter: drop-shadow(0 10px 8px rgba(0, 25, 35, 0.35)); /* (as Zippy's own, .zippy-sprite) */
+  /* a light, close shadow round his head (here, not on .peek-sprite, so that it falls from the head as
+     the mask cuts it out and is not itself cut off along the mask's edge) */
+  filter: drop-shadow(0 3px 3px rgba(0, 25, 35, 0.3));
 }
 .zippy-rig {
   position: absolute;

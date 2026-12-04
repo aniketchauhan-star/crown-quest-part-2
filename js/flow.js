@@ -727,7 +727,8 @@
   }
   // The child takes `things` off their pan (review of 2026-12-04: "Remove one crown from the left side. /
   // User removes one crown. The balance tilts towards the right"; "group the three coins so they can be
-  // dragged together in a single action"): they glow, and a drag on any of them takes all of them along.
+  // dragged together in a single action"): they glow and pulse (.p2-take, p2.css; still lit as they rise
+  // away), and a drag on any of them takes all of them along.
   // Let go well away from where they stood, they rise and fade and what stays on the pan closes up; let go
   // near it, they glide back. A tap, or Enter (keyboards, screen readers), takes them off too. After a while
   // with nothing done, the hand shows the drag. Resolves once they are off (the balance is the caller's).
@@ -742,9 +743,10 @@
         let alive = true;
         let from = null;
         const at = (dx, dy) => els.forEach((e) => (e.style.translate = `${dx}px ${dy}px`));
-        const done = () => {
+        const done = (going) => {
           els.forEach((e) => {
-            e.classList.remove("p2-drag", "dragging", "glow");
+            e.classList.remove("p2-drag", "dragging");
+            if (!going) e.classList.remove("p2-take"); // (going: lit as they rise and fade, then gone)
             e.removeAttribute("role");
             e.removeAttribute("aria-label");
             e.tabIndex = -1;
@@ -759,7 +761,7 @@
         const off = async (dx, dy) => {
           if (!alive) return;
           alive = false;
-          done();
+          done(true);
           things.forEach((it) => (it.leaving = true));
           CQ.audio.play("ui.swoosh");
           await Promise.all(
@@ -771,7 +773,7 @@
           res();
         };
         els.forEach((el, i) => {
-          el.classList.add("glow", "p2-drag");
+          el.classList.add("p2-take", "p2-drag");
           el.setAttribute("role", "button");
           el.setAttribute("aria-label", name);
           el.tabIndex = i ? -1 : 0;
@@ -888,7 +890,7 @@
     return row;
   }
   // A step's drag (st.drag: { side, crowns | coins }): the line asks for it ("Remove one crown from the left
-  // side.", "Drag the two coins off the left pan."), those things glow, and once it has been said the child
+  // side.", "Drag the two coins off the left pan."), those things glow and pulse, and once it has been said the child
   // drags them off. The left pan first: the balance tips towards the right as they go, and the step's row
   // is written with its left side's mark (− x, − 2) only, the right side's held back; then the right pan's:
   // the held mark comes in on the row's right side, and the balance is level again. As in Part 1's Levels
@@ -903,8 +905,13 @@
     const things = lastOf(side, st.drag.crowns ? "crown" : "coin", st.drag.crowns || st.drag.coins);
     b.clearGlow();
     CQ.lit.off();
-    things.forEach((it) => it.el.classList.add("glow"));
-    await say(st.say, { advance: "auto", pause: 150 });
+    // they glow and pulse from the words that name them ("one crown", "two coins": st.takeOn) till they
+    // are off (asked 2026-12-04: "highlight it properly and with pulse effect… so they can understand what
+    // should be removed"; until then they glowed softly from before the line, like any lit crown)
+    const said = say(st.say, { advance: "auto", pause: 150 });
+    await R.when(untilSaid(CQ.T(st.say), st.takeOn));
+    things.forEach((it) => it.el.classList.add("p2-take"));
+    await said;
     await dragOff(things);
     b.evaluate(); // (it tips, or comes level again)
     if (side === "left" && st.row) {

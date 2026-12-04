@@ -297,21 +297,39 @@
   // monkey shouldn't come [full body from] behind the tree. Only his face tiltedly come"; from 2026-12-01
   // all of him swung out on his tail, and before that his head came out in a soft oval that showed his
   // hands blurred). A copy of his sprite sits in the background, just behind the tree, so the trunk hides
-  // him until his head comes out; a mask keeps his head and ears only (his tail above and his body and
-  // hands below are cut away, with an edge that runs along his chin), and he leans out about his chin, so
-  // his chin stays by the trunk and the top of his head tips out. He sets off from a standstill and slows
-  // to a stop (2026-12-01: "abruptness"), a little past the tilt, settling back to it.
+  // him until his head comes out; a mask keeps his whole head and both ears, with a sharp edge that runs
+  // just outside the head's own dark outline (asked 2026-12-04: "make that full face, without any
+  // blurriness and any cut things": until then an oval with a soft rim kept his head, fading his hair
+  // away where his tail rises out of it and blurring his chin), and he leans out about his chin, so his
+  // chin stays by the trunk and the top of his head tips out. He sets off from a standstill and slows to
+  // a stop (2026-12-01: "abruptness"), a little past the tilt, settling back to it.
   const PEEK = {
     frame: 7, // zippy_hold frame 7: eyes open, smiling, hands together (Part 2's sheet, 2026-12-01: "Chilling")
     face: { x: 188, y: 282 }, // his face centre in that frame (sprite pixels; frames 6 and 8 share his head)
     chin: { x: 190, y: 322 }, // he leans out about this point, under his chin (sprite pixels)
-    // the head kept (sprite pixels): an oval round his head and ears, its edge along his chin, and above
-    // it his tail fades away where it meets his hair
-    mask: { x: 178, y: 213, rx: 154, ry: 124, tail: [131, 146] },
+    // The head kept (x, y pairs, sprite pixels; frames 6, 7 and 8 alike), its edge measured off the
+    // picture's pixels. Along the top: over the line of his hair (y 142) where his tail rises out of it,
+    // up the edge of a tuft to its point (150, 128) and along its top, so the hair keeps the outline it
+    // was drawn with and nothing of the tail is left. Down the right, through nothing. Then, right to
+    // left, under his cheek and jaw (the body below is cut away), round the fur over his arm and under
+    // his far ear. Up the left, through nothing.
+    head: [
+      0, 142, 154, 142, 154, 143, 160, 143, 160, 142.5, 159, 141.5, 158, 140, 157, 138.5, 156, 137.5, 155, 135.5, 154, 134.5, 153, 133.5,
+      152, 132.5, 151, 131.5, 150, 129.5, 150, 128, 358, 128,
+      358, 301, 268.5, 301, 266, 304.3, 264, 305.3, 262, 307.3, 260, 309.3, 258, 310.3, 256, 311.3, 254, 313.3, 252, 314.3, 250, 315.3,
+      248, 316.3, 246, 317.3, 244, 318.3, 242, 317.3, 240, 318.3, 238, 319.3, 236, 320.3, 234, 322.3, 228, 323.3, 226, 324.3, 224, 324.3,
+      222, 325.3, 218, 326.3, 212, 326.3, 210, 327.3, 206, 327.3, 204, 328.3, 194, 328.3, 192, 329.3, 172, 329.3, 170, 331.3, 168, 331.3,
+      166, 330.3, 164, 329.3, 162, 328.3, 160, 328.3, 158, 327.3, 154, 327.3, 152, 328.3, 146, 328.3, 144, 327.3, 142, 326.3, 140, 326.3,
+      139.6, 324.6, 137.6, 323.6, 137.6, 322, 133.8, 322, 133.8, 324, 129.5, 324, 129.5, 322, 125.6, 320.6, 124.6, 318.6, 121.6, 316.6,
+      119.6, 314.6, 118.6, 312.6, 117.6, 310.6, 115.6, 308.6, 115.6, 306.6, 114, 305.7, 112.6, 306.6, 108.6, 308.6, 106.6, 310.6,
+      104.6, 312.6, 102.6, 314.6, 100.6, 316.6, 99.6, 318.6, 98.6, 320.6, 97.6, 322.6, 96.8, 324.6, 96.8, 327.8, 91, 328, 90.6, 334, 0, 334,
+    ],
     y: 452, // stage: his chin (his eyes are at y ~397, where the trunk is narrowest, its edge at x ~249)
     hidden: 128, // stage x of his chin with all his head behind the trunk...
-    out: 252, // ...and as he leans out: both his eyes clear of the trunk, his left cheek and ear behind it
-    tilt: 28, // degrees, the top of his head tipped out (his head leans back a little in the frame itself)
+    // ...and as he leans out: all his face clear of the trunk, only the edge of his far ear behind it, his
+    // jaw against the bark (252 and 28° until 2026-12-04, "make that full face": his near cheek was hidden)
+    out: 276,
+    tilt: 36, // degrees, the top of his head tipped out (his head leans back a little in the frame itself)
     over: 3.5, // how far past the tilt he leans before he settles (degrees)
     outMs: 900, // how long he takes to lean out...
     backMs: 560, // ...and to go back
@@ -324,18 +342,19 @@
       layer.insertBefore(this.el, before || null);
       this.sprite = new CQ.Sprite(this.el, "peek-sprite", k);
       this.sprite.show("zippy_hold", PEEK.frame);
-      const m = PEEK.mask;
-      const px = (v) => (v * k).toFixed(1) + "px";
-      const mask =
-        `linear-gradient(to bottom, transparent ${px(m.tail[0])}, #000 ${px(m.tail[1])}), ` +
-        `radial-gradient(${px(m.rx)} ${px(m.ry)} at ${px(m.x)} ${px(m.y)}, #000 92%, transparent 100%)`;
+      // the head's shape, drawn over the frame's cell as it is (sharp at any size)
+      const h = PEEK.head;
+      let d = "";
+      for (let i = 0; i < h.length; i += 2) d += (i ? "L" : "M") + h[i] + " " + h[i + 1];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.w} ${s.h}" preserveAspectRatio="none"><path d="${d}Z"/></svg>`;
+      const mask = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       Object.assign(this.sprite.el.style, {
         maskImage: mask,
         webkitMaskImage: mask,
+        maskSize: "100% 100%",
+        webkitMaskSize: "100% 100%",
         maskRepeat: "no-repeat",
         webkitMaskRepeat: "no-repeat",
-        maskComposite: "intersect", // (both: the oval, less the tail above it)
-        webkitMaskComposite: "source-in",
       });
       // the point he leans about and his face, from the box's corner (the sprite's anchor)
       this.pivot = { x: (PEEK.chin.x - s.ax) * k, y: (PEEK.chin.y - s.ay) * k };

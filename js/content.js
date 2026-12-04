@@ -233,6 +233,7 @@ window.CONTENT = {
    *   said (the review of 2026-12-04: "User removes one crown. The balance tilts…"; a group of coins goes in
    *   one drag). The left pan's first: the balance tips and the step's row is written, the − x on its left
    *   side only; then the right pan's: its − x comes on the row's right side and the balance is level again.
+   *   takeOn: the words naming them, on which they start to glow and pulse until they are off.
    *   A cue (…On) is an exact piece of the line's words.
    * check = x put back in (the review of 2026-12-04), each line its own screen: say (Balance 1, 2: the
    * balance as it began comes back, and the equation), then "Find the value of the left-hand side." with the
@@ -253,13 +254,13 @@ window.CONTENT = {
       pans: { left: { crowns: 3, coins: 2 }, right: { crowns: 1, coins: 10 } },
       solve: [
         { say: "b1-10", glow: { crowns: [1, 1] }, glowOn: "crowns", lit: [{ on: "crowns", what: "x", in: "eq" }] },
-        { say: "b1-11", drag: { side: "left", crowns: 1 }, row: "3x + 2 {{− x}} = x + 10 {{− x}}" },
-        { say: "b1-11r", drag: { side: "right", crowns: 1 } },
+        { say: "b1-11", drag: { side: "left", crowns: 1 }, takeOn: "one crown", row: "3x + 2 {{− x}} = x + 10 {{− x}}" },
+        { say: "b1-11r", drag: { side: "right", crowns: 1 }, takeOn: "one crown" },
         { say: "level-again", beamOn: "level again" },
         { ask: "□ + 2 = 10", options: ["4x", "2x"], answer: "2x" },
         { say: "b1-12", glow: { coins: [2, 0] }, glowOn: "two coins", lit: [{ on: "two coins", what: "2" }] },
-        { say: "b1-12l", drag: { side: "left", coins: 2 }, row: "2x + 2 {{− 2}} = 10 {{− 2}}" },
-        { say: "b1-12r", drag: { side: "right", coins: 2 } },
+        { say: "b1-12l", drag: { side: "left", coins: 2 }, takeOn: "two coins", row: "2x + 2 {{− 2}} = 10 {{− 2}}" },
+        { say: "b1-12r", drag: { side: "right", coins: 2 }, takeOn: "two coins" },
         { say: "level-again", beamOn: "level again" },
         { ask: "2x = □", options: ["12", "8"], answer: "8" },
         { say: "b1-14", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "Divide both", groups: true, groupsOn: "two equal", groupsRightOn: "equal groups" },
@@ -278,13 +279,13 @@ window.CONTENT = {
       pans: { left: { crowns: 4, coins: 3 }, right: { crowns: 2, coins: 11 } },
       solve: [
         { say: "b2-2", glow: { crowns: [2, 2] }, glowOn: "two crowns", lit: [{ on: "two crowns", what: "xterm", in: "eq" }] },
-        { say: "b2-2l", drag: { side: "left", crowns: 2 }, row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}" },
-        { say: "b2-2r", drag: { side: "right", crowns: 2 } },
+        { say: "b2-2l", drag: { side: "left", crowns: 2 }, takeOn: "two crowns", row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}" },
+        { say: "b2-2r", drag: { side: "right", crowns: 2 }, takeOn: "two crowns" },
         { say: "level-again", beamOn: "level again" },
         { ask: "□ + 3 = 11", options: ["6x", "2x"], answer: "2x" },
         { say: "b2-3", glow: { coins: [3, 3] }, glowOn: "three extra coins", lit: [{ on: "three extra coins", what: "3" }] },
-        { say: "b2-3l", drag: { side: "left", coins: 3 }, row: "2x + 3 {{− 3}} = 11 {{− 3}}" },
-        { say: "b2-3r", drag: { side: "right", coins: 3 } },
+        { say: "b2-3l", drag: { side: "left", coins: 3 }, takeOn: "three coins", row: "2x + 3 {{− 3}} = 11 {{− 3}}" },
+        { say: "b2-3r", drag: { side: "right", coins: 3 }, takeOn: "three coins" },
         { say: "level-again", beamOn: "level again" },
         { ask: "2x = □", options: ["14", "8"], answer: "8" },
         { say: "b2-4", glow: { crowns: [2, 0] }, glowOn: "Two crowns", count: { coins: [0, 8] }, countOn: "eight units", lit: [{ on: "Two crowns", what: "xterm" }, { on: "eight units", what: "8" }] },

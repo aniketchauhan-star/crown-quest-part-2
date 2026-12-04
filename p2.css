@@ -276,6 +276,32 @@ html.lite .p2-eq-act > .nb-dim:not(.light) {
 html.vo-on .pan-item.p2-drag {
   cursor: default;
 }
+/* What the line asks the child to take off pulses, from the words that name them ("Remove one crown…",
+   "Drag the two coins…") until they are off (asked 2026-12-04: "the coin and crown should highlight
+   properly, with pulse effect, so they can understand what should be removed"; until then a soft glow
+   like any lit crown's). Again and again they swell a little and shine brighter, then settle, in a
+   white-gold light (light only: no ring or box). They grow up from where they stand on the pan, in front
+   of their neighbours. With reduced motion: still, lit and a little bigger. */
+.pan-item.p2-take {
+  z-index: 40 !important;
+  transform-origin: 50% 100%;
+  animation: p2TakePulse 0.7s ease-in-out infinite alternate;
+}
+@keyframes p2TakePulse {
+  from {
+    scale: 1;
+    filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px rgba(255, 236, 150, 1)) drop-shadow(0 0 18px rgba(255, 200, 50, 0.8));
+  }
+  to {
+    scale: 1.22;
+    filter: brightness(1.15) drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px rgba(255, 240, 160, 1)) drop-shadow(0 0 26px rgba(255, 200, 50, 1));
+  }
+}
+html.reduced-motion .pan-item.p2-take {
+  animation: none;
+  scale: 1.12;
+  filter: brightness(1.1) drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px rgba(255, 240, 160, 1)) drop-shadow(0 0 22px rgba(255, 200, 50, 1));
+}
 
 /* ------------------------------------------------------------------ only the 4-unit bar can be given
    (review of 2026-12-04: "Fade out the gold bars labelled 3 and 5. Highlight the gold bar labelled 4") */
