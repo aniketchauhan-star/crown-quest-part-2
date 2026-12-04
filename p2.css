@@ -375,3 +375,31 @@ body.solving.eb-scene .eq-board {
 .p2-ops .nt-tile {
   cursor: grab;
 }
+
+/* ------------------------------------------------------------------ the cancelling, struck through
+   Part 1's lines through the two that cancel (its styles.css: .pr-strike, .eb-strike; asked 2026-12-04,
+   "which type of animation and transition you are using in part 1. Same use in this game"): drawn from left
+   to right through + 2 − 2, or through x + and − x, as a side's step is done (CQ.strikeCancel, js/ui.js),
+   and the struck terms fade back so what stays bright reads on. In em, so a line keeps to its terms as the
+   working is resized. */
+.pr-strike,
+.eb-strike {
+  position: absolute;
+  height: 0.08em;
+  min-height: 6px;
+  margin-top: -0.04em;
+  background: #ff7a6b;
+  border-radius: 4px;
+  transform-origin: 0 50%;
+  pointer-events: none;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+}
+.pr-row .cancelled,
+.eq-board .cancelled {
+  opacity: 0.45;
+  transition: opacity 0.4s ease;
+}
+/* (an equation's right side is struck through too: x + 10 − x) */
+.pr-row > .pr {
+  position: relative;
+}

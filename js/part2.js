@@ -99,21 +99,22 @@
       finished = true;
       ctl.done();
       tray.style.opacity = "0";
-      CQ.anim(tray, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: CQ.EASE.in, keep: false }).then(() => tray.remove());
+      CQ.anim(tray, [{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: CQ.EASE.in, keep: false }).then(() => tray.remove());
       resolve(res);
     };
     CQ.run.onCancel(() => finish({ cancelled: true })); // (a jump to another screen: the row goes with it)
-    // right: the tiles go, the box melts into its answer, and the row glides round the plain answer
+    // right: the tiles go, the box melts into its answer, and the row glides round the plain answer (Part
+    // 1's practice: the tiles fading 340 ms as they leave, then one glide)
     const settle = async () => {
       blank.classList.add("melt");
       tray.style.opacity = "0";
-      CQ.anim(tray, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: CQ.EASE.in, keep: false });
-      await CQ.sleep(320);
+      CQ.anim(tray, [{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: CQ.EASE.in, keep: false });
+      await CQ.sleep(340);
       const s = CQ.el("span", "p2-ans");
       s.innerHTML = CQ.rich(key(answer));
       const row = blank.closest(".pr-row") || blank.parentNode;
       const cells = row ? [...row.children].filter((c) => c !== blank) : [];
-      CQ.flip(cells, () => blank.replaceWith(s), 320);
+      CQ.flip(cells, () => blank.replaceWith(s), GLIDE);
       return s;
     };
     (async () => {
@@ -170,6 +171,12 @@
   const ROOM = 140 + 34;
   // ms: a light that came on a line's last words stays this long once they are said, to be seen
   const LIT_HOLD = 700;
+  // The board moves as Part 1's practice board did (js/activities.js there; asked 2026-12-04: "which type
+  // of animation and transition you are using in part 1. Same use in this game"): it grows in from 0.9 as
+  // its dark comes in, rows glide to their new places in GLIDE ms, what goes fades out in FADE ms first
+  // (ease-in, as things leave), and a step's cancelling pair is struck through (CQ.strikeCancel).
+  const GLIDE = 520;
+  const FADE = 360;
 
   function newBoard(i) {
     const wrap = CQ.el("div", "activity p2-eq-act", CQ.ui.overlay);
@@ -191,7 +198,7 @@
     // (no row of won crowns on the board: asked 2026-12-01, "no need to show the crowns on this place")
     // (no Help me button: asked 2026-12-01, "remove the help me button from entire game")
     CQ.anim(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, essential: true });
-    CQ.anim(b, [{ transform: "scale(.94)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 600, easing: CQ.EASE.out, essential: true });
+    CQ.anim(b, [{ transform: "scale(.9)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 600, easing: CQ.EASE.out, essential: true });
     CQ.audio.play("scroll.open");
     setTimeout(() => wrap.isConnected && CQ.zippy.setVisible(false), 600);
     wrap.p2 = { b, main, work, rule, room, note, size: BASE, reserve: false, cols: 1, split: 0 };
@@ -334,7 +341,7 @@
           arrange(rowsOf(), P.cols, P.split);
           keepRoom();
         },
-        460,
+        GLIDE,
         { scale: Math.abs(k - 1) > 0.01 ? k : undefined }
       );
       showRule(was);
@@ -358,7 +365,7 @@
       const cells = rows.reduce((a, r) => a.concat([...r.children]), []);
       // (back to one column: its line goes with the rows that go)
       const fading = P.cols === 2 && f.cols === 1 ? cells.concat([rule]) : cells;
-      if (cells.length) await run.when(Promise.all(fading.map((c) => CQ.anim(c, [{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: CQ.EASE.in, essential: true }))));
+      if (cells.length) await run.when(Promise.all(fading.map((c) => CQ.anim(c, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE, easing: CQ.EASE.in, essential: true }))));
       const k = P.size / f.size;
       CQ.flip(
         cellsOf().filter((c) => !rows.includes(c.parentNode)),
@@ -371,10 +378,10 @@
           arrange(rowsOf(), P.cols, P.split);
           rule.style.opacity = ""; // (unseen now, if it went; ready for the next time)
         },
-        460,
+        GLIDE,
         { scale: Math.abs(k - 1) > 0.01 ? k : undefined }
       );
-      await run.wait(460);
+      await run.wait(GLIDE);
     };
     // a row with a blank: the Choose box in its place (the tiles' strip kept under the rows for it)
     const askRow = async (text, options, answer, o) => {
@@ -417,11 +424,15 @@
       tile.setAttribute("role", "button");
       tile.setAttribute("aria-label", CQ.fmt(C().ui.dragMark, { v: CQ.speakable(mark) }));
       tile.tabIndex = 0;
-      // under the row, in the strip kept free for it, its middle under the row's =
-      const r = stageRect(row.cells[1], 0);
-      const low = Math.max(...row.cells.map((c) => stageRect(c, 0).y1));
-      tray.style.left = CQ.clamp((r.x0 + r.x1) / 2 - tray.offsetWidth / 2, 40, CQ.W - 40 - tray.offsetWidth) + "px";
-      tray.style.top = Math.min(low + 36, CQ.H - 24 - tray.offsetHeight) + "px";
+      // right under the dashed place it goes into, in the strip kept free for it (asked 2026-12-04: "the -3
+      // should… come downside of the dotted rectangle"): under the left one, then under the right one
+      const underSpot = (spot) => {
+        const s = stageRect(spot, 0);
+        const em = parseFloat(getComputedStyle(spot).fontSize) || 80;
+        tray.style.left = CQ.clamp((s.x0 + s.x1) / 2 - tray.offsetWidth / 2, 40, CQ.W - 40 - tray.offsetWidth) + "px";
+        tray.style.top = Math.min(s.y1 + em * 0.04 + 22, CQ.H - 24 - tray.offsetHeight) + "px";
+      };
+      underSpot(spots[0]);
       CQ.anim(tray, [{ opacity: 0, transform: "translateY(-24px) scale(.7)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: CQ.EASE.back, keep: false });
       CQ.audio.play("ui.pop", { volume: 0.6 });
 
@@ -532,10 +543,11 @@
       try {
         for (let k = 0; k < 2; k++) {
           if (k) {
-            // the tile is back in its place for the right side
+            // the tile comes again, now under the right side's dashed place
             at = { x: 0, y: 0 };
             tile.style.translate = "";
             tile.classList.remove("nt-lifted");
+            underSpot(spots[1]);
             tile.style.opacity = "";
             CQ.anim(tile, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 300, easing: CQ.EASE.back, keep: false });
             CQ.audio.play("ui.pop", { volume: 0.5 });
@@ -551,6 +563,9 @@
             CQ.idle.arm(nudge, first && !k ? 900 : 6000);
           }
           await run.when(waiting);
+          // (in, it strikes through what it cancels on its side, and they fade back: + 3 − 3; 2x + and
+          // − 2x. Part 1's practice and Levels 8–9, a side at a time as each one's step is done)
+          if (alive) await run.when(CQ.strikeCancel(row.cells[k ? 2 : 0], "pr-strike"));
           CQ.track("answer", { step: "drop", side: k ? "right" : "left", correct: true });
           await run.wait(250);
         }

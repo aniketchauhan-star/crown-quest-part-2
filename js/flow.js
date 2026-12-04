@@ -891,7 +891,11 @@
   // side.", "Drag the two coins off the left pan."), those things glow, and once it has been said the child
   // drags them off. The left pan first: the balance tips towards the right as they go, and the step's row
   // is written with its left side's mark (− x, − 2) only, the right side's held back; then the right pan's:
-  // the held mark comes in on the row's right side, and the balance is level again.
+  // the held mark comes in on the row's right side, and the balance is level again. As in Part 1's Levels
+  // 8–9 (asked 2026-12-04: "which type of animation and transition you are using in part 1. Same use in
+  // this game"), each side's mark, once it is in, strikes through what it cancels and they fade back
+  // (+ 2 − 2; x + and − x: CQ.eqBoard.cancel), and the held mark comes in as Part 1's did, fading in with
+  // what stands beside it gliding over to make room (CQ.eqBoard.reveal).
   async function dragStep(st) {
     const b = CQ.balance;
     const eb = CQ.eqBoard;
@@ -908,10 +912,11 @@
       const row = eb.el.lastElementChild;
       const held = row.querySelector(".eb-r .both");
       if (held) {
-        CQ.hideNow(held);
+        held.style.display = "none"; // (taking no room until it comes: reveal)
         row.held = held;
       }
       await R.when(writing);
+      await R.when(eb.cancel("left"));
       await R.wait(500);
       return;
     }
@@ -919,17 +924,8 @@
     const held = row && row.held;
     if (held) {
       row.held = null;
-      held.style.display = "inline-block";
-      held.style.opacity = "";
-      CQ.audio.play("ui.pop");
-      const kf = CQ.motion.reduced
-        ? [{ opacity: 0 }, { opacity: 1 }]
-        : [
-            { opacity: 0, transform: "scale(.4)" },
-            { opacity: 1, transform: "scale(1)" },
-          ];
-      await R.when(CQ.anim(held, kf, { duration: 380, easing: CQ.EASE.back, keep: false, essential: true }));
-      held.style.display = "";
+      await R.when(eb.reveal(".eb-r .both"));
+      await R.when(eb.cancel("right"));
     }
     await R.wait(700); // (the beam swings back to level meanwhile)
   }

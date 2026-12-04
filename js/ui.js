@@ -1742,6 +1742,74 @@
   // them, which left the rows off to one side and smaller than they had room for.
   // A row too long for the room at BASE (Part 2's 4x + 3 − 2x = 2x + 11 − 2x) is drawn smaller, down to
   // SMALL, so it never runs into the balance's right pan or off the screen's edge.
+
+  // The two that cancel on one side of a row struck through, then faded back: Part 1's cancelling (its
+  // design review of 2026-11-23, "Show the cancelling. In 'subtract 6 from both sides', animate +6 − 6
+  // cancelling (strike-through or fade)"; Part 1's practice and Levels 8–9), the same here (asked
+  // 2026-12-04: "which type of animation and transition you are using in part 1. Same use in this game").
+  // host: one side of a row (.eb-l, .eb-r; an equation's .pl, .pr), with its step's mark (.both: − 2, − x,
+  // + 5). 2x + 2 − 2: one line through + 2 − 2. x + 10 − x: a line through x + and another through − x, so
+  // what stays bright reads 10. Only a term the mark takes away whole: in 3x + 2 − x the x is 3x's (3x − x
+  // makes 2x, the child's to work out), and × and ÷ steps cancel nothing to nothing; then nothing is
+  // struck. Drawn from left to right, a moment apart, with a soft swoosh; cls: the line's class.
+  CQ.strikeCancel = async function (host, cls) {
+    const both = host && host.querySelector(".both");
+    if (!both || both.style.display === "none" || both.classList.contains("cancelled")) return;
+    const txt = (c) => (c ? c.textContent : "");
+    const part = (c) => !!c && /[\d.x]/.test(txt(c)); // (a letter of a term: 3x's 3 and x, 0.5's .)
+    const space = (c) => !!c && /\s/.test(txt(c));
+    const sign = (c) => !!c && /[+−-]/.test(txt(c));
+    const minus = (c) => /[−-]/.test(txt(c));
+    const mark = [...both.querySelectorAll(".wch")];
+    const ms = mark.find((c) => !space(c));
+    if (!sign(ms)) return;
+    const term = mark.filter(part).map(txt).join("");
+    if (!term) return;
+    // the side's own letters before its mark, and that term standing by itself in them (not part of a
+    // bigger one: the 2 of 2x, the x of 3x), the last such
+    const own = [...host.querySelectorAll(".wch")].filter((c) => !both.contains(c) && c.compareDocumentPosition(both) & Node.DOCUMENT_POSITION_FOLLOWING);
+    let at = -1;
+    for (let i = 0; i + term.length <= own.length; i++)
+      if (own.slice(i, i + term.length).map(txt).join("") === term && !part(own[i - 1]) && !part(own[i + term.length])) at = i;
+    if (at < 0) return;
+    // with the sign before it (+ 2), which must be the mark's opposite; the side's first term, with the
+    // sign after it instead (x +)
+    let a = at;
+    let z = at + term.length - 1;
+    let j = a - 1;
+    while (space(own[j])) j--;
+    if ((sign(own[j]) && minus(own[j])) === minus(ms)) return; // (− 2 − 2: they add up, they don't cancel)
+    if (sign(own[j])) a = j;
+    else {
+      j = z + 1;
+      while (space(own[j])) j++;
+      if (sign(own[j])) z = j;
+    }
+    const pair = own.slice(a, z + 1);
+    // one line when only a space stands between the term and the mark, else one each
+    const runs = own.slice(z + 1).every(space) ? [[pair[0], both]] : [[pair[0], pair[pair.length - 1]], [both, both]];
+    const k = CQ.stage.scale || 1;
+    const h = host.getBoundingClientRect();
+    const em = parseFloat(getComputedStyle(host).fontSize) || 80;
+    CQ.audio.play("ui.swoosh", { volume: 0.4 });
+    await Promise.all(
+      runs.map(([first, last], i) => {
+        const range = document.createRange();
+        range.setStartBefore(first);
+        range.setEndAfter(last);
+        const r = range.getBoundingClientRect();
+        const line = CQ.el("span", cls || "eb-strike", host);
+        // (in em: it keeps to its terms whatever size the row is drawn at, as rows come and go)
+        Object.assign(line.style, { left: ((r.left - h.left) / k - 4) / em + "em", width: (r.width / k + 8) / em + "em", top: (r.top - h.top + r.height / 2) / k / em + "em" });
+        return CQ.anim(line, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 420, delay: i * 120, easing: CQ.EASE.out });
+      })
+    );
+    // (and the mark goes back to plain, its light fading: that side's step is done)
+    pair.forEach((c) => c.classList.add("cancelled"));
+    both.classList.add("cancelled");
+    both.querySelectorAll(".same").forEach((e) => e.classList.add("unmark"));
+    await CQ.sleep(300);
+  };
   CQ.eqBoard = {
     BASE: 80,
     BIG: 150,
@@ -1989,6 +2057,30 @@
     // highlight").
     unmark() {
       this.el.querySelectorAll(".same").forEach((e) => e.classList.add("unmark"));
+    },
+    // The two that cancel on one side ("left", "right") of the last row struck through and faded back, as
+    // that side's crowns or coins come off (Part 1's Levels 8–9: CQ.strikeCancel).
+    cancel(side) {
+      const row = this.el.lastElementChild;
+      return CQ.strikeCancel(row && row.querySelector(side === "left" ? ".eb-l" : ".eb-r"), "eb-strike");
+    },
+    // Parts of the last row left out until now (display none: a side's mark, held back until its pan's
+    // things come off) come in, gently, as Part 1's did: what stands beside them glides over to make room
+    // (the left side grows to the left, its = staying under the others) and they fade in.
+    reveal(sel) {
+      const row = this.el.lastElementChild;
+      const els = row ? [...row.querySelectorAll(sel)].filter((e) => e.style.display === "none") : [];
+      if (!els.length) return Promise.resolve();
+      const parts = [...row.children];
+      const was = parts.map((e) => e.getBoundingClientRect().left);
+      els.forEach((e) => (e.style.display = ""));
+      parts.forEach((e, i) => {
+        const dx = (was[i] - e.getBoundingClientRect().left) / (CQ.stage.scale || 1);
+        if (Math.abs(dx) > 0.5) CQ.anim(e, [{ transform: `translateX(${dx}px)` }, { transform: "translateX(0px)" }], { duration: 520, easing: CQ.EASE.out, keep: false });
+      });
+      els.forEach((e) => CQ.anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: CQ.EASE.out, keep: false }));
+      CQ.audio.play("ui.pop", { volume: 0.6 });
+      return CQ.sleep(520);
     },
     hide(now) {
       // (a chapter jump: the scene, the blur and the camera are put back by the reset)
