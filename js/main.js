@@ -159,8 +159,10 @@
   // happening"): one thing at a time, each with its own moment before the next comes in. Then a little
   // faster again the same day ("too slow ... slightly fast ... slow but not too much slow, user can
   // read"): still one thing at a time, in the same order, but the gaps between them shorter and each
-  // move a touch quicker, so the play button rises at about 9.3 s and it all ends at about 10 s (it was
-  // 12.9 s and 13.8 s; 5.5 s before that). A tap still skips to its end.
+  // move a touch quicker (it ended at 13.8 s; 5.5 s before that). Then the "Part 2" ribbon was taken
+  // away (asked 2026-12-04: "remove the part 2 ribbon"; no tRibbon in IMAGES, so ribbon and words below
+  // are not used), and the play button rises as the sign settles, at about 8.6 s; it all ends at about
+  // 9.4 s. (A ribbon brought back would need play after its words again.) A tap still skips to its end.
   const OPEN = {
     darkFor: 1100, // the dark lifts
     craneFor: 2800, // the camera cranes down from the canopy
@@ -188,9 +190,9 @@
     ribbonFor: 700,
     words: 8850, // the subtitle comes in, a word every WORD_GAP ms
     wordFor: 500,
-    play: 9300, // the play button rises
+    play: 8600, // the play button rises, as the sign settles
     playFor: 800,
-    end: 10100, // the idle life begins
+    end: 9400, // the idle life begins
   };
   const WORD_GAP = 220;
 
