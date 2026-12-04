@@ -19,10 +19,15 @@
   // 1.42 then, its right pan 30 px from the screen's edge). So the view looks past the scene's right
   // edge: there the scene goes on in a mirror image (free: js/world.js, mirrorBackground), blurred and
   // dark under the maths.
-  // (the balance is drawn bigger since 2026-11-23, BAL.GROW: the view zooms in that much less and keeps the
-  // pivot where it was on the screen, so the side view looks as it did: x 1403, y 550, z 1.3 then)
-  const G = CQ.BAL.GROW;
-  const ASIDE = { x: CQ.L.BX - (CQ.L.BX - 1403) * G, y: CQ.L.PIVOT_Y - (CQ.L.PIVOT_Y - 550) * G, z: 1.3 / G, free: true };
+  // (the balance is drawn bigger since 2026-11-23, BAL.GROW, and its pans wider since 2026-12-04, BAL.REACH,
+  // so all the crowns and coins stand on the plates: the view takes in the whole balance, from one plate's
+  // far end to the other's, across x 40–1050 on the screen, where it and Balance 2's coins reached before,
+  // clear of the working's room at x 1094; its middle, from the hub's top to the base's foot, stays as high
+  // on the screen as it was, y 573. It was x 1434.8, y 566, z 1.18.)
+  const S = CQ.BAL.S;
+  const z = (1050 - 40) / (2 * CQ.BAL.REACH * S);
+  const mid = CQ.L.PIVOT_Y + ((CQ.BAL.FLOOR - CQ.BAL.HUB_R) / 2) * S; // the balance's middle, up and down
+  const ASIDE = { x: CQ.L.BX + (CQ.W / 2 - (40 + 1050) / 2) / z, y: mid + (CQ.H / 2 - 573) / z, z, free: true };
   CQ.ASIDE = ASIDE; // (js/ui.js, CQ.eqBoard.open; js/world.js, the mirrored scene past its edge)
 
   // ------------------------------------------------------------------ writing a row in

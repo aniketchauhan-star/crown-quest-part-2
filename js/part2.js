@@ -150,6 +150,11 @@
     const wrap = CQ.el("div", "activity p2-eq-act", CQ.ui.overlay);
     CQ.el("div", "nb-dim", wrap);
     CQ.soft.set("activity", []);
+    // the balance goes from behind the board as its dark comes in, and stays gone while the board is handed
+    // from one equation to the next (p2.css, #world.eq-only; js/flow.js, resetScene, brings it back for any
+    // other screen): only the faded jungle is left behind the equations (asked 2026-12-04: "remove the
+    // balance from behind and fade the background and show equations")
+    CQ.world.root.classList.add("eq-only");
     const b = CQ.el("div", "board pr-board p2-board", wrap);
     const main = CQ.el("div", "p2-main", b);
     const work = CQ.el("div", "pr-work p2-work", main);

@@ -2040,8 +2040,9 @@ html.reduced-motion .hand-ring.b {
    space at the balance's right, centred on the screen's middle (y 140–940, under the question bar),
    and the rows stand in the middle of it, up and down and across (asked 2026-11-25: "This equation
    should right side in middle and it should big"; the room ran from y 186 to 1066, so the rows stood
-   low, their middle at y 626). Part 2's balances carry more on their right pan (Balance 2's coins reach
-   x 1045 in this view), so the room starts at x 1094, clear of them, and ends 50 px from the edge. */
+   low, their middle at y 626). Part 2's balances carry more on their right pan (its plate, wider since
+   2026-12-04, reaches x 1050 in this view: CQ.ASIDE), so the room starts at x 1094, clear of it, and
+   ends 50 px from the edge. */
 body.solving .eq-board {
   left: 1482px;
   top: 140px;
@@ -2498,6 +2499,18 @@ body.solving .eb-row.final {
   top: 0;
   width: 1920px;
   height: 1080px;
+}
+/* the stretch of vine in front of the curl of Zippy's tail, so the tail wraps round it (its cut:
+   js/main.js, VINE_FRONT): it comes in, a quick fade, once he hangs still */
+.t-vine-front {
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.t-vine-front.on {
+  opacity: 1;
+}
+html.reduced-motion .t-vine-front {
+  transition: none;
 }
 .t-piece {
   position: absolute;

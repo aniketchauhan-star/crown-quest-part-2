@@ -1296,13 +1296,23 @@
   // sheet's two leaves beside the hub (balLeafL/R) are left out. Re-measure ART if the sheet is replaced.
   const GB = window.GEOM.balance;
   const ART_K = 0.795; // sheet pixels -> balance units
+  // The pans are bigger than on the sheet (asked 2026-12-04: Part 2's crowns and coins ran out past the
+  // plates' ends, "make a balance slightly big so that… bricks and coins are inside"; Balance 2's left pan,
+  // four crowns and three coins, was 449 units across on a plate 351 wide). Each plate is drawn PAN.W times
+  // as wide and PAN.H times as deep (it stays a round plate, only a little flatter), its two ropes spread
+  // to land as far out on it as on the sheet's plate (hangerCanvas), and the beam is longer (ART.R), so
+  // the plates keep about the room they had beside the post. Everything on the pans is the same size.
+  const PAN = { W: 1.35, H: 1.12 };
   const ART = {
     pivot: { x: 1124.5, y: 171.5 }, // the hub's centre
-    R: 425, // pivot to each hanging point, under the rope wrapped round the beam
+    R: 480, // pivot to each hanging point, under the rope wrapped round the beam (425, as on the sheet, until the wider pans of 2026-12-04)
     hangY: 58, // ...just below the beam: the hanger's knot tucks behind it
     beam: { axisY: 167, wrapL: 139, wrapR: 869, cutL: 170, cutR: 840 }, // between the cuts it is stretched, so the wraps sit at ±R
     knot: { x: 658.5, y: 254 }, // the top of the rope hanger's knot: it hangs from the hanging point
     ropeEnd: 682, // where the hanger's ropes end, on the plate's top
+    // the hanger's ropes, on its picture: each strand 43 px thick, its middle 0.458 px further out for each
+    // px down from the knot, -21.5 px at the knot, the strands parting 60 px below it
+    rope: { slope: 0.458, x0: -21.5, half: 21.5, part: 60 },
     plate: { x: 253, y: 434, top: 488 }, // the plate's centre, its top edge, and the line across its top (where the ropes land)
     post: { x: 1414, y: 24, at: 100 }, // the post's centre and top; its top goes `at` below the pivot, behind the hub
     base: { x: 1075, y: 432, at: 603 }, // the base's centre and top; its top goes `at` below the pivot
@@ -1316,16 +1326,24 @@
     S: 0.77,
     R: ART.R * ART_K, // pivot to each hanging point
     HANG_Y: ART.hangY * ART_K,
-    PLATE_TOP: (ART.ropeEnd - ART.knot.y - 5 - (ART.plate.top - ART.plate.y)) * ART_K, // hanging point down to the plate's top edge
+    PLATE_LINE: (ART.ropeEnd - ART.knot.y - 5) * ART_K, // hanging point down to the line across the plate's top
   };
-  // Things stand on the plate's top, a little in front of the line across it.
-  BAL.ITEMS_Y = BAL.PLATE_TOP + (ART.plate.top - ART.plate.y + 7) * ART_K;
-  BAL.PAN_BOTTOM = BAL.PLATE_TOP + IM().balPlate.h * ART_K; // hanging point down to the plate's bottom
-  // The hanger's two ropes (measured on its picture, balHanger: each strand 43 px thick, its middle
-  // 0.458 px further out for each px down from the knot, -21.5 px at the knot, the strands parting 60 px
-  // below it): a rope's middle, d below the hanging point, is ±(slope × d + x0) across from it. Labels
-  // pinned to things on a pan keep their words off them (js/flow.js, offRopes).
-  BAL.ROPE = { slope: 0.458, x0: -21.5 * ART_K, half: 21.5 * ART_K, top: 60 * ART_K };
+  // Things stand on the plate's top, a little in front of the line across it. (The plate grows about that
+  // line: it reaches a little higher behind the things on it, and further down in front.)
+  BAL.ITEMS_Y = BAL.PLATE_LINE + 7 * ART_K * PAN.H;
+  BAL.PAN_BOTTOM = BAL.PLATE_LINE + (IM().balPlate.h - (ART.plate.top - ART.plate.y)) * ART_K * PAN.H; // hanging point down to the plate's bottom
+  // The ropes spread out (hangerCanvas): below where they part, each goes SPREAD px further out for each
+  // px down, so it lands on the wider plate as far out as on the sheet's (PAN.W times as far from the middle).
+  const ropeLen = ART.ropeEnd - ART.knot.y;
+  BAL.SPREAD = ((ART.rope.slope * ropeLen + ART.rope.x0) * (PAN.W - 1)) / (ropeLen - ART.rope.part);
+  // A rope's middle, d below the hanging point (past where they part), is ±(slope × d + x0) across from it.
+  // Labels pinned to things on a pan keep their words off them (js/flow.js, offRopes).
+  BAL.ROPE = {
+    slope: ART.rope.slope + BAL.SPREAD,
+    x0: (ART.rope.x0 - BAL.SPREAD * ART.rope.part) * ART_K,
+    half: ART.rope.half * ART_K,
+    top: ART.rope.part * ART_K,
+  };
   BAL.FLOOR = (ART.base.at + IM().balBase.h) * ART_K; // pivot down to the bottom of the base
   BAL.HUB_R = (IM().balHub.w / 2) * ART_K;
   BAL.GROW = BAL.S / 0.7;
@@ -1333,7 +1351,9 @@
   // centre to centre), and a coin above sits in the dip between two below, touching both. PLATE_ROOM: how
   // far the things on a plate can spread, rim to rim.
   BAL.COIN_TOUCH = L.COIN_W - 2;
-  BAL.PLATE_ROOM = IM().balPlate.w * ART_K - 6;
+  BAL.PLATE_ROOM = IM().balPlate.w * ART_K * PAN.W - 6;
+  // pivot out to a plate's far end (the side view frames the whole balance by it: js/activities.js, CQ.ASIDE)
+  BAL.REACH = BAL.R + (IM().balPlate.w / 2) * ART_K * PAN.W;
   CQ.BAL = BAL;
 
   // A pile of n coins standing on edge, the way round things rest on one another (asked 2026-11-27: the
@@ -1395,16 +1415,17 @@
     else img.addEventListener("load", fn, { once: true });
   }
 
-  // One part at ART_K (times k): its point (ax, ay) on the sheet lands at (x, y), in balance units.
-  // turn: degrees, about that point.
+  // One part at ART_K (times k, or [across, down]: a plate, PAN): its point (ax, ay) on the sheet lands at
+  // (x, y), in balance units. turn: degrees, about that point.
   function part(key, parent, ax, ay, x, y, cls, k, turn) {
-    k = ART_K * (k || 1);
+    const kx = ART_K * (Array.isArray(k) ? k[0] : k || 1);
+    const ky = ART_K * (Array.isArray(k) ? k[1] : k || 1);
     const im = IM()[key];
     const o = GB[key];
     const e = CQ.img(key, "bal-art " + (cls || ""), parent);
-    const ox = (ax - o.x) * k;
-    const oy = (ay - o.y) * k;
-    Object.assign(e.style, { width: im.w * k + "px", height: im.h * k + "px", left: x - ox + "px", top: y - oy + "px" });
+    const ox = (ax - o.x) * kx;
+    const oy = (ay - o.y) * ky;
+    Object.assign(e.style, { width: im.w * kx + "px", height: im.h * ky + "px", left: x - ox + "px", top: y - oy + "px" });
     if (turn) {
       e.style.transformOrigin = `${ox}px ${oy}px`;
       e.style.transform = `rotate(${turn}deg)`;
@@ -1441,6 +1462,39 @@
     return c;
   }
 
+  // A pan's rope hanger, its knot at the hanging point (0, 0) and its two ropes spread out to land on the
+  // wider plate as far out as on the sheet's (BAL.SPREAD): each row of the picture below where the ropes
+  // part is drawn with its left half moved left and its right half moved right, the more the lower it is,
+  // so the ropes stay straight and as thick as they were, and the knot is just as on the sheet.
+  function hangerCanvas() {
+    const im = IM().balHanger;
+    const o = GB.balHanger;
+    const cx = Math.round(ART.knot.x - o.x); // the knot's middle, in the picture (the gap between the ropes below it)
+    const top = ART.knot.y - o.y; // the knot's top
+    const shift = (y) => BAL.SPREAD * Math.max(0, y - top - ART.rope.part); // how far out a rope goes, at row y
+    const out = Math.ceil(shift(im.h)); // ...at the ropes' ends, the most
+    const W = im.w + 2 * out;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = im.h;
+    c.className = "bal-art bal-hanger";
+    whenReady(artImage("balHanger"), () => {
+      const g = c.getContext("2d");
+      const img = artImage("balHanger");
+      for (let y = 0; y < im.h; y++) {
+        const s = shift(y);
+        if (!s) g.drawImage(img, 0, y, im.w, 1, out, y, im.w, 1); // the knot, whole
+        else {
+          g.drawImage(img, 0, y, cx, 1, out - s, y, cx, 1); // the left rope
+          g.drawImage(img, cx, y, im.w - cx, 1, out + cx + s, y, im.w - cx, 1); // the right rope
+        }
+      }
+    });
+    const k = ART_K;
+    Object.assign(c.style, { width: W * k + "px", height: im.h * k + "px", left: -(out + ART.knot.x - o.x) * k + "px", top: -top * k + "px" });
+    return c;
+  }
+
   // The parts that stay still, behind the pans: base, the leaves at the post's foot, and the post.
   function standParts(parent) {
     const A = ART;
@@ -1456,8 +1510,8 @@
   // One pan, at its hanging point (its group follows the beam): the plate, its rope hanger, and the
   // things on the plate in front of both.
   function panParts(group) {
-    part("balPlate", group, ART.plate.x, ART.plate.y, 0, BAL.PLATE_TOP, "bal-plate");
-    part("balHanger", group, ART.knot.x, ART.knot.y, 0, 0, "bal-hanger");
+    part("balPlate", group, ART.plate.x, ART.plate.top, 0, BAL.PLATE_LINE, "bal-plate", [PAN.W, PAN.H]);
+    group.appendChild(hangerCanvas());
     const items = CQ.el("div", "bal-items", group);
     CQ.pos(items, 0, BAL.ITEMS_Y);
     return items;

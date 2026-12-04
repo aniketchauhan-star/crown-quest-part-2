@@ -119,6 +119,23 @@
   display: inline-block;
 }
 
+/* ------------------------------------------------------------------ just equations: behind the board
+   No balance: it fades out as the board's dark comes in (leaving: ease-in) and stays gone while the board
+   is handed from one equation to the next (js/part2.js, newBoard; js/flow.js, resetScene), and the jungle
+   left behind is faded further back than behind Part 1's activities, so only the equations stand out
+   (asked 2026-12-04: "remove the balance from behind and fade the background and show equations"; the
+   balance stood blurred right behind the working, its pans and coins showing through the rows). */
+#world.eq-only > .balance-layer {
+  opacity: 0;
+  transition: filter 0.5s ease, z-index 0s 0.9s, opacity 0.5s ease-in;
+}
+.p2-eq-act > .nb-dim:not(.light) {
+  background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.88) 0%, rgba(5, 16, 24, 0.8) 62%, rgba(5, 16, 24, 0.68) 100%);
+}
+html.lite .p2-eq-act > .nb-dim:not(.light) {
+  background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.92) 0%, rgba(5, 16, 24, 0.88) 62%, rgba(5, 16, 24, 0.78) 100%);
+}
+
 /* ------------------------------------------------------------------ just equations: the board
    It has no panel (the working stands straight on the dimmed scene), so it takes the screen's width: x 100
    to 1820, under the question bar, over the Next button (asked 2026-12-01: "the negative space no need.

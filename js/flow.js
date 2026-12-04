@@ -126,6 +126,9 @@
       [CQ.world.barLayer, "0"],
       [CQ.world.zippyLayer, "0"],
     ].forEach(([l, op]) => (l.style.opacity = finale ? op : ""));
+    // (the balance, gone from behind the equations' board (js/part2.js, newBoard), stays gone while the
+    // board is handed over; any other screen has it back)
+    if (!carry) CQ.world.root.classList.remove("eq-only");
     CQ.world.dark.style.opacity = 0;
     CQ.screen.shade("dark", false);
     CQ.Give.disable();
