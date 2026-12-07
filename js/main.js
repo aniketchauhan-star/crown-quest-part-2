@@ -151,38 +151,42 @@
   // away (asked 2026-12-04: "remove the part 2 ribbon"; no tRibbon in IMAGES, so ribbon and words below
   // are not used), and the play button rises as the sign settles, at about 8.6 s; it all ends at about
   // 9.4 s. (A ribbon brought back would need play after its words again.) A tap still skips to its end.
+  // Then fast (asked 2026-12-07: "In the start screen, all the things should come fast, not slow. Where is
+  // button? In that I want fast"): the same things in the same order, each a little quicker and coming in
+  // as the one before is still settling, not after it; the play button rises at 2.1 s, as the sign lands,
+  // and pops up quicker; it all ends at 2.7 s.
   const OPEN = {
-    darkFor: 1100, // the dark lifts
-    craneFor: 2800, // the camera cranes down from the canopy
-    sunFor: 2000, // the sun comes up...
-    shafts: 250, // ...and its rays swing in, one shaftGap after the other
-    shaftGap: 350,
-    shaftsFor: 1800,
-    chime: 300, // the dawn's bells
-    fires: 800, // the small doorway's fire lights, the big one fireGap later
-    fireGap: 450,
-    fireFor: 1100,
-    zippy: 2200, // Zippy drops out of the leaves...
-    zippyFor: 1500, // ...and has caught his vine at 42% of this
-    crown: 3900, // the crown spins up in its beam of light (the beam comes beamLead before it)
-    crownFor: 1200,
-    beamLead: 350,
-    beamFor: 2000,
-    grumble: 5000, // Grumble rises, sleepily...
-    grumbleFor: 1000,
-    yawn: 6100, // ...and yawns
-    yawnFor: 1100,
-    sign: 7200, // the sign drops in on its vines...
-    signFor: 1300, // ...and lands at 42% of this
-    ribbon: 8450, // the ribbon unrolls under it
-    ribbonFor: 700,
-    words: 8850, // the subtitle comes in, a word every WORD_GAP ms
-    wordFor: 500,
-    play: 8600, // the play button rises, as the sign settles
-    playFor: 800,
-    end: 9400, // the idle life begins
+    darkFor: 600, // the dark lifts
+    craneFor: 1600, // the camera cranes down from the canopy
+    sunFor: 1100, // the sun comes up...
+    shafts: 120, // ...and its rays swing in, one shaftGap after the other
+    shaftGap: 180,
+    shaftsFor: 900,
+    chime: 150, // the dawn's bells
+    fires: 350, // the small doorway's fire lights, the big one fireGap later
+    fireGap: 200,
+    fireFor: 800,
+    zippy: 300, // Zippy drops out of the leaves...
+    zippyFor: 1000, // ...and has caught his vine at 42% of this
+    crown: 900, // the crown spins up in its beam of light (the beam comes beamLead before it)
+    crownFor: 800,
+    beamLead: 200,
+    beamFor: 1200,
+    grumble: 1200, // Grumble rises, sleepily...
+    grumbleFor: 650,
+    yawn: 1700, // ...and yawns
+    yawnFor: 800,
+    sign: 1600, // the sign drops in on its vines...
+    signFor: 900, // ...and lands at 42% of this
+    ribbon: 2150, // the ribbon unrolls under it
+    ribbonFor: 500,
+    words: 2350, // the subtitle comes in, a word every WORD_GAP ms
+    wordFor: 400,
+    play: 2100, // the play button rises, as the sign lands
+    playFor: 550,
+    end: 2700, // the idle life begins
   };
-  const WORD_GAP = 220;
+  const WORD_GAP = 160;
 
   CQ.title = {
     // Only the start screen and the play button: no other words.
