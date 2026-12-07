@@ -876,14 +876,15 @@
     if (at) at.replaceWith(blank);
     else row.appendChild(blank);
     CQ.fitBlank(blank, st.options);
-    // (its tiles drop out under it; where there is no room under it, they stand beside it on its own side,
-    // as on the equations' board (CQ.choose, beside), and never over the balance: within the working's room)
+    // (its tiles drop out right under it, as on the equations' board (asked 2026-12-07: "down of the dotted
+    // rectangle"; the working's rows stand in the middle of y 140–940, so there is room under the lowest
+    // box: Balance 1's x = □ ends at y 878), and never over the balance: within the working's room)
     const room = () => {
       const k = CQ.stage.scale || 1;
       const s = document.getElementById("stage").getBoundingClientRect();
       return { l: (eb.el.getBoundingClientRect().left - s.left) / k, r: CQ.W - 40 };
     };
-    await R.when(CQ.choose(blank, st.options, st.answer, { beside: row, within: room }).promise);
+    await R.when(CQ.choose(blank, st.options, st.answer, { within: room }).promise);
     row.eqText = st.ask.replace("□", st.answer);
     if (st.final) {
       // x found, the last answer of the set: praise, over a shower of confetti from the answer (the

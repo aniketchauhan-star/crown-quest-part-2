@@ -44,8 +44,7 @@
     let finished = false;
     let resolve;
     const promise = new Promise((res) => (resolve = res));
-    // the tiles' row floats in the screen's own layer, under the box (beside it, if there is no room under:
-    // place);
+    // the tiles' row floats in the screen's own layer, right under the box (place);
     // opts.within(): { l, r }, stage px, the strip it keeps inside (the column of an equation's working
     // its box is in, when the working stands in two: never over the other column's rows)
     const tray = CQ.el("div", "p2-tiles", CQ.ui.layer);
@@ -58,41 +57,19 @@
       const lim = (opts.within && opts.within()) || { l: 40, r: CQ.W - 40 };
       const lo = Math.max(40, lim.l);
       const hi = Math.min(CQ.W - 40, lim.r);
-      // The tiles stay by their box, never across the equation from it (asked 2026-12-04, of 12 and 6 at
-      // the far right of □ = 3x, its box at the row's left: "These two 12 and 6 drag things should come
-      // left of the question mark. Please do wherever this type of things come up"). In turn, the first
-      // that has room: (1) under the box, a drop-down from it; (2) with opts.beside (the box's row), beside
-      // it on its own side of the row's =, level with it: a box in the left side (□ = 3x) has them just at
-      // its left, one in the right side (x = □) just at the row's right; (3) under it, closer (its little
-      // arrow fades as they come); (4) beside it on the row's other side; (5) over it. Beside the row they
-      // stand level with the box but never higher than its row, so never over the rows above it.
+      // The tiles drop out under their box, a drop-down from it, never beside it (asked 2026-12-07, of 12
+      // and 6 standing at the left of □ = 3x: "This yellow drag part [should be] down of the dotted
+      // rectangle part. So please do this where this type of things come"; from 2026-12-04, a box with
+      // no room under it had them beside it, after "These two 12 and 6 drag things should come left of the
+      // question mark", of 12 and 6 at the far right of its row). The equations' board keeps a strip free for
+      // them under the rows while a box is open (askRow, ROOM; the balances' working has room under its rows:
+      // js/flow.js, askOnBoard), so they stand 40 px under the box, as the mark's tile stands under its dashed place (dropBoth); closer if the
+      // screen's foot comes first (the box's little arrow fades as they come), and over the box only if
+      // there were no room under it at all.
       const bottom = CQ.H - 24;
-      const underX = CQ.clamp((a.x + z.x) / 2 - w / 2, lo, Math.max(lo, hi - w));
-      const at = (x, y) => {
-        tray.style.left = x + "px";
-        tray.style.top = y + "px";
-      };
       const gap = Math.min(40, bottom - h - z.y); // (the room there is under the box, 40 at most)
-      if (gap >= 40) return at(underX, z.y + 40);
-      const row = opts.beside;
-      if (row && row.isConnected) {
-        // (the row's own box takes no room, its cells being the working's grid's: the cells' edges)
-        const cells = [...row.children].map((c) => c.getBoundingClientRect()).filter((c) => c.width);
-        const left = CQ.stage.toStage(Math.min(r.left, ...cells.map((c) => c.left)), r.top).x;
-        const right = CQ.stage.toStage(Math.max(r.right, ...cells.map((c) => c.right)), r.bottom).x;
-        const rowTop = CQ.stage.toStage(r.left, Math.min(r.top, ...cells.map((c) => c.top))).y;
-        const level = CQ.clamp(Math.max((a.y + z.y) / 2 - h / 2, rowTop), 140, bottom - h);
-        const GAP = 56;
-        const sides = [
-          { x: left - GAP - w, ok: left - GAP - w >= lo },
-          { x: right + GAP, ok: right + GAP + w <= hi },
-        ];
-        if (!blank.closest(".pl, .eb-l")) sides.reverse(); // (its own side first)
-        if (sides[0].ok) return at(sides[0].x, level);
-        if (gap >= 14) return at(underX, z.y + gap);
-        if (sides[1].ok) return at(sides[1].x, level);
-      } else if (gap >= 14) return at(underX, z.y + gap);
-      at(underX, a.y - 30 - h);
+      tray.style.left = CQ.clamp((a.x + z.x) / 2 - w / 2, lo, Math.max(lo, hi - w)) + "px";
+      tray.style.top = (gap >= 14 ? z.y + gap : a.y - 30 - h) + "px";
     };
     const ctl = CQ.numberTiles(tray, blank, options, {
       label: C().ui.answers,
@@ -188,10 +165,13 @@
   // A long working (an equation worked through: 7 to 10 rows) goes on in a second column at the first's
   // right (see arrange, below) when that lets it be drawn at least this many times bigger
   const TWO = 1.12;
-  // While a Choose box is open or still to come, a strip under the rows is kept free for its answer tiles
-  // (p2.css, .p2-room, and the main column's gap over it): they drop out of the box into it, never onto
-  // the rows.
-  const ROOM = 140 + 34;
+  // While a Choose box is open (askRow), or a mark's tile waits to be dragged in (dropBoth), a strip under
+  // the rows is kept free for the tiles (p2.css, .p2-room, and the main column's gap over it): they drop
+  // out under the box into it, and on into the board's foot (the Next button's room, empty meanwhile),
+  // never onto the rows. Only as tall as that needs (asked 2026-12-07: the tiles under the box), so the
+  // rows lose little of their size: measured on Q1 to Q5 worked through, the lowest Choose box ends at
+  // y 843 and its tiles at 1002, the lowest mark's tile at 1017 (the screen's foot, CQ.H − 24: 1056).
+  const ROOM = 30 + 34;
   // ms: a light that came on a line's last words stays this long once they are said, to be seen
   const LIT_HOLD = 700;
   // The board moves as Part 1's practice board did (js/activities.js there; asked 2026-12-04: "which type
@@ -406,18 +386,18 @@
       );
       await run.wait(GLIDE);
     };
-    // a row with a blank: the Choose box in its place (the tiles' strip kept under the rows for it)
+    // a row with a blank: the Choose box in its place, the tiles' strip kept under the rows for it (ROOM),
+    // so its tiles drop out right under it (asked 2026-12-07); the strip goes with the next row's glide
+    // once it is answered (P.reserve set back by the caller)
     const askRow = async (text, options, answer, o) => {
-      // (no strip kept free under the rows for the tiles any more: the rows, in one column, are drawn as
-      // big as the whole board lets them, and the tiles drop out under the box where there is room, or
-      // beside its row: CQ.choose, beside)
+      P.reserve = true;
       const row = await addRow(text, (o && o.cls) || "", options);
       const slot = row.querySelector(".p2-slot");
       const blank = CQ.chooseBlank();
       if (slot) slot.replaceWith(blank);
       CQ.fitBlank(blank, options); // (as wide as its answers: "The size of this should be acc to option size")
       CQ.anim(blank, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 280, easing: CQ.EASE.back, keep: false });
-      const ch = CQ.choose(blank, options, answer, Object.assign({ within: () => columnOf(row), beside: row }, o));
+      const ch = CQ.choose(blank, options, answer, Object.assign({ within: () => columnOf(row) }, o));
       ch.row = row;
       return ch;
     };
@@ -637,6 +617,7 @@
     eqRow.classList.remove("hero");
     const first = worked ? null : await askRow("x = □", p.choices, p.x, { once: true });
     const res = worked ? { ok: false } : await run.when(first.promise);
+    P.reserve = false; // (the tiles' strip goes with the next glide)
     let xRow = first && first.row;
     if (res.ok) {
       xRow.classList.add("final");
@@ -672,6 +653,7 @@
           const isX = /^x = □$/.test(st.ask);
           const ch = await askRow(st.ask, st.options, st.answer);
           await run.when(ch.promise);
+          P.reserve = false; // (its strip goes with the next row's glide; a both-sides step keeps it on)
           if (isX || last) {
             ch.row.classList.add("final");
             xRow = ch.row;

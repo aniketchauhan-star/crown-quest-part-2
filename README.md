@@ -41,9 +41,9 @@ equations alone.
 - **A balance that really weighs things.** Pans tip by the mass on them. The child drags the same
   crowns or coins off one pan (the balance tips) and then the other (it is level again), and each step
   is written beside the balance as it happens; the crowns and coins stand in neat rows, easy to count
-- **Choose boxes.** A blank in the working is a box: tapped, its answers drop out as golden tiles,
-  and the child drags (or taps) one in. Wrong answers shake and are struck out; after two misses
-  the right one glows
+- **Choose boxes.** A blank in the working is a box: tapped, its answers drop out under it as
+  golden tiles, and the child drags (or taps) one in. Wrong answers shake and are struck out; after
+  two misses the right one glows
 - **The same to both sides, by hand.** In the equations, a step done to both sides (− 2x, ÷ 3, 15 ×)
   is a golden tile: the child drags it into the left side, then into the right side, as the crowns
   and coins are dragged off the left pan, then the right one, on the balances

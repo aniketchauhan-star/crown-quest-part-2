@@ -181,11 +181,12 @@ html.lite .p2-eq-act > .nb-dim:not(.light) {
   background: rgba(255, 250, 240, 0.32);
   box-shadow: 0 0 0 2px rgba(3, 14, 20, 0.25);
 }
-/* the strip kept free under the rows for a Choose box's answer tiles while an equation is worked through
-   (js/part2.js, ROOM: this and the column's gap over it) */
+/* the strip kept free under the rows for the tiles while a Choose box is open or a mark waits to be
+   dragged in (js/part2.js, ROOM: this and the column's gap over it; the tiles go on under it, into the
+   board's foot) */
 .p2-room {
   flex: none;
-  height: 140px;
+  height: 30px;
 }
 /* a blank in a row, before its Choose box takes its place: the box's own width, so the row is measured
    as wide as it will be */
