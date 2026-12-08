@@ -372,7 +372,7 @@
     progress(p) {
       if (!this.root) return;
       if (!this.bar) this.bar = CQ.el("div", "title-load", this.root, '<div class="tl-fill"></div>');
-      this.bar.firstChild.style.width = Math.round(p * 100) + "%";
+      this.bar.firstChild.style.transform = "scaleX(" + Math.min(1, Math.max(0, p)) + ")"; // (it grows from its left end: a transform, not a width)
       this.bar.classList.toggle("done", p >= 1);
     },
     // Stage points for the effects: on a character (fx, fy: 0..1 across and down it)
@@ -905,7 +905,7 @@
       Object.values(window.IMAGES).map((i) => i.src),
       Object.values(window.SPRITES).map((s) => s.src)
     ).filter((u, i, all) => !first.includes(u) && all.indexOf(u) === i);
-    await CQ.preload(first, (p) => (fill.style.width = Math.round(p * 100) + "%"));
+    await CQ.preload(first, (p) => (fill.style.transform = "scaleX(" + Math.min(1, Math.max(0, p)) + ")"));
     try {
       if (document.fonts && document.fonts.load)
         await Promise.race([

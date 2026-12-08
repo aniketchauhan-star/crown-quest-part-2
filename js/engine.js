@@ -562,7 +562,9 @@
     const o = Object.assign({ duration: 400, easing: "ease", fill: "both" }, opts || {});
     const keep = o.keep !== false;
     delete o.keep;
-    if (CQ.motion.reduced && o.duration > 300 && !o.essential) o.duration = Math.max(200, o.duration * 0.6);
+    // reduced motion: everything shorter, what the story needs too ("essential": a flight, a burst), just
+    // less so (QA of 2026-12-08)
+    if (CQ.motion.reduced && o.duration > 300) o.duration = Math.max(200, o.duration * (o.essential ? 0.75 : 0.6));
     delete o.essential;
     let a;
     try {
@@ -633,9 +635,13 @@
     // a bar's number can grow or shrink on the way (bars on the pans and in Zippy's hands have their
     // own number sizes): numFrom / numTo in px at the flyer's own size
     const num = (opts.numFrom || opts.numTo) && el.querySelector(".num");
+    // (by its scale, a transform, not its font size: QA of 2026-12-08)
     if (num) {
-      const own = parseFloat(getComputedStyle(num).fontSize);
-      num.animate([{ fontSize: (opts.numFrom || own) + "px" }, { fontSize: (opts.numTo || own) + "px" }], { duration: dur, easing: "ease-in-out", fill: "forwards" });
+      const own = parseFloat(getComputedStyle(num).fontSize) || 1;
+      const s0 = (opts.numFrom || own) / own;
+      const s1 = (opts.numTo || own) / own;
+      const at = (k) => `translate(-50%, -50%) scale(${k})`; // (about its middle, where it is pinned: styles.css, .gbar .num)
+      num.animate([{ transform: at(s0) }, { transform: at(s1) }], { duration: dur, easing: "ease-in-out", fill: "forwards" });
     }
     return CQ.anim(el, kf, { duration: dur, easing: "linear", essential: true }).then(() => {
       if (opts.remove !== false) el.remove();

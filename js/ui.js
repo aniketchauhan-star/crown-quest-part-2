@@ -1208,8 +1208,9 @@
         true
       );
     },
+    // (by translate, a transform: the hand moves without left or top)
     placeAt(p) {
-      CQ.pos(this.el, p.x - this.tip.x, p.y - this.tip.y);
+      this.el.style.translate = `${p.x - this.tip.x}px ${p.y - this.tip.y}px`;
     },
     // A gesture shows the child's turn, so it waits until no line is being said (CQ.turn: asked 2026-11-26,
     // "make sure the things will happen when the voice end then user can do interaction"), then a short
@@ -1255,7 +1256,8 @@
         const c = opts.carry ? opts.carry() : null;
         if (c) {
           this.el.parentNode.insertBefore(c, this.el); // under the hand
-          CQ.pos(c, from.x + off.x, from.y + off.y);
+          CQ.pos(c, 0, 0); // (and moved with it by translate)
+          c.style.translate = `${from.x + off.x}px ${from.y + off.y}px`;
           this.carry = c;
           CQ.anim(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, keep: false, essential: true });
         }
@@ -1266,7 +1268,7 @@
           if (!alive()) return;
           this.placeAt(to);
           if (c) {
-            CQ.pos(c, to.x + off.x, to.y + off.y);
+            c.style.translate = `${to.x + off.x}px ${to.y + off.y}px`;
             c.firstChild.style.transform = `translate(-50%,-50%) scale(${s1})`;
           }
           await CQ.sleep(1300);
@@ -1280,7 +1282,7 @@
               const p = { x: CQ.lerp(from.x, to.x, k), y: CQ.lerp(from.y, to.y, k) };
               this.placeAt(p);
               if (c) {
-                CQ.pos(c, p.x + off.x, p.y + off.y);
+                c.style.translate = `${p.x + off.x}px ${p.y + off.y}px`;
                 c.firstChild.style.transform = `translate(-50%,-50%) scale(${CQ.lerp(1, s1, k)})`;
               }
             },
@@ -1512,6 +1514,19 @@
       document.documentElement.classList.toggle("reduced-motion", CQ.motion.reduced);
     },
   };
+  // The device's own reduced-motion setting, changed while the game is open, is followed at once (unless
+  // the pause menu's switch was set: that one wins).
+  (function () {
+    const mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!mq) return;
+    const follow = () => {
+      if (CQ.settings.data.reducedMotion != null) return;
+      CQ.motion.reduced = mq.matches;
+      document.documentElement.classList.toggle("reduced-motion", CQ.motion.reduced);
+    };
+    if (mq.addEventListener) mq.addEventListener("change", follow);
+    else if (mq.addListener) mq.addListener(follow);
+  })();
   CQ.menu = {
     build(modal) {
       const c = C().ui;

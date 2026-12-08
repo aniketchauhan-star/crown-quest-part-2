@@ -909,45 +909,83 @@ html.lite .grumble-sprite {
 .pan-item.crown {
   filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.3));
 }
+/* The light round a lit thing (QA of 2026-12-08: only transform and opacity move, never a filter): a
+   layer behind its content, its own picture (background: inherit) with the light round it as a still
+   drop-shadow (--glow, each kind's below), breathing in opacity; the thing itself stands still in front
+   of it, its own shadow off meanwhile (the light fills round it, as the glow's filter did). With reduced
+   motion the light stays, still. */
+.pan-item:is(.glow, .looked, .glow-lhs, .glow-rhs, .grp-a, .grp-b, .p2-take),
+.bar-slot:is(.glow, .looked) .gbar {
+  isolation: isolate;
+  filter: none;
+}
+.pan-item:is(.glow, .looked, .glow-lhs, .glow-rhs, .grp-a, .grp-b, .p2-take)::before,
+.bar-slot:is(.glow, .looked) .gbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: inherit;
+  filter: var(--glow);
+  animation: glowBreath var(--glow-ms, 1.1s) ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes glowBreath {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+html.reduced-motion .pan-item:is(.glow, .looked, .glow-lhs, .glow-rhs, .grp-a, .grp-b, .p2-take)::before,
+html.reduced-motion .bar-slot:is(.glow, .looked) .gbar::before {
+  animation: none;
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pan-item:is(.glow, .looked, .glow-lhs, .glow-rhs, .grp-a, .grp-b, .p2-take)::before,
+  .bar-slot:is(.glow, .looked) .gbar::before {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+.pan-item.demo-pop::before {
+  content: none;
+}
 .pan-item.glow {
-  animation: glowPulse 1.1s ease-in-out infinite alternate;
+  --glow: drop-shadow(0 0 5px #fff) drop-shadow(0 0 16px rgba(255, 240, 190, 1)) drop-shadow(0 0 28px rgba(255, 214, 110, 0.75));
 }
 /* What a look-here moment is about glows softly (CQ.focus in js/ui.js; review, 2026-11-13: "A soft glow
    around the relevant objects would fit the wooden, forest theme better", instead of a frame round
    them): a coin or a crown like any lit pan item; a gold bar on a pan in warm orange (below: gold on gold
    hardly shows); the whole balance gently (.bal-rig); the gold bars on their stands too. A pan's plate, a stand or a label has no glow of its own: it simply stays bright. */
 .pan-item.looked {
-  animation: glowPulse 1.1s ease-in-out infinite alternate;
+  --glow: drop-shadow(0 0 5px #fff) drop-shadow(0 0 16px rgba(255, 240, 190, 1)) drop-shadow(0 0 28px rgba(255, 214, 110, 0.75));
 }
+/* (the whole balance, a big thing: its light still, gentle) */
 .bal-rig.looked {
-  animation: rigGlow 1.4s ease-in-out infinite alternate;
-}
-@keyframes rigGlow {
-  from {
-    filter: drop-shadow(0 0 6px rgba(255, 216, 77, 0.55));
-  }
-  to {
-    filter: drop-shadow(0 0 16px rgba(255, 216, 77, 0.85)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.7));
-  }
+  filter: drop-shadow(0 0 10px rgba(255, 216, 77, 0.7)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.5));
 }
 .bar-slot.looked .gbar {
-  animation: barGlow 1.1s ease-in-out infinite alternate;
+  --glow: drop-shadow(0 0 12px #ff8c00) drop-shadow(0 0 26px rgba(255, 140, 0, 0.85)) drop-shadow(0 0 4px #fff);
 }
 /* a pan glowing in its side's colour (Balance.glowSides): left like the LHS (teal),
    right like the RHS (orange). The things on it glow as clearly as a lit crown or coin, a white core and
    a halo in the side's colour (review, 2026-11-13: "Highlight x + 2 and the crown with two coins
    together"; the old teal hardly showed round the coins); its plate, a big piece of wood, more gently. */
 .pan-item.glow-lhs {
-  animation: glowLhs 1.1s ease-in-out infinite alternate;
+  --glow: drop-shadow(0 0 5px rgba(236, 255, 253, 1)) drop-shadow(0 0 22px rgba(94, 230, 220, 1)) drop-shadow(0 0 38px rgba(80, 222, 212, 0.6));
 }
 .pan-item.glow-rhs {
-  animation: glowRhs 1.1s ease-in-out infinite alternate;
+  --glow: drop-shadow(0 0 5px rgba(255, 249, 234, 1)) drop-shadow(0 0 22px rgba(255, 195, 92, 1)) drop-shadow(0 0 38px rgba(255, 180, 70, 0.6));
 }
+/* (a plate, a big piece of wood: its light still) */
 .bal-plate.glow-lhs {
-  animation: plateLhs 0.9s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 14px #5ee6dc) drop-shadow(0 0 5px #fff);
 }
 .bal-plate.glow-rhs {
-  animation: plateRhs 0.9s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 14px #ffc35c) drop-shadow(0 0 5px #fff);
 }
 
 .pan-item.demo-pop {
@@ -1056,7 +1094,7 @@ html.lite .grumble-sprite {
   visibility: hidden;
 }
 .bar-slot.glow .gbar {
-  animation: barGlow 1.1s ease-in-out infinite alternate; /* a soft glow, the bar itself stays still */
+  --glow: drop-shadow(0 0 12px #ff8c00) drop-shadow(0 0 26px rgba(255, 140, 0, 0.85)) drop-shadow(0 0 4px #fff); /* a soft glow, the bar itself stays still */
 }
 /* "this one": a warm halo pulses gently behind the bar (gold alone hardly showed on the light paving:
    review, 2026-11-08) */
@@ -1072,14 +1110,6 @@ html.lite .grumble-sprite {
   background: radial-gradient(closest-side, rgba(255, 140, 0, 0.7), rgba(255, 140, 0, 0.32) 58%, rgba(255, 140, 0, 0) 100%);
   animation: barHalo 1.1s ease-in-out infinite alternate;
   pointer-events: none;
-}
-@keyframes barGlow {
-  from {
-    filter: drop-shadow(0 0 6px rgba(255, 140, 0, 0.8)) drop-shadow(0 6px 4px rgba(0, 0, 0, 0.3));
-  }
-  to {
-    filter: drop-shadow(0 0 12px #ff8c00) drop-shadow(0 0 26px rgba(255, 140, 0, 0.85)) drop-shadow(0 0 4px #fff);
-  }
 }
 @keyframes barHalo {
   from {
@@ -1239,9 +1269,6 @@ html.lite .grumble-sprite {
   text-shadow: var(--scene-line);
 }
 
-.ledge.active {
-  animation: ledgeGlow 1s ease-in-out infinite alternate;
-}
 .ledge-bar {
   position: absolute;
   z-index: 21;
@@ -1649,6 +1676,8 @@ html.reduced-motion .cap-text .ch {
 
 .hand {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 104px;
   pointer-events: none;
   z-index: 70;
@@ -1784,14 +1813,14 @@ html.reduced-motion .hand-ring.b {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
-  transition: left 0.2s;
+  transition: translate 0.2s ease-out;
 }
 .toggle.on .t-switch {
   background: var(--ok);
   border-color: #0c3d29;
 }
 .toggle.on .t-knob {
-  left: 48px;
+  translate: 44px 0;
 }
 .chapter-grid {
   display: grid;
@@ -1837,14 +1866,6 @@ html.reduced-motion .hand-ring.b {
 
 /* ---------------------------------------------------------------- the balances' equation board, maths marks */
 
-@keyframes tileGlow {
-  from {
-    filter: drop-shadow(0 0 0 rgba(255, 216, 77, 0.95)) drop-shadow(0 5px 3px rgba(0, 0, 0, 0.3));
-  }
-  to {
-    filter: drop-shadow(0 0 16px rgba(255, 216, 77, 0.95)) drop-shadow(0 5px 3px rgba(0, 0, 0, 0.3));
-  }
-}
 
 .eq-board {
   position: absolute;
@@ -1901,18 +1922,23 @@ html.reduced-motion .hand-ring.b {
 
 /* Level 4: the level beam lights up as = comes into x + 2 = 7, briefly (review, 2026-11-13: "Briefly
    highlight the level beam with = to connect equal mass to equality") */
-.bal-beam.eq-lit {
+.bal-beam-glow {
+  opacity: 0;
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 18px rgba(255, 240, 190, 1)) drop-shadow(0 0 34px rgba(255, 214, 110, 0.8));
+  pointer-events: none;
+}
+.bal-beam.eq-lit + .bal-beam-glow {
   animation: beamLit 1.8s ease-in-out;
 }
 
 @keyframes beamLit {
   0%,
   100% {
-    filter: none;
+    opacity: 0;
   }
   22%,
   72% {
-    filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 18px rgba(255, 240, 190, 1)) drop-shadow(0 0 34px rgba(255, 214, 110, 0.8));
+    opacity: 1;
   }
 }
 
@@ -1938,17 +1964,9 @@ html.reduced-motion .hand-ring.b {
    soft gold as the maths they go with (not in a pan's side colour or Level 9's group colours; a gold bar
    keeps its orange) */
 #world.presenting .pan-item:is(.crown, .coin):is(.glow, .looked):not(.grp-a):not(.grp-b):not(.glow-lhs):not(.glow-rhs):not(.glow-const) {
-  animation: goldGlow 1.1s ease-in-out infinite alternate;
+  --glow: drop-shadow(0 0 5px rgba(255, 249, 220, 1)) drop-shadow(0 0 22px rgba(255, 200, 40, 1)) drop-shadow(0 0 38px rgba(255, 190, 30, 0.55));
 }
 
-@keyframes goldGlow {
-  from {
-    filter: drop-shadow(0 0 3px rgba(255, 246, 205, 0.95)) drop-shadow(0 0 12px rgba(255, 206, 60, 0.9));
-  }
-  to {
-    filter: drop-shadow(0 0 5px rgba(255, 249, 220, 1)) drop-shadow(0 0 22px rgba(255, 200, 40, 1)) drop-shadow(0 0 38px rgba(255, 190, 30, 0.55));
-  }
-}
 
 /* The dark over the scene: in the world, over the scene and the characters but under the balance, which
    stays bright and sharp in its own place (Balance.present in js/world.js, CQ.focus's text looks). Round
@@ -2916,11 +2934,13 @@ html.lite #title .t-drift {
   opacity: 0;
 }
 .tl-fill {
-  width: 0;
+  width: 100%;
   height: 100%;
   border-radius: 7px;
   background: linear-gradient(#ffe27a, #f0a01c);
-  transition: width 0.3s;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease-out;
 }
 /* The loading screen is nearly black, like the dark the start screen's opening rises out of, so one
    leads straight into the other (asked 2026-11-15: no separate screen before the start screen). Its
@@ -2972,10 +2992,12 @@ html.lite #title .t-drift {
   overflow: hidden;
 }
 .lb-fill {
-  width: 0;
+  width: 100%;
   height: 100%;
   background: linear-gradient(#ffe27a, #f0a01c);
-  transition: width 0.2s;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease-out;
 }
 #rotate {
   position: fixed;
@@ -3011,63 +3033,7 @@ html.lite #title .t-drift {
 /* a crown or a coin lit up: a soft halo of warm white light round it, like lamplight, breathing gently
    (review, 2026-11-13: "a soft glow around the relevant objects"; a gold or amber glow hardly showed on
    the gold coins and the wooden pans) */
-@keyframes glowPulse {
-  from {
-    filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px rgba(255, 246, 210, 0.9));
-  }
-  to {
-    filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 16px rgba(255, 240, 190, 1)) drop-shadow(0 0 28px rgba(255, 214, 110, 0.75));
-  }
-}
-@keyframes glowLhs {
-  from {
-    filter: drop-shadow(0 0 3px rgba(228, 255, 252, 0.95)) drop-shadow(0 0 12px rgba(94, 230, 220, 0.95));
-  }
-  to {
-    filter: drop-shadow(0 0 5px rgba(236, 255, 253, 1)) drop-shadow(0 0 22px rgba(94, 230, 220, 1)) drop-shadow(0 0 38px rgba(80, 222, 212, 0.6));
-  }
-}
-@keyframes glowRhs {
-  from {
-    filter: drop-shadow(0 0 3px rgba(255, 245, 224, 0.95)) drop-shadow(0 0 12px rgba(255, 195, 92, 0.95));
-  }
-  to {
-    filter: drop-shadow(0 0 5px rgba(255, 249, 234, 1)) drop-shadow(0 0 22px rgba(255, 195, 92, 1)) drop-shadow(0 0 38px rgba(255, 180, 70, 0.6));
-  }
-}
-@keyframes plateLhs {
-  from {
-    filter: drop-shadow(0 0 6px #5ee6dc) drop-shadow(0 0 2px #fff);
-  }
-  to {
-    filter: drop-shadow(0 0 20px #5ee6dc) drop-shadow(0 0 8px #fff);
-  }
-}
-@keyframes plateRhs {
-  from {
-    filter: drop-shadow(0 0 6px #ffc35c) drop-shadow(0 0 2px #fff);
-  }
-  to {
-    filter: drop-shadow(0 0 20px #ffc35c) drop-shadow(0 0 8px #fff);
-  }
-}
-@keyframes blankPulse {
-  from {
-    box-shadow: 0 0 0 0 rgba(255, 216, 77, 0.9);
-  }
-  to {
-    box-shadow: 0 0 0 12px rgba(255, 216, 77, 0.35);
-  }
-}
 
-@keyframes ledgeGlow {
-  from {
-    filter: drop-shadow(0 0 0 rgba(255, 216, 77, 0.9)) drop-shadow(0 10px 12px rgba(0, 0, 0, 0.3));
-  }
-  to {
-    filter: drop-shadow(0 0 18px rgba(255, 216, 77, 0.95)) drop-shadow(0 10px 12px rgba(0, 0, 0, 0.3));
-  }
-}
 
 @keyframes ringSpin {
   from {
@@ -3176,31 +3142,20 @@ html.lite #viewport::before {
 html.reduced-motion .bg-scene *,
 html.reduced-motion #title *,
 html.reduced-motion .bar-slot .gbar,
-html.reduced-motion .nameburst.purple .nb-word,
-html.reduced-motion .bar-slot.glow .gbar {
+html.reduced-motion .nameburst.purple .nb-word {
   animation: none !important;
 }
-/* (a gold bar on its stand looked at keeps a still glow) */
-html.reduced-motion .bar-slot.looked .gbar {
-  filter: drop-shadow(0 0 12px #ff8c00) drop-shadow(0 0 4px #fff);
-}
-/* a gold bar on a pan, lit up: the orange pulse of a bar to use (barGlow, as on the stands), since a
+/* a gold bar on a pan, lit up: the orange light of a bar to use (as on the stands), since a
    gold glow hardly shows on a gold bar (review, 2026-11-08); a gentle glow for the bars ready to come
    off in Levels 8–9 (.soft), warm too */
 .pan-item.pbar.glow,
 .pan-item.pbar.looked {
-  animation: barGlow 0.9s ease-in-out infinite alternate;
+  --glow: drop-shadow(0 0 12px #ff8c00) drop-shadow(0 0 26px rgba(255, 140, 0, 0.85)) drop-shadow(0 0 4px #fff);
+  --glow-ms: 0.9s;
 }
 .pan-item.pbar.glow.soft {
-  animation: glowSoft 1.6s ease-in-out infinite alternate;
-}
-@keyframes glowSoft {
-  from {
-    filter: drop-shadow(0 0 4px rgba(255, 150, 20, 0.7));
-  }
-  to {
-    filter: drop-shadow(0 0 12px rgba(255, 150, 20, 0.95)) drop-shadow(0 0 3px #fff);
-  }
+  --glow: drop-shadow(0 0 12px rgba(255, 150, 20, 0.95)) drop-shadow(0 0 3px #fff);
+  --glow-ms: 1.6s;
 }
 /* an x of the equation lit up with its crown (Level 9: "Highlight each crown alongside its
    corresponding x", review 2026-11-08; both x's of x + x at once, each by itself), or a number of a row
@@ -3216,30 +3171,21 @@ html.reduced-motion .bar-slot.looked .gbar {
    orange glow, so they read on gold), set a little apart on their pans (a margin, so they glide there
    and back) */
 .pan-item.grp-a {
-  animation: grpA 1.2s ease-in-out infinite alternate;
+  --glow: drop-shadow(0 0 12px #a46bff) drop-shadow(0 0 26px rgba(164, 107, 255, 0.9)) drop-shadow(0 0 4px #fff);
+  --glow-ms: 1.2s;
 }
 .pan-item.grp-b {
-  animation: grpB 1.2s ease-in-out infinite alternate;
-}
-@keyframes grpA {
-  from {
-    filter: drop-shadow(0 0 7px rgba(164, 107, 255, 0.95)) drop-shadow(0 0 14px rgba(164, 107, 255, 0.6));
-  }
-  to {
-    filter: drop-shadow(0 0 12px #a46bff) drop-shadow(0 0 26px rgba(164, 107, 255, 0.9)) drop-shadow(0 0 4px #fff);
-  }
-}
-@keyframes grpB {
-  from {
-    filter: drop-shadow(0 0 7px rgba(255, 95, 191, 0.95)) drop-shadow(0 0 14px rgba(255, 95, 191, 0.6));
-  }
-  to {
-    filter: drop-shadow(0 0 12px #ff5fbf) drop-shadow(0 0 26px rgba(255, 95, 191, 0.9)) drop-shadow(0 0 4px #fff);
-  }
+  --glow: drop-shadow(0 0 12px #ff5fbf) drop-shadow(0 0 26px rgba(255, 95, 191, 0.9)) drop-shadow(0 0 4px #fff);
+  --glow-ms: 1.2s;
 }
 .pan-item.crown,
 .pan-item.pbar {
-  transition: margin-left 0.6s ease, opacity 0.4s; /* (keeps .ghost's fade too) */
+  transition: opacity 0.4s; /* (.ghost's fade) */
+}
+/* a crown on a pan is drawn as its picture's background (js/world.js, makeItem), so its light can be a
+   layer of the same picture (above) */
+.pan-item.crown {
+  background: center / 100% 100% no-repeat;
 }
 /* A highlight box hugs its words: an inline block one line of text high (the box's own border and
    ring round that), so boxes in rows one under another never run into each other, wherever they are
@@ -3418,7 +3364,16 @@ html.reduced-motion *::after {
   cursor: default;
 }
 .nt-tile.nt-glow {
-  animation: tileGlow 0.8s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 12px rgba(255, 216, 77, 0.95)) drop-shadow(0 5px 3px rgba(0, 0, 0, 0.3));
+  animation: ntGlowSwell 0.8s ease-in-out infinite alternate;
+}
+@keyframes ntGlowSwell {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.06;
+  }
 }
 /* the faint tile the hand carries when it shows how (blank, so it gives nothing away) */
 .hand-carry .nt-tile.nt-carried {
@@ -3473,8 +3428,22 @@ html.reduced-motion *::after {
     translate: 0 10px;
   }
 }
-.nt-drop.nt-empty {
-  animation: blankPulse 0.9s ease-in-out infinite alternate;
+.nt-drop.nt-empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 10px rgba(255, 216, 77, 0.4), 0 0 16px 6px rgba(255, 216, 77, 0.55);
+  animation: blankRing 0.9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes blankRing {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .nt-drop.nt-hover {
   scale: 1.08;

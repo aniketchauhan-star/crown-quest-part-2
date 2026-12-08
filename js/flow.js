@@ -1008,6 +1008,7 @@
       b.clearGlow();
       b.beam.classList.remove("eq-lit");
       CQ.lit.off();
+      if (st.row) eb.unmark(); // (its − x / ÷ 2 marks back to plain as its line ends: QA of 2026-12-08)
     }
   }
   // Every crown on the pans makes way for x's worth of coins, all at once (review of 2026-12-04: "Highlight

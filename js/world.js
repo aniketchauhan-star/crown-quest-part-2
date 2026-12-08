@@ -447,6 +447,7 @@
   CQ.dropRing = {
     build(layer) {
       this.el = CQ.el("div", "drop-ring hidden", layer);
+      CQ.pos(this.el, 0, 0); // (it follows Zippy's hands by translate, a transform: show)
       this.off = null;
     },
     show() {
@@ -454,7 +455,7 @@
       if (!this.off)
         this.off = CQ.ticker.add(() => {
           const p = CQ.zippy.holdPoint();
-          CQ.pos(this.el, p.x, p.y);
+          this.el.style.translate = `${p.x}px ${p.y}px`;
         });
     },
     hot(on) {
@@ -741,12 +742,12 @@
     e.style.width = im.w * VINE.scale + "px";
     e.style.height = im.h * VINE.scale + "px";
     e.style.transformOrigin = `${VINE.end.x * VINE.scale}px ${VINE.end.y * VINE.scale}px`;
+    e.style.left = e.style.top = "0px"; // (CQ.placeVine moves it by translate: a transform, never left or top)
     return e;
   };
   // Put the vine's end at (x, y), pointing up at `angle` (radians, clockwise from straight up).
   CQ.placeVine = function (e, x, y, angle) {
-    e.style.left = x - VINE.end.x * VINE.scale + "px";
-    e.style.top = y - VINE.end.y * VINE.scale + "px";
+    e.style.translate = `${x - VINE.end.x * VINE.scale}px ${y - VINE.end.y * VINE.scale}px`;
     e.style.transform = `rotate(${((angle || 0) - VINE_LEAN).toFixed(4)}rad)`;
   };
 
@@ -1496,7 +1497,7 @@
 
   // The beam, with its middle (between the two rope wraps) stretched so the wraps sit at ±R. It
   // turns about the pivot: the point midway between the wraps, on its axis.
-  function beamCanvas() {
+  function beamCanvas(cls) {
     const B = ART.beam;
     const im = IM().balBeam;
     const o = GB.balBeam;
@@ -1507,7 +1508,7 @@
     const c = document.createElement("canvas");
     c.width = W;
     c.height = im.h;
-    c.className = "bal-art bal-beam";
+    c.className = "bal-art " + (cls || "bal-beam");
     whenReady(artImage("balBeam"), () => {
       const g = c.getContext("2d");
       const img = artImage("balBeam");
@@ -1626,6 +1627,9 @@
         this.sides[side] = { g, items: panParts(g) };
       });
       this.beam = rig.appendChild(beamCanvas());
+      // its light as = comes in: the same beam again, just after it, with a still glow, shown by its opacity
+      // (styles.css, .bal-beam-glow: only opacity moves)
+      this.beamGlow = rig.appendChild(beamCanvas("bal-beam-glow"));
       this.hub = hubPart(rig);
       this.level = true;
       this.setEmblem(true, true);
@@ -1661,7 +1665,7 @@
       const th = this.angle * deg;
       const c = Math.cos(th);
       const s = Math.sin(th);
-      this.beam.style.transform = `rotate(${this.angle}deg)`;
+      this.beam.style.transform = this.beamGlow.style.transform = `rotate(${this.angle}deg)`;
       // the hanging points (just under the beam) turn with it about the pivot
       const hy = BAL.HANG_Y;
       this.localEnds = {
@@ -1679,7 +1683,9 @@
       let w;
       let h;
       if (spec.type === "crown") {
-        el = CQ.img("crown", "pan-item crown");
+        // (its picture as a background, not an <img>, so its light can be a layer behind it: styles.css)
+        el = CQ.el("div", "pan-item crown");
+        el.style.backgroundImage = 'url("' + IMAGES.crown.src + '")';
         w = this.crownW();
         h = (w * im.crown.h) / im.crown.w;
       } else if (spec.type === "coin") {
@@ -2237,6 +2243,7 @@
             CQ.bars.layer.insertBefore(bar.restGhost, bar.slot);
             CQ.pos(bar.restGhost, bar.home.x, bar.home.y);
           }
+          bar.slot.getAnimations().forEach((a) => a.id === "home" && a.cancel()); // (still on its way home)
           bar.slot.classList.add("dragging");
           CQ.audio.play("bar.pick");
           CQ.zippy.ready(true);
@@ -2323,11 +2330,14 @@
       CQ.audio.play("bar.return");
       const from = bar.cur || bar.home;
       bar.cur = null;
-      CQ.tween(
-        460,
-        (k) => CQ.pos(bar.slot, CQ.lerp(from.x, bar.home.x, k), CQ.lerp(from.y, bar.home.y, k)),
-        CQ.ease.out
-      ).then(() => this.dropRestGhost(bar));
+      // home at once, and from where it was by translate (a transform), easing out
+      CQ.pos(bar.slot, bar.home.x, bar.home.y);
+      CQ.anim(bar.slot, [{ translate: `${from.x - bar.home.x}px ${from.y - bar.home.y}px` }, { translate: "0px 0px" }], {
+        duration: 460,
+        easing: CQ.EASE.out,
+        keep: false,
+        id: "home", // (picked up again on the way: it stops, under the finger)
+      }).then(() => bar.slot.classList.contains("dragging") || this.dropRestGhost(bar));
     },
     dropRestGhost(bar) {
       if (bar.restGhost) bar.restGhost.remove();
