@@ -441,3 +441,17 @@ html.ff *::before,
 html.ff *::after {
   transition: none !important;
 }
+
+/* ------------------------------------------------------------------ the other pan steps back
+   While a line is about one pan ("Remove 1 crown from the left side.", "Find the value of the right-hand
+   side."), the other one, its plate, ropes and all on it, fades back, and comes back as the line is done
+   (asked 2026-12-08: "when talking about another side then fade another side"; CQ.balance.onlySide).
+   Only its opacity moves: out with ease-in, back with ease-out. The words under a pan stay as they are
+   (text is never dimmed). */
+.bal-side {
+  transition: opacity 0.4s ease-out;
+}
+.bal-side.p2-aside {
+  opacity: 0.3;
+  transition: opacity 0.4s ease-in;
+}

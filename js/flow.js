@@ -274,6 +274,7 @@
     // (a jump made while a line had the pans lit in their sides' colours, or the level beam lit, leaves
     // neither lit: the plates and the beam stay from one screen to the next)
     CQ.balance.glowSides(false);
+    CQ.balance.onlySide(null); // (nor a pan faded back while the other one was talked about)
     if (CQ.balance.beam) CQ.balance.beam.classList.remove("eq-lit");
     // a new level's crown, coins and gold bars are simply there when it begins (set up behind the fade):
     // nothing pops in by magic
@@ -490,12 +491,16 @@
   function onPick() {
     CQ.balance.clearCounts();
   }
-  // The gold bars bright, the rest of the scene calm behind them for a moment, as the child's turn begins
-  // (design review, 2026-11-23: "The dim and blur on 'Which bar should Zippy choose?' works well. Use it
-  // every time a question is asked, not just the first time").
+  // The gold bars bright, the rest of the scene calm behind them, as the child's turn begins (design review,
+  // 2026-11-23: "The dim and blur on 'Which bar should Zippy choose?' works well. Use it every time a
+  // question is asked, not just the first time"), and till a bar is given: the line is about the bars, so
+  // Grumble and the jungle stay faded back meanwhile (asked 2026-12-08: "when talking about another side
+  // then fade another side"; it lifted after 2.4 s until then). The balance stays bright, to try them on,
+  // and Zippy, who is given one. The bars glow a moment, as before, then stay bright and sharp, unlit.
   function askBars() {
-    look(barEls, { quiet: true });
-    CQ.focus.offAfter(2400);
+    look(() => barEls().concat(CQ.zippy.rig), { quiet: true });
+    const t = CQ.focus.tok;
+    setTimeout(() => t === CQ.focus.tok && look(() => [CQ.world.barLayer, CQ.zippy.rig], { quiet: true }), 2400);
   }
   // The child gives one of `values` to Zippy. Resolves with the value once he has caught it.
   // A child who does nothing for a while gets the hand showing how, and only that: the instruction is
@@ -640,6 +645,9 @@
     const b = CQ.balance;
     const text = CQ.T(L.won);
     const said = say(L.won, { advance: "auto", pause: 300 });
+    // the balance and Zippy, what the line is about, bright; Grumble and the jungle calm behind them till
+    // he has celebrated (asked 2026-12-08: "when talking about another side then fade another side")
+    look(() => [z.rig], { quiet: true });
     await R.when(untilSaid(text, L.levelOn));
     b.wobble();
     CQ.audio.play("balance.level");
@@ -696,6 +704,7 @@
     CQ.audio.play("confetti");
     await Promise.all([said, R.wait(laugh)]);
     z.pose("idle");
+    look(null); // (the scene back, as he swings away and the light closes in on Grumble)
     CQ.track("level_complete", { level: CQ.hud.crowns });
   }
   // ------------------------------------------------------------------ INTRO (the storyboard's opening)
@@ -725,13 +734,22 @@
     await R.when(CQ.peek.out());
     const t1 = CQ.T("intro1");
     const said1 = say("intro1", { advance: "auto", pause: 500 });
+    // While a line is about one thing, what it is not about fades back (asked 2026-12-08: "when talking
+    // about another side then fade another side… do this where this type of things come"; Grumble, asleep
+    // and bright, beside lines about the crowns, the bars and Zippy). Here: the light on Zippy as he is
+    // named, the rest of the scene dark and blurred (as on Grumble's line, next); then the crowns, the
+    // balance bright and the rest calm behind it, him and Grumble too.
+    await R.when(untilSaid(t1, "Zippy"));
+    CQ.spot.on(() => CQ.peek.center(), 250, CQ.world.decor);
     await R.when(untilSaid(t1, "spotted"));
     CQ.peek.expression(8); // "ooh, look!"
     CQ.audio.play("zippy.hmm");
-    // (the scene stays sharp round him: he is the one looking)
     await R.when(untilSaid(t1, "golden crowns"));
+    CQ.spot.off();
+    look(() => [], { quiet: true });
     await oneByOne(crownsOn(), twinkle, CQ.PACE.each);
     await said1;
+    look(null);
     CQ.balance.clearGlow();
     CQ.peek.expression();
     // ...and swings out into the scene on his vine
@@ -774,6 +792,7 @@
     const t4 = CQ.T("intro4");
     const said4 = say("intro4", { advance: "auto", pause: 300 });
     await R.when(untilSaid(t4, "wait"));
+    look(() => [z.rig], { quiet: true }); // (Zippy and the balance he looks at; Grumble and the jungle calm: Balance 1 goes on from here)
     z.pose("look");
     CQ.audio.play("zippy.hmm");
     const lean = z.swingTo({ x: b.ends.left.x - 110, y: b.ends.left.y + 130 }, 1000); // (to the left pan's rope)
@@ -1067,11 +1086,17 @@
     // they glow and pulse from the words that name them ("one crown", "two coins": st.takeOn) till they
     // are off (asked 2026-12-04: "highlight it properly and with pulse effect… so they can understand what
     // should be removed"; until then they glowed softly from before the line, like any lit crown)
+    const text = CQ.T(st.say);
     const said = say(st.say, { advance: "auto", pause: 150 });
-    await R.when(untilSaid(CQ.T(st.say), st.takeOn));
+    // the other pan fades back on the words naming this one ("the left side", "the right pan": aboutOn)
+    // till they are off (asked 2026-12-08: "when talking about another side then fade another side"); both
+    // are back as the balance tips, or comes level again, so that is seen in full
+    const aside = R.when(untilSaid(text, st.aboutOn)).then(() => b.onlySide(side));
+    await R.when(untilSaid(text, st.takeOn));
     things.forEach((it) => it.el.classList.add("p2-take"));
-    await said;
+    await Promise.all([said, aside]);
     await dragOff(things);
+    b.onlySide(null);
     b.evaluate(); // (it tips, or comes level again)
     if (side === "left" && st.row) {
       const writing = eb.set(st.row);
@@ -1136,6 +1161,8 @@
         });
       if (st.row) beat(st.rowOn, () => R.when(eb.set(st.row)));
       if (st.beamOn) beat(st.beamOn, beamLit);
+      // a line about one pan ("There are still 2 coins on the left side."): the other one fades back
+      if (st.about) beat(st.aboutOn, () => b.onlySide(st.about));
       // what the line names in the working lights up as it is said (in the newest row, or the equation's)
       if (st.lit) beats.push(CQ.lit.along(text, st.lit, (w) => (w === "eq" ? eb.el.firstElementChild : eb.el.lastElementChild)));
       if (st.groups)
@@ -1145,6 +1172,7 @@
         });
       await Promise.all(beats);
       b.clearGlow();
+      b.onlySide(null);
       b.beam.classList.remove("eq-lit");
       CQ.lit.off();
       if (st.row) eb.unmark(); // (its − x / ÷ 2 marks back to plain as its line ends: QA of 2026-12-08)
@@ -1250,9 +1278,11 @@
       say(id, { advance: "none" }); // (it stays up while the child chooses)
       await R.when(untilSaid(t, sd === "lhs" ? "left-hand side" : "right-hand side"));
       b.glowSides(true, pan);
+      b.onlySide(pan); // (the other pan fades back meanwhile)
       const text = fill(k[sd]);
       const options = ((k.options && k.options[v]) || {})[sd] || [sideValue(text)];
       rows[sd] = await askOnBoard({ ask: text, side: sd, options, answer: sideValue(text), keepCaption: true });
+      b.onlySide(null); // (chosen: both pans back, the next line names the other)
     }
     b.glowSides(false);
     const lhs = Number(sideValue(fill(k.lhs)));
@@ -1263,6 +1293,7 @@
         r.classList.toggle("faded", r !== rows[sd]);
       });
       b.glowSides(true, sd === "lhs" ? "left" : "right");
+      b.onlySide(sd === "lhs" ? "left" : "right");
     };
     if (k.lhsIs) {
       for (const [sd, id] of [
@@ -1281,6 +1312,7 @@
       const t = CQ.T("bothEqual");
       const said = say("bothEqual", { advance: "auto", pause: 200 });
       await R.when(untilSaid(t, "Both sides"));
+      b.onlySide(null);
       eb.lightSides(true);
       b.glowSides(true);
       await R.when(crownsToCoins(v));
@@ -1356,6 +1388,10 @@
     onSaid(q, `${v}-unit bar`, () => {
       CQ.bars.list.forEach((bar) => bar.value !== v && [bar.slot, bar.ped].forEach((e) => e.classList.add("p2-faded")));
       CQ.bars.glow(v, true);
+      // the bar and Zippy, who is given it, and the balance stay bright; Grumble and the jungle fade back
+      // till the bar is given (asked 2026-12-08: "when talking about another side then fade another side")
+      const bar = CQ.bars.get(v);
+      look(() => (bar ? [bar.slot, bar.ped] : []).concat(CQ.zippy.rig), { quiet: true });
     });
     say(L.give, { advance: "none" });
     await swapGiven(L, await giveBar([v]), { firstTry: true });
@@ -1432,11 +1468,13 @@
     const allParts = (e) => e.querySelectorAll(".wl-part");
     z.pose("curious");
     const view = CQ.camera.to(LEARN_VIEW.x, LEARN_VIEW.y, LEARN_VIEW.z, 1100);
-    // 5. "There are crowns on both sides!": all four crowns glow gently, together, on "crowns"
+    // 5. "There are crowns on both sides!": the balance, the rest of the scene calm behind it from the
+    // line's start (as it was as the intro ended: no flash of a sharp Grumble between the two); all four
+    // crowns glow gently, together, on "crowns"
+    look(() => []);
     const t1 = CQ.T("b1L1");
     const said1 = say("b1L1");
     await R.when(untilSaid(t1, "crowns"));
-    look(() => []);
     SIDES.forEach((s) => b.glowItems(s, isCrown));
     await said1;
     await R.when(view);
@@ -1483,6 +1521,7 @@
     const said5 = say("b1L5");
     await R.when(untilSaid(t5, "3 crowns"));
     xTags.forEach(removeLabel);
+    b.onlySide("left"); // (the right pan fades back while the left one is talked about)
     b.glowItems("left", isCrown);
     names[0] = labelIn("left", ["3x", "+ 2"], "xlabel");
     names[0].light(0);
@@ -1496,12 +1535,14 @@
     CQ.lit.on(allParts(names[0]));
     await said5;
     CQ.lit.off();
+    b.onlySide(null);
     // "On this side, 1 crown and 10 coins make x + 10.": the right pan lit on "this side"; its crown and
     // x on "1 crown", its ten coins counted and + 10 on "10 coins"; all of it lit on "x + 10"
     await newStep();
     const t6 = CQ.T("b1L6");
     const said6 = say("b1L6");
     await R.when(untilSaid(t6, "this side"));
+    b.onlySide("right"); // (and now the left one, while the right one is)
     b.glowSides(true, "right");
     await R.when(untilSaid(t6, "1 crown"));
     b.glowSides(false);
@@ -1518,6 +1559,7 @@
     CQ.lit.on(allParts(names[1]));
     await said6;
     CQ.lit.off();
+    b.onlySide(null);
     // "Since the balance is level, 3x + 2 = x + 10." (one line since the review of 2026-12-04): the level
     // beam lit on "level"; both sides lit on "3x + 2"; then the balance glides to the left and the two come
     // together at the right, the = between them as it is said
@@ -1588,6 +1630,7 @@
     const strip = CQ.el("div", "p2-strip", CQ.ui.layer, CQ.rich(L.eq));
     CQ.hideNow(strip);
     onSaid(t, L.eqOn, () => {
+      look(() => []); // (the crown to collect: the balance, the rest of the scene calm behind it)
       strip.style.opacity = "";
       CQ.audio.play("ui.pop", { volume: 0.6 });
       CQ.writeIn(strip, 0, 45);
