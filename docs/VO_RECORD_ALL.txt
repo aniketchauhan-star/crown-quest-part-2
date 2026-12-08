@@ -1,0 +1,128 @@
+ZIPPY'S SNEAKY SWAP (CROWN QUEST PART 2): EVERY VOICE LINE, 86 CLIPS
+=====================================================================
+Make each line in the studio Ai Wala Human By Aamir
+(https://ai-wala-human-by-aamir-809572708022.asia-southeast1.run.app/):
+  Language: Hindi     Voice: Female Teacher (Standard)     Format: .MP3
+Save each clip under the name in front of its line (vo001.mp3, vo002.mp3 ...),
+or use vo_batch.csv in the Batch Generation tab (Filename Column: filename,
+Text Column: text) and Download All (.zip).
+
+Paste only the words after the file name. They are written the way to SAY them:
+numbers and maths in English words, and Zippy as ज़िप्पी (so the voice never says "Jippy").
+The game shows its own text on screen; these are only for the voice.
+
+INTRO
+-----
+vo001   ज़िप्पी has spotted some golden crowns!
+vo002   Grumble, the wise guardian, watches over these crowns.
+vo003   He allows only fair swaps. The balance must stay level!
+vo004   But wait... look closely!
+
+BALANCE 1  (3x + 2 = x + 10)
+----------------------------
+vo005   There are crowns on both sides!
+vo006   All crowns have the same mass. Let's call it x.
+vo007   Each coin has a mass of one unit.
+vo008   Together, the three crowns and two coins have a mass of three x plus two units.
+vo009   On this side, one crown and ten coins make x plus ten.
+vo010   Since the balance is level, three x plus two equals x plus ten.
+vo011   Let's find x to help ज़िप्पी swap!
+vo012   There are crowns on both sides.
+vo013   Remove one crown from the left side.
+vo014   Now remove one crown from the right side.
+vo015   The balance is level again!
+vo016   There are still two coins on the left side.
+vo017   Drag the two coins off the left pan.
+vo018   Now drag two coins off the right pan.
+vo019   Divide both sides into two equal groups.
+vo020   Each crown has a mass of four units. So, x equals four!
+vo021   Let's check if x equals four is correct.
+vo022   Find the value of the left-hand side.
+vo023   Now find the value of the right-hand side.
+vo024   The left-hand side is fourteen.
+vo025   The right-hand side is fourteen.
+vo026   Both sides are equal!
+vo027   The balance is still level.
+vo028   So, x equals four is the solution!
+vo029   Give ज़िप्पी the four-unit bar.
+vo030   The balance stays level! ज़िप्पी collects a crown!
+
+BALANCE 2  (4x + 3 = 2x + 11)
+-----------------------------
+vo031   Another balance! Can we find this crown's mass?
+vo032   We can drag two crowns off each side.
+vo033   Drag two crowns off the left pan.
+vo034   Now drag two crowns off the right pan.
+vo035   Now remove the three extra coins beside the crowns.
+vo036   Drag three coins off the left pan.
+vo037   Now drag three coins off the right pan.
+vo038   Two crowns balance eight units.
+vo039   But what is the mass of one crown?
+vo040   Let's return to the original equation and check our answer.
+vo041   The left-hand side is nineteen.
+vo042   The right-hand side is nineteen.
+vo043   Another fair swap! ज़िप्पी collects the crown!
+
+BALANCE 3  (3x + 2 = x + 12)
+----------------------------
+vo044   One more crown to collect! Ready to try?
+vo045   Both sides are equal. The balance is level!
+vo046   Oops! The balance tipped. Try another value.
+vo047   Yes! Another crown for ज़िप्पी!
+
+EQUATION 1  (2x + 9 = 5x + 3)
+-----------------------------
+vo048   We've used balances to find the mass. Can we do it with just equations?
+vo049   Find the value of x.
+vo050   Not quite! Let's work through this one together.
+vo051   Let's solve it step by step.
+vo052   We have x on both sides. What if we subtract two x?
+vo053   Drag it to the left side.
+vo054   Now drag it to the right side.
+vo055   Now, let's subtract three from both sides.
+vo056   Three x remain. Let's divide both sides by three.
+
+EQUATION 2  (brackets)
+----------------------
+vo057   This crown comes with brackets! Can we still find x?
+vo058   Not quite! Let's work through the brackets together.
+vo059   Multiply both terms inside the bracket by three.
+vo060   There's x on both sides. Let's subtract x.
+vo061   Now subtract six from both sides.
+vo062   Two x remain. Divide both sides by two.
+vo063   Both sides match. The guardian approves the swap!
+
+EQUATION 3  (minus before a bracket)
+------------------------------------
+vo064   A minus sign before the bracket! Look carefully.
+vo065   Not quite! Multiply both terms in the bracket by minus two.
+vo066   Now subtract x from both sides.
+vo067   Remove six from both sides.
+vo068   Both sides equal twelve. The guardian approves!
+
+EQUATION 4  (fractions)
+-----------------------
+vo069   This crown has fractions. Can we find its mass?
+vo070   Not quite! Let's simplify the fractions together.
+vo071   The denominators are three and five. Multiply both sides by fifteen.
+vo072   Now subtract three x from both sides.
+vo073   Add five to both sides.
+vo074   Divide both sides by two.
+vo075   Both sides equal two. The guardian approves!
+
+EQUATION 5  (decimals)
+----------------------
+vo076   Decimals this time! Can we find the crown's mass?
+vo077   Not quite! Let's make these numbers easier to work with.
+vo078   Multiply both sides by ten to get whole-number coefficients.
+vo079   Multiply each term on both sides by ten.
+vo080   Now subtract two x from both sides.
+vo081   Combine the x terms. What do we get?
+vo082   Next, subtract twelve from both sides.
+vo083   Three x remain. Divide both sides by three.
+vo084   One last step! Choose the value of x.
+vo085   Both sides equal three point two. The swap is fair!
+
+FINALE
+------
+vo086   We did it! ज़िप्पी has collected every crown!
