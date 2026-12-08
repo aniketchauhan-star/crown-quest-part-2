@@ -1185,7 +1185,8 @@
       this.A.y = y0;
       this.theta = -40;
       CQ.audio.play("zippy.whee");
-      await CQ.tween(
+      // (a tween stopped (false) means a jump has put him where the new screen wants him: the drop ends there)
+      const fell = await CQ.tween(
         800,
         (k) => {
           this.A.y = CQ.lerp(y0, yEnd, k);
@@ -1194,7 +1195,8 @@
         CQ.ease.out,
         "zippy"
       );
-      await CQ.tween(
+      if (!fell) return false;
+      const settled = await CQ.tween(
         1800,
         (k, t) => {
           const tt = t * 1.8;
@@ -1203,16 +1205,18 @@
         CQ.ease.linear,
         "zippy"
       );
+      if (!settled) return false;
       this.theta = 0;
       this.swayAmp = 2.2;
       this.pose("idle");
     }
     // Out of the picture on his vine: a little swing back to the right for a run-up, then one big swing
     // down and up to the left that carries him away over the left edge.
+    // Resolves false if it was cut short (a jump: CQ.stopTweens), and then goes no further.
     async swingAway(dur) {
       this.swayAmp = 0;
       const a = { th: this.theta, len: this.len };
-      await CQ.tween(
+      const ready = await CQ.tween(
         280,
         (k) => {
           this.theta = CQ.lerp(a.th, 20, k);
@@ -1221,6 +1225,7 @@
         CQ.ease.out,
         "zippy"
       );
+      if (!ready) return false; // (cut short: the new screen has him where it wants him)
       const x0 = this.A.x;
       return CQ.tween(
         dur || 1100,
@@ -1245,13 +1250,14 @@
       this.update(0);
     }
     // In from the left edge on his vine: one big swing down and up to the right, then smaller swings
-    // that settle at home (like his first entrance).
+    // that settle at home (like his first entrance). Resolves false if it was cut short (a jump), and
+    // then goes no further.
     async swingBack() {
       const x0 = this.A.x;
       const th0 = Math.min(this.theta, -30);
       this.swayAmp = 0;
       this.len = this.baseLen;
-      await CQ.tween(
+      const swung = await CQ.tween(
         1200,
         (k) => {
           this.A.x = CQ.lerp(x0, L.ZIPPY.ax, CQ.ease.out(k)); // the swing brings him in, then he swings on the spot
@@ -1261,7 +1267,8 @@
         CQ.ease.linear,
         "zippy"
       );
-      await CQ.tween(
+      if (!swung) return false; // (cut short: the new screen has him where it wants him)
+      const settled = await CQ.tween(
         1600,
         (k, t) => {
           const tt = t * 1.6;
@@ -1270,10 +1277,12 @@
         CQ.ease.linear,
         "zippy"
       );
+      if (!settled) return false;
       this.A.x = L.ZIPPY.ax;
       this.theta = 0;
       this.tilt = TILT;
       this.swayAmp = 2.2;
+      return true;
     }
     setVisible(on) {
       this.rig.style.visibility = on ? "visible" : "hidden";
@@ -2245,6 +2254,11 @@
           if (this.inZone(bar)) this.catch(bar);
           else this.returnHome(bar);
         },
+        // the pointer taken away mid-drag: back to its stand, not given
+        cancel: () => {
+          this.dragging = false;
+          this.returnHome(bar);
+        },
         tap: () => {
           this.dragging = false;
           this.picked();
@@ -2261,8 +2275,11 @@
       const c = bar.cur || bar.home;
       return c.x > z.x0 && c.x < z.x1 && c.y > z.y0 && c.y < z.y1;
     },
+    // (a jump while the bar flies or he catches it: the new screen has its own bars, set up afresh, and
+    // nothing here is done any more: no bar is held, nothing is given)
     async catch(bar) {
       if (this.busy || !this.allowed) return;
+      const gen = CQ.gen;
       this.busy = true;
       CQ.bars.refresh();
       CQ.dropRing.hide();
@@ -2283,7 +2300,9 @@
       z.pose("ready"); // hands open as it comes
       const to = z.barBox(1); // it lands where his fingers close round it (his catch frame)
       await CQ.fly(CQ.world.drag, CQ.barFlyer(bar.value), from, to, { duration: 520, arc: -80, scaleTo: to.w / L.BAR_W });
+      if (gen !== CQ.gen) return;
       await z.catchBar(bar.value);
+      if (gen !== CQ.gen) return;
       this.heldBar = bar;
       this.busy = false;
       CQ.bars.refresh();
@@ -2317,12 +2336,14 @@
     // Zippy throws a bar he is holding back onto its pedestal.
     async tossBack(bar, opts) {
       opts = opts || {};
+      const gen = CQ.gen;
       if (this.heldBar === bar) this.heldBar = null;
       CQ.audio.play("bar.return");
       const box = CQ.zippy.barBox(); // from his hands, at the size he holds it
       const from = opts.from || box;
       const scaleFrom = opts.scaleFrom != null ? opts.scaleFrom : box.w / L.BAR_W;
       await CQ.fly(CQ.world.drag, CQ.barFlyer(bar.value), from, bar.home, { duration: 780, arc: -170, scaleFrom, filterFrom: opts.filterFrom, numFrom: opts.numFrom });
+      if (gen !== CQ.gen) return; // (a jump meanwhile: the bars are set up afresh)
       CQ.audio.play("bar.place");
       bar.slot.classList.remove("gone");
       if (opts.tried) CQ.bars.markTriedBar(bar);

@@ -27,6 +27,7 @@
  *                                  fn({ type: 'start' | 'word' | 'end', charIndex }) as it is spoken
  *   CQAudio.speaking()            -> true while a voice line is being spoken
  *   CQAudio.stopSpeech()
+ *   CQAudio.pauseSpeech() / resumeSpeech()   the line holds while the game is paused, then goes on
  *   CQAudio.cues                   array of every cue name
  *   CQAudio._renderCueOffline(cue, opts)    test hook -> {peak, rms, duration}
  *   CQAudio._renderMusicOffline(name, secs) test hook -> {peak, rms, duration}
@@ -1735,34 +1736,61 @@
     }
   }
 
+  // The device voice. Paused (the game's menu open), it is cut off, and on resume it says the line again
+  // from the start of the word it had got to (job.at): speechSynthesis.pause() is not to be trusted (on
+  // Android it does nothing, and Chrome's own voices can stay silent after resume()).
   function speakSynth(job, text, who) {
     if (job.done) return;
     if (!synth || !Utter) { job.finish(false); return; }
-    var cfg = VOICE_CFG[who], u = new Utter(text);
-    u.rate = cfg.rate;
-    u.pitch = cfg.pitch;
-    u.volume = 1;
-    if (!bestVoice) refreshVoices();
-    if (bestVoice) { u.voice = bestVoice; u.lang = bestVoice.lang; } else u.lang = 'en-IN';
-    var hub = job.hub;
-    u.onstart = function () { job.started = true; if (hub) hub.emit({ type: 'start' }); };
-    u.onboundary = function (e) { if (hub && (!e || !e.name || e.name === 'word')) hub.emit({ type: 'word', charIndex: e ? e.charIndex : 0 }); };
-    // (whole: said to its end, not cut short: cancelSpeech finishes the job before it cancels the voice)
-    u.onend = function () { if (hub) hub.emit({ type: 'end', whole: !job.done }); job.finish(true); };
-    u.onerror = function () { if (hub) hub.emit({ type: 'end', whole: false }); job.finish(false); };
-    job.utter = u; // keep a reference: Chrome drops 'end' for garbage-collected utterances
-    // safety net: 'end' sometimes never fires
-    var words = text.split(' ').length;
-    job.timers.push(setTimeout(function () { job.finish(job.started); }, (words * 0.45 / Math.min(1, cfg.rate) + 2) * 1000));
-    var go = function () {
-      if (job.done) return;
-      try {
-        if (synth.paused) synth.resume();
-        synth.speak(u);
-      } catch (e) { job.finish(false); }
+    var cfg = VOICE_CFG[who], hub = job.hub;
+    job.at = 0; // where in text the word it has got to begins
+    // safety net: 'end' sometimes never fires (the words still to say, at its pace)
+    function arm() {
+      clearTimeout(job.safety);
+      var words = text.slice(job.at).split(' ').length;
+      job.safety = setTimeout(function () { job.finish(job.started); }, (words * 0.45 / Math.min(1, cfg.rate) + 2) * 1000);
+    }
+    function say(from) {
+      var u = new Utter(text.slice(from));
+      u.rate = cfg.rate;
+      u.pitch = cfg.pitch;
+      u.volume = 1;
+      if (!bestVoice) refreshVoices();
+      if (bestVoice) { u.voice = bestVoice; u.lang = bestVoice.lang; } else u.lang = 'en-IN';
+      // (dropped: cut off by a pause; its own late events are not the line's)
+      u.onstart = function () { if (u.dropped) return; job.started = true; if (hub) hub.emit({ type: 'start' }); };
+      u.onboundary = function (e) {
+        if (u.dropped || (e && e.name && e.name !== 'word')) return;
+        job.at = from + (e ? e.charIndex : 0);
+        if (hub) hub.emit({ type: 'word', charIndex: job.at });
+      };
+      // (whole: said to its end in one go, not cut short or paused: cancelSpeech finishes the job before it
+      // cancels the voice)
+      u.onend = function () { if (u.dropped) return; if (hub) hub.emit({ type: 'end', whole: !job.done && !job.wasPaused }); job.finish(true); };
+      u.onerror = function () { if (u.dropped) return; if (hub) hub.emit({ type: 'end', whole: false }); job.finish(false); };
+      job.utter = u; // keep a reference: Chrome drops 'end' for garbage-collected utterances
+      var go = function () {
+        if (job.done || u.dropped) return;
+        try {
+          if (synth.paused) synth.resume();
+          synth.speak(u);
+        } catch (e) { job.finish(false); }
+      };
+      var since = Date.now() - lastCancelAt; // Chrome can swallow a speak() issued right after cancel()
+      if (since < 120) job.timers.push(setTimeout(go, 120 - since)); else go();
+    }
+    job.pause = function () {
+      clearTimeout(job.safety);
+      if (job.utter) job.utter.dropped = true;
+      try { synth.cancel(); lastCancelAt = Date.now(); } catch (e) { /* ignore */ }
     };
-    var since = Date.now() - lastCancelAt; // Chrome can swallow a speak() issued right after cancel()
-    if (since < 120) job.timers.push(setTimeout(go, 120 - since)); else go();
+    job.resume = function () {
+      if (job.done) return;
+      arm();
+      say(job.at);
+    };
+    arm();
+    say(0);
   }
 
   // A recorded line plays on the one shared <audio> element. When it starts, job.told() passes its
@@ -1773,7 +1801,8 @@
     var el = VO.element(), fell = false, mySrc;
     function detach() { el.onended = el.onerror = el.onplaying = null; }
     function fb() {
-      if (fell || job.done || job.started) return;
+      // (not while paused: the pause itself stops a play() still on its way; it is played again on resume)
+      if (fell || job.done || job.started || job.paused) return;
       fell = true;
       detach();
       try { el.pause(); } catch (e) { /* ignore */ }
@@ -1781,6 +1810,20 @@
       fallback();
     }
     if (!el) { fallback(); return; }
+    // the safety net for where it is now: a load that stalls (3 s), or, once it plays, the rest of its
+    // length + 0.6 s
+    function arm() {
+      clearTimeout(job.safety);
+      if (!job.started) { job.safety = setTimeout(fb, 3000); return; }
+      var left = Math.max(0, clip.secs - (el.currentTime || 0)) / VO.rate;
+      job.safety = setTimeout(function () { job.finish(true); }, left * 1000 + 600);
+    }
+    function play() {
+      try {
+        var pr = el.play();
+        if (pr && pr.catch) pr.catch(fb);
+      } catch (e) { fb(); }
+    }
     detach();
     el.muted = false;
     el.volume = 1;
@@ -1793,15 +1836,20 @@
     el.onplaying = function () {
       if (el.src !== mySrc || job.started) return;
       job.started = true;
-      var left = Math.max(0, clip.secs - (el.currentTime || 0)) / VO.rate;
-      job.timers.push(setTimeout(function () { job.finish(true); }, left * 1000 + 600));
+      arm();
       job.told({ clip: true, secs: clip.secs, rate: VO.rate, words: clip.words, now: function () { return el.src === mySrc ? el.currentTime || 0 : Infinity; } });
     };
-    job.timers.push(setTimeout(fb, 3000)); // stalled load
-    try {
-      var pr = el.play();
-      if (pr && pr.catch) pr.catch(fb);
-    } catch (e) { fb(); }
+    job.pause = function () {
+      clearTimeout(job.safety);
+      try { el.pause(); } catch (e) { /* ignore */ }
+    };
+    job.resume = function () {
+      if (job.done || el.src !== mySrc) return;
+      arm();
+      play();
+    };
+    arm();
+    play();
   }
 
   function startSpeech(text, opts, settle) {
@@ -1821,6 +1869,7 @@
       if (job.done) return;
       job.done = true;
       for (var i = 0; i < job.timers.length; i++) clearTimeout(job.timers[i]);
+      clearTimeout(job.safety);
       if (job.audio) {
         var a = job.audio;
         job.audio = null;
@@ -1840,8 +1889,34 @@
       told({ clip: false, synth: job.hub });
       speakSynth(job, text, who);
     };
-    if (clip) speakClip(job, clip, synthInstead);
-    else synthInstead();
+    var begin = function () {
+      if (clip) speakClip(job, clip, synthInstead);
+      else synthInstead();
+    };
+    // a line asked for while the game is paused waits, unsaid, for the game to go on
+    if (speechPaused) {
+      job.paused = job.wasPaused = true;
+      job.resume = function () { job.resume = null; begin(); };
+    } else begin();
+  }
+
+  // The game is paused (its menu or screens list open): the line being said holds where it is (a recording
+  // stops at its place, the device voice is cut off at the word it had got to), and goes on from there
+  // when the game does. Its safety timers stop meanwhile, so a pause never cuts it short.
+  var speechPaused = false;
+  function pauseSpeech() {
+    speechPaused = true;
+    var j = curJob;
+    if (!j || j.paused) return;
+    j.paused = j.wasPaused = true;
+    if (j.pause) j.pause();
+  }
+  function resumeSpeech() {
+    speechPaused = false;
+    var j = curJob;
+    if (!j || !j.paused) return;
+    j.paused = false;
+    if (j.resume) j.resume();
   }
 
   function speak(text, opts) {
@@ -2001,6 +2076,8 @@
     // true while a voice line is being spoken (a recording or the device voice)
     speaking: function () { return !!curJob; },
     stopSpeech: guard('stopSpeech', stopSpeech),
+    pauseSpeech: guard('pauseSpeech', pauseSpeech),
+    resumeSpeech: guard('resumeSpeech', resumeSpeech),
     cues: Object.keys(CUES),
     // 'running' once sound can play ('suspended' until the first tap on most browsers; 'none' before init)
     state: function () { try { return ctx ? ctx.state : 'none'; } catch (e) { return 'none'; } },

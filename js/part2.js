@@ -522,6 +522,14 @@
           else tile.classList.remove("nt-lifted");
         },
         key: () => free() && land(420, CQ.EASE.inOut),
+        // the pointer taken away mid-drag: back under its box, not put in
+        cancel: () => {
+          const was = grab;
+          grab = null;
+          if (target) target.classList.remove("p2-hover");
+          if (was && !busy) home();
+          else tile.classList.remove("nt-lifted");
+        },
       });
       // the hand shows it: from the tile to the place that glows
       const nudge = () => {

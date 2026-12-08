@@ -184,6 +184,15 @@
         key: () => {
           if (free()) land(t, 420, CQ.EASE.inOut);
         },
+        // the pointer taken away mid-drag: back to its place in the row, no answer given
+        cancel: () => {
+          const g = grab;
+          grab = null;
+          held = null;
+          box.classList.remove("nt-hover");
+          if (g && !t.moving) home(t);
+          else t.classList.remove("nt-lifted");
+        },
       });
       ctl.list.push(t);
     });

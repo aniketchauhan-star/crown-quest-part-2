@@ -331,6 +331,10 @@
     ambience: (on) => safe(() => A() && A().ambience(on)),
     duck: (on) => safe(() => A() && A().duck(on)),
     stopSpeech: () => safe(() => A() && A().stopSpeech()),
+    // the voice holds where it is while the game is paused (a menu or the screens list open: CQ.pauser),
+    // and goes on from there
+    pauseSpeech: () => safe(() => A() && A().pauseSpeech && A().pauseSpeech()),
+    resumeSpeech: () => safe(() => A() && A().resumeSpeech && A().resumeSpeech()),
     speaking: () => safe(() => !!(A() && A().speaking && A().speaking()), false), // a voice line is being spoken
     setEnabled: (k, on) => safe(() => A() && A().setEnabled(k, on)),
     isEnabled: (k) => safe(() => (A() ? !!A().isEnabled(k) : false), false),
@@ -378,6 +382,36 @@
     return t;
   }
   CQ.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // The game's clock: the time on the wall less the time spent paused (a menu or the screens list open:
+  // CQ.pauser). The story's beats are timed by it, so none of them runs on while the game waits: a beat's
+  // wait (CQ.run.wait), a line's 15 s cap and a line read without a voice (CQ.caption).
+  CQ.clock = {
+    off: 0, // ms spent paused so far
+    at: 0, // when the pause under way began (0: the clock is running)
+    now() {
+      return (this.at || performance.now()) - this.off;
+    },
+    stop() {
+      if (!this.at) this.at = performance.now();
+    },
+    go() {
+      if (!this.at) return;
+      this.off += performance.now() - this.at;
+      this.at = 0;
+    },
+    // fn after ms of the game's time; returns a function that calls it off
+    after(ms, fn) {
+      const end = this.now() + ms;
+      let id = 0;
+      const tick = () => {
+        const left = end - this.now();
+        if (left <= 0) return fn();
+        id = setTimeout(tick, this.at ? 100 : left); // (paused: looks again soon, to go on as the pause ends)
+      };
+      id = setTimeout(tick, Math.max(0, ms));
+      return () => clearTimeout(id);
+    },
+  };
   // Every step of the story awaits through CQ.run, so jumping to another chapter (or restarting a
   // level) cancels whatever was running cleanly instead of leaving it half-finished.
   // While paused (menu or Word Treasure open) the story holds at its next step.
@@ -393,11 +427,13 @@
     },
     pause() {
       if (!this.gate) this.gate = new Promise((r) => (this.openGate = r));
+      CQ.clock.stop();
     },
     resume() {
       const open = this.openGate;
       this.gate = null;
       this.openGate = null;
+      CQ.clock.go();
       if (open) open();
     },
     when(p) {
@@ -420,8 +456,10 @@
         );
       });
     },
+    // ms of the game's time: the clock stops while the game is paused (a wait begun just before a menu was
+    // opened used to run out under it, and the step went on the moment the menu closed)
     wait(ms) {
-      return this.when(CQ.sleep(ms));
+      return this.when(new Promise((r) => CQ.clock.after(ms, r)));
     },
     // Like wait(), but the clock only runs while the game is on screen and not paused (menu or Word
     // Treasure open), and while busy() is false. Used for "time to listen and look" before the story
@@ -1021,17 +1059,26 @@
   };
 
   // ------------------------------------------------------------------ dragging (mouse, touch, pen + keyboard)
-  // h: { enabled(), start(pt), move(pt), end(pt, moved), tap(pt), key() }
+  // h: { enabled(), start(pt), move(pt), end(pt, moved), tap(pt), key(), cancel() }
+  // One thing is dragged at a time, anywhere in the game: a second finger (or pen) put down while the first
+  // is dragging is not taken. If the browser takes the pointer away (pointercancel or lost capture: a system
+  // gesture, a scroll, a call coming in), cancel() sends the thing home: no answer is given and nothing is
+  // taken off.
+  let holder = null; // { id, el }: the pointer dragging now
   CQ.drag = function (el, h) {
     let active = null;
     el.addEventListener("pointerdown", (e) => {
       if (e.button > 0) return;
+      // (a holder whose element has left the page, cut off by a jump, holds nothing any more)
+      if (holder && holder.el.isConnected && holder.id !== e.pointerId) return;
+      if (active) return;
       if (h.enabled && !h.enabled()) return;
       e.preventDefault();
       e.stopPropagation();
       safe(() => el.setPointerCapture(e.pointerId));
       const pt = CQ.stage.toStage(e.clientX, e.clientY);
       active = { id: e.pointerId, start: pt, last: pt, t0: performance.now(), moved: false };
+      holder = { id: e.pointerId, el };
       if (h.start) h.start(pt);
     });
     el.addEventListener("pointermove", (e) => {
@@ -1045,9 +1092,15 @@
       if (!active || e.pointerId !== active.id) return;
       const a = active;
       active = null;
+      if (holder && holder.el === el) holder = null;
       safe(() => el.releasePointerCapture(e.pointerId));
-      const pt = cancelled ? a.last : CQ.stage.toStage(e.clientX, e.clientY);
-      if (!a.moved && !cancelled && performance.now() - a.t0 < 700 && h.tap) h.tap(pt);
+      if (cancelled) {
+        if (h.cancel) h.cancel();
+        else if (h.end) h.end(a.start, false); // (let go where it was picked up: it goes home)
+        return;
+      }
+      const pt = CQ.stage.toStage(e.clientX, e.clientY);
+      if (!a.moved && performance.now() - a.t0 < 700 && h.tap) h.tap(pt);
       else if (h.end) h.end(pt, a.moved);
     };
     el.addEventListener("pointerup", (e) => finish(e, false));
@@ -1124,10 +1177,16 @@
       },
       true
     );
+    // the keys that act in the game (a press on a tile, a bar, a box; Next and Back)
+    const GAME_KEYS = ["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown"];
     document.addEventListener(
       "keydown",
       (e) => {
         held = false;
+        // paused (the menu or the screens list open): the game takes no key; the open panel takes its own,
+        // and Escape and Tab do their work
+        const inPanel = e.target && e.target.closest && e.target.closest("#modal, .nav-list, .nav");
+        if (CQ.pauser && CQ.pauser.count && GAME_KEYS.includes(e.key) && !inPanel) return stop(e);
         if ((e.key === "Enter" || e.key === " ") && !T.open() && !T.free(e.target)) stop(e);
       },
       true

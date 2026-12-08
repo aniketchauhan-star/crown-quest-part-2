@@ -443,7 +443,8 @@
       this.sr.textContent = CQ.speakable(text);
       this.words = wordsOf(text);
       this.heard = -1;
-      this.shownAt = performance.now();
+      // (the caption's times are the game's (CQ.clock): they stand still while the game is paused)
+      this.shownAt = CQ.clock.now();
       // a line with a voice (its recording, or the device's) waits for it to start; if it never does, the
       // line is shown in full
       const voiceOn = !this.opts.quiet && CQ.audio.isEnabled("voice");
@@ -451,12 +452,12 @@
       this.mode = voiced ? "wait" : "whole";
       this.render(!!voiced);
       if (voiced)
-        setTimeout(() => {
+        CQ.clock.after(3500, () => {
           if (this.typing === n || n !== this.line) return;
           this.mode = "whole"; // (no voice after all: as if shown without one, from now)
-          this.shownAt = performance.now();
+          this.shownAt = CQ.clock.now();
           this.reveal(n);
-        }, 3500);
+        });
       CQ.anim(this.el, [{ transform: "translateY(-12px)", opacity: 0.2 }, { transform: "translateY(0)", opacity: 1 }], {
         duration: 420,
         easing: CQ.EASE.out,
@@ -579,7 +580,7 @@
         if (!v || (!v.clip && !v.synth)) {
           if (pass === undefined) {
             this.mode = "whole";
-            this.shownAt = performance.now();
+            this.shownAt = CQ.clock.now();
           }
           return this.reveal(n, pass);
         }
@@ -600,10 +601,10 @@
       const chars = this.chars; // (null: shown in full already, by a tap; the voice is still followed)
       const W = v.words && v.words.length === 2 * this.words.length ? v.words : null;
       const rate = v.rate || 1;
-      const t0 = performance.now();
+      const t0 = CQ.clock.now();
       // where the voice is in its clip (s): the clip's own clock, or the time since it started
       const clock = () => {
-        const wall = ((performance.now() - t0) / 1000) * rate;
+        const wall = ((CQ.clock.now() - t0) / 1000) * rate;
         const t = v.now ? v.now() : NaN;
         if (t === Infinity) return Infinity;
         return t > 0 ? t : wall > 0.25 ? wall : 0;
@@ -642,7 +643,7 @@
       };
       const step = () => {
         if (n !== this.line || !start) return;
-        const now = performance.now();
+        const now = CQ.clock.now();
         // the device voice doesn't say which word it is on (some don't): by how long its words take (with
         // no LEAD: a guess that runs early brings things in before their words)
         if (!byWords) {
@@ -657,7 +658,7 @@
       };
       const begin = () => {
         if (start) return;
-        start = performance.now();
+        start = CQ.clock.now();
         this.typing = n;
         if (pass === undefined) this.mode = "voice";
         requestAnimationFrame(step);
@@ -672,7 +673,7 @@
         } else if (ev.type === "end") {
           over = true;
           // (only a line said in full teaches the voice's speed: not one cut short or skipped on)
-          if (start && pass === undefined && ev.whole) CQ.voiceTime.learn(text, (performance.now() - start) / 1000);
+          if (start && pass === undefined && ev.whole) CQ.voiceTime.learn(text, (CQ.clock.now() - start) / 1000);
         }
       });
     },
@@ -682,7 +683,7 @@
       if (this.mode === "whole") {
         // no voice: about where a voice would be by now
         const plan = CQ.voiceTime.plan(this.text || "");
-        const T = (performance.now() - this.shownAt) / 1000 + LEAD;
+        const T = (CQ.clock.now() - this.shownAt) / 1000 + LEAD;
         let k = -1;
         while (k + 1 < plan.length && T >= plan[k + 1]) k++;
         return k;
@@ -691,7 +692,7 @@
     },
     // Resolves when the voice of the line `text` gets to str (as it begins its last word), with that line
     // on screen (the one there now, or the next to come); or once the line has gone (skipped on); or after
-    // 15 s at the latest. No str (or words the line doesn't have): as the voice begins the line, never
+    // 15 s at the latest (of the game's time: not while it is paused). No str (or words the line doesn't have): as the voice begins the line, never
     // before it (a line can start late: it waits for Grumble's snore to end; asked 2026-12-01, "the audio
     // will say X, then X come": until then such a beat came as soon as the line was asked for, before its
     // voice had begun).
@@ -700,13 +701,13 @@
       const at = str ? text.indexOf(str) : -1;
       const target = at < 0 ? 0 : wordAt(wordsOf(text), at + String(str).replace(/\s+$/, "").length - 1);
       const from = this.line;
-      const t0 = performance.now();
+      const t0 = CQ.clock.now();
       return new Promise((res) => {
         let seen = false;
         const check = () => {
           const here = this.text === text && this.line >= from;
           if (here) seen = true;
-          if ((here && this.saidUpTo() >= target) || (seen && !here) || performance.now() - t0 > 15000) return res();
+          if ((here && this.saidUpTo() >= target) || (seen && !here) || CQ.clock.now() - t0 > 15000) return res();
           setTimeout(check, 25);
         };
         check();
@@ -810,12 +811,12 @@
     const busy = () => CQ.caption.busy;
     const skip = CQ.next.listen({ back: opts.back });
     const timeline = (async () => {
-      const t0 = performance.now();
+      const t0 = CQ.clock.now();
       const r = await speech;
       // voice off or unavailable: time to read the caption (a replay already gave that time)
       const heard = (r && r.spoken) || CQ.caption.busy;
       const readMs = heard ? 300 : advance === "auto" ? 900 + words * 300 : 1000 + words * 320;
-      const left = readMs - (performance.now() - t0);
+      const left = readMs - (CQ.clock.now() - t0);
       if (left > 0) await CQ.run.hold(left, busy);
       const look = advance === "auto" ? (opts.pause != null ? opts.pause : 450) : opts.hold != null ? opts.hold : CQ.next.lookTime(words);
       await CQ.run.hold(look + CQ.PACE.breath, busy);
@@ -1342,12 +1343,18 @@
   };
 
   // ------------------------------------------------------------------ pause (any open panel pauses the story)
+  // The story holds at its next step and the game's clock stops (CQ.clock: a beat's wait, a line's timing);
+  // the line being said holds where it is and goes on from there; the help waiting for the child (CQ.idle)
+  // is put by, and armed again as the game goes on, unless the game has moved to another screen meanwhile.
   CQ.pauser = {
     count: 0,
+    idle: null,
     hold() {
       if (this.count++ === 0) {
         CQ.run.pause();
         CQ.audio.duck(true);
+        CQ.audio.pauseSpeech();
+        this.idle = CQ.idle.fn ? { fn: CQ.idle.fn, ms: CQ.idle.ms, gen: CQ.gen } : null;
         CQ.idle.disarm();
         CQ.hand.stop();
       }
@@ -1357,6 +1364,10 @@
       if (--this.count === 0) {
         CQ.run.resume();
         CQ.audio.duck(false);
+        CQ.audio.resumeSpeech();
+        const was = this.idle;
+        this.idle = null;
+        if (was && was.gen === CQ.gen && !CQ.idle.fn) CQ.idle.arm(was.fn, was.ms);
       }
     },
   };
@@ -1380,7 +1391,11 @@
       this.nextBtn = button("btn-wood nav-btn nav-step", ICON.next, C().ui.next, this.steps, () => this.step(1));
       this.list = CQ.el("div", "panel nav-list hidden", ui);
       this.list.setAttribute("role", "menu");
-      this.items = C().screens.map((s) => {
+      // the screens the list shows, and Back and Next step through: a screen the story passes by (Q1D, "Drag
+      // to both sides": js/flow.js, SHOW_ONLY) only in a test build (?qa=1)
+      const passedBy = (CQ.flow && CQ.flow.SHOW_ONLY) || [];
+      this.screens = C().screens.filter((s) => CQ.qa || !passedBy.includes(s.id));
+      this.items = this.screens.map((s) => {
         const b = button("nav-item", `<span class="ni-n">${s.n}</span><span class="ni-t">${CQ.rich(s.title)}</span>`, s.title, this.list, () => this.go(s.id));
         b.setAttribute("role", "menuitem");
         b.dataset.cp = s.id;
@@ -1411,10 +1426,18 @@
       this.steps.classList.toggle("hidden", !on); // (the intro hides them again while its Skip is up: js/flow.js)
       if (!on) this.close();
     },
+    // The screen of the list before (d −1) or after (d 1) the one on now (by their order in the quest, so a
+    // screen the list leaves out, opened by its link, has a before and an after too)
+    neighbour(d) {
+      const all = C().screens;
+      let i = all.findIndex((s) => s.id === this.current);
+      if (i < 0) return null;
+      for (i += d; all[i] && !this.screens.includes(all[i]); i += d);
+      return all[i] || null;
+    },
     // Back / Next (top right): the screen before or after the one on now, from its beginning
     step(d) {
-      const list = C().screens;
-      const to = list[list.findIndex((s) => s.id === this.current) + d];
+      const to = this.neighbour(d);
       if (!to || !CQ.flow || CQ.flow.jumping) return;
       CQ.flow.jumping = true; // one jump per tap, even when tapped twice quickly
       setTimeout(() => (CQ.flow.jumping = false), 1500);
@@ -1431,9 +1454,8 @@
     setCurrent(cp) {
       this.current = cp;
       this.items.forEach((b) => b.classList.toggle("now", b.dataset.cp === cp));
-      const i = C().screens.findIndex((s) => s.id === cp);
-      this.prevBtn.disabled = i <= 0;
-      this.nextBtn.disabled = i < 0 || i >= C().screens.length - 1;
+      this.prevBtn.disabled = !this.neighbour(-1);
+      this.nextBtn.disabled = !this.neighbour(1);
     },
     toggle() {
       if (this.isOpen) this.close();
@@ -1497,11 +1519,12 @@
       this.el.addEventListener("click", (e) => {
         if (e.target === this.el) this.close();
       });
-      const panel = CQ.el("div", "panel menu-panel", this.el);
+      const panel = (this.panel = CQ.el("div", "panel menu-panel", this.el));
       panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "true");
       panel.setAttribute("aria-label", c.paused);
       CQ.el("h2", "panel-title", panel, c.paused);
-      button("btn-wood big resume", `${ICON.next}<span>${c.resume}</span>`, c.resume, panel, () => this.close());
+      this.resumeBtn = button("btn-wood big resume", `${ICON.next}<span>${c.resume}</span>`, c.resume, panel, () => this.close());
       const toggles = CQ.el("div", "toggles", panel);
       this.toggles = {};
       [
@@ -1537,6 +1560,26 @@
           else if (CQ.flow && CQ.flow.started) this.open();
         }
       });
+      // While it is open the keyboard stays in it: Tab and Shift+Tab go round its buttons, and the focus,
+      // if it gets out (a click on the dark round it), comes back to Resume.
+      const stops = () => Array.from(panel.querySelectorAll("button:not([disabled])")).filter((b) => b.offsetParent !== null);
+      panel.addEventListener("keydown", (e) => {
+        if (e.key !== "Tab") return;
+        const list = stops();
+        if (!list.length) return;
+        const first = list[0];
+        const last = list[list.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+      document.addEventListener("focusin", (e) => {
+        if (this.isOpen && !panel.contains(e.target)) this.resumeBtn.focus({ preventScroll: true });
+      });
     },
     refresh() {
       Object.keys(this.toggles).forEach((k) => {
@@ -1545,19 +1588,27 @@
         this.toggles[k].setAttribute("aria-checked", on ? "true" : "false");
       });
     },
+    // Open, the focus goes to Resume (Enter or Space goes straight back to the game); closed, it goes back
+    // where it was, if that is still there.
     open() {
       if (this.isOpen) return;
       this.refresh();
+      this.back = document.activeElement;
       this.el.classList.remove("hidden");
       this.isOpen = true;
       CQ.pauser.hold();
       CQ.audio.play("ui.tap");
+      this.resumeBtn.focus({ preventScroll: true });
     },
     close() {
       if (!this.isOpen) return;
       this.el.classList.add("hidden");
       this.isOpen = false;
       CQ.pauser.release();
+      const back = this.back;
+      this.back = null;
+      if (back && back !== document.body && back.isConnected && back.focus) back.focus({ preventScroll: true });
+      else if (this.panel.contains(document.activeElement)) document.activeElement.blur();
     },
   };
 
@@ -1928,9 +1979,13 @@
     async close() {
       if (!this.isOpen) return;
       this.isOpen = false;
+      const gen = CQ.gen;
       document.body.classList.remove("eb-scene");
       CQ.focus.off();
       if (!this.el.classList.contains("hidden")) await CQ.anim(this.el, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: CQ.EASE.in, essential: true });
+      // (a jump while it faded: hide() has put everything back, and the new screen's camera and blur are
+      // its own)
+      if (gen !== CQ.gen) return;
       this.el.classList.add("hidden");
       this.el.style.opacity = "";
       document.body.classList.remove("solving");
@@ -2088,6 +2143,10 @@
       document.body.classList.remove("solving", "eb-scene");
       if (CQ.world.root) CQ.world.root.classList.remove("slow-dark");
       if (CQ.world.root) CQ.world.root.classList.remove("solving");
+      // (and the formula screen's dark, at once: a jump made during a balance's working left the next
+      // screen dark behind its balance; #world.presenting, js/world.js)
+      if (CQ.balance) CQ.balance.present(false, true);
+      else if (CQ.world.root) CQ.world.root.classList.remove("presenting");
       this.el.classList.add("hidden");
       this.el.style.opacity = "";
       this.el.innerHTML = "";

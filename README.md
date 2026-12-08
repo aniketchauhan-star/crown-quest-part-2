@@ -87,10 +87,10 @@ runs straight from the folder.
 
 | Shortcut | What it does |
 |---|---|
-| `index.html#B2` | Start at a chapter: `intro`, `B1`–`B3` (the balances), `Q1`–`Q5` (the equations), `Q1D` (Q1 dragged to both sides, step by step: a screen of the list only), `finale` |
-| `?qa=1` | Show **Next** on every screen for testing |
+| `index.html#B2` | Start at a chapter: `intro`, `B1`–`B3` (the balances), `Q1`–`Q5` (the equations), `Q1D` (Q1 dragged to both sides, step by step: never reached in the story), `finale` |
+| `?qa=1` | Show **Next** on every screen for testing, and `Q1D` in the screens list and between ◀ ▶ |
 | `?sound=0` | No sound at all (for automated tests) |
-| Esc | Pause, with Music, Sound effects, Voice and Reduced motion switches |
+| Esc | Pause, with Music, Sound effects, Voice and Reduced motion switches (the voice holds mid-line and goes on from there) |
 
 ## Project structure
 

@@ -40,6 +40,7 @@
       opts = opts || {};
       if (!ORDER.includes(cp)) cp = "intro";
       CQ.run.restart();
+      CQ.idle.disarm(); // (the help of the screen left behind never comes on the way to the next one)
       const veil = this.started && !opts.noVeil; // a chapter jump or a restart mid-game: dip softly to dark and back
       this.started = true;
       let start = ORDER.indexOf(cp);
@@ -742,7 +743,21 @@
       new Promise((res) => {
         let alive = true;
         let from = null;
-        const at = (dx, dy) => els.forEach((e) => (e.style.translate = `${dx}px ${dy}px`));
+        let now = { dx: 0, dy: 0 }; // where they have been dragged to (balance units)
+        const at = (dx, dy) => {
+          now = { dx, dy };
+          els.forEach((e) => (e.style.translate = `${dx}px ${dy}px`));
+        };
+        // let go near where they stood (or the pointer taken away): they glide back onto the pan
+        const back = (dx, dy) => {
+          els.forEach((e) => e.classList.remove("dragging"));
+          CQ.audio.play("bar.return", { volume: 0.5 });
+          els.forEach((e) => {
+            e.style.translate = "";
+            CQ.anim(e, [{ translate: `${dx}px ${dy}px` }, { translate: "0px 0px" }], { duration: 300, easing: CQ.EASE.out, keep: false });
+          });
+          now = { dx: 0, dy: 0 };
+        };
         const done = (going) => {
           els.forEach((e) => {
             e.classList.remove("p2-drag", "dragging");
@@ -795,14 +810,12 @@
               const dy = (w.y - from.y) / S;
               els.forEach((e) => e.classList.remove("dragging"));
               if (Math.hypot(dx, dy) > FAR) return off(dx, dy);
-              CQ.audio.play("bar.return", { volume: 0.5 });
-              els.forEach((e) => {
-                e.style.translate = "";
-                CQ.anim(e, [{ translate: `${dx}px ${dy}px` }, { translate: "0px 0px" }], { duration: 300, easing: CQ.EASE.out, keep: false });
-              });
+              back(dx, dy);
             },
             tap: () => off(0, 0),
             key: () => off(0, 0),
+            // the pointer taken away mid-drag: back onto the pan, not taken off
+            cancel: () => alive && back(now.dx, now.dy),
           });
         });
         // the hand shows it: from the things, up and away from the balance's middle
@@ -1473,4 +1486,5 @@
     finale: runFinale,
   };
   CQ.flow.ORDER = ORDER;
+  CQ.flow.SHOW_ONLY = SHOW_ONLY; // (the screens list leaves them out, unless ?qa=1: js/ui.js, CQ.nav)
 })();
