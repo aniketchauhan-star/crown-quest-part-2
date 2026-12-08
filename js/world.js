@@ -545,8 +545,9 @@
           if (f === 4 || f === 8) {
             breath[3] = rec ? Math.max(900, Math.round((rec.len - rec.out) * 1000) + 150) : 900; // until it ends
             if (aloud) {
-              // frame 4: the sleep bubble on his nose bursts as he snores out (Part 2's sleep, 2026-12-01)
-              if (f === 4) CQ.audio.play("grumble.pop", { volume: this.loudVol * 0.8 });
+              // (frames 4 and 8: a puff of breath from his mouth as he snores out. No bubble on his nose any
+              // more, nor its pop: asked 2026-12-08, "do not show a nose water and bubble… only wind coming
+              // from mouth")
               if (!rec) CQ.audio.play("grumble.snoreOut", { volume: this.loudVol * 0.85 });
               aloud = false;
               this.loud--;
@@ -2054,6 +2055,13 @@
         const lit = on !== false && (!only || only === side);
         [plate, ...this.items[side].map((it) => it.el)].forEach((el) => el && el.classList.toggle(cls, lit));
       });
+    }
+    // While a line is about one pan ("Remove 1 crown from the left side.", "Find the value of the right-hand
+    // side."), the other pan, its plate, ropes and all on it, steps back (asked 2026-12-08: "when talking
+    // about another side then fade another side"; p2.css, .bal-side.p2-aside). side: the pan talked about;
+    // null: both pans as they were.
+    onlySide(side) {
+      ["left", "right"].forEach((s) => this.sides[s].g.classList.toggle("p2-aside", !!side && s !== side));
     }
     // Set up a whole level instantly and level the beam.
     setup(cfg) {

@@ -332,7 +332,7 @@
   // new character sheets' sounds, 2026-12-01: CONTENT.audio.overrides).
   var SYNTH_FOR = {
     'zippy.win': 'zippy.laugh',
-    'grumble.pop': 'ui.pop', 'grumble.snort': 'grumble.mumble', 'grumble.flail': 'ui.swoosh',
+    'grumble.snort': 'grumble.mumble', 'grumble.flail': 'ui.swoosh',
     'grumble.boing': 'name.burst', 'grumble.inhale': 'title.absorb', 'grumble.huff': 'dust.puff',
     'crown.plonk': 'coin.clink', 'zippy.helmet': 'balance.clang', 'bar.catch': 'bar.place'
   };

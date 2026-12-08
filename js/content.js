@@ -154,6 +154,9 @@ window.CONTENT = {
    *   one drag). The left pan's first: the balance tips and the step's row is written, the − x on its left
    *   side only; then the right pan's: its − x comes on the row's right side and the balance is level again.
    *   takeOn: the words naming them, on which they start to glow and pulse until they are off.
+   *   about: the pan a line is about ("left", "right"; a drag step's is its drag's side), and aboutOn its words
+   *   ("left side", "right pan"): from them the other pan fades back until the step is done (asked
+   *   2026-12-08: "when talking about another side then fade another side"; CQ.balance.onlySide).
    *   A cue (…On) is an exact piece of the line's words.
    * check = x put back in (the review of 2026-12-04), each line its own screen: say (Balance 1, 2: the
    * balance as it began comes back, and the equation), then "Find the value of the left-hand side." with the
@@ -174,13 +177,13 @@ window.CONTENT = {
       pans: { left: { crowns: 3, coins: 2 }, right: { crowns: 1, coins: 10 } },
       solve: [
         { say: "b1L10", glow: { crowns: [1, 1] }, glowOn: "crowns", lit: [{ on: "crowns", what: "x", in: "eq" }] },
-        { say: "b1L11", drag: { side: "left", crowns: 1 }, takeOn: "1 crown", row: "3x + 2 {{− x}} = x + 10 {{− x}}" },
-        { say: "b1L11r", drag: { side: "right", crowns: 1 }, takeOn: "1 crown" },
+        { say: "b1L11", drag: { side: "left", crowns: 1 }, takeOn: "1 crown", aboutOn: "left side", row: "3x + 2 {{− x}} = x + 10 {{− x}}" },
+        { say: "b1L11r", drag: { side: "right", crowns: 1 }, takeOn: "1 crown", aboutOn: "right side" },
         { say: "levelAgain", beamOn: "level again" },
         { ask: "□ + 2 = 10", options: ["4x", "2x"], answer: "2x" },
-        { say: "b1L12", glow: { coins: [2, 0] }, glowOn: "2 coins", lit: [{ on: "2 coins", what: "2" }] },
-        { say: "b1L12l", drag: { side: "left", coins: 2 }, takeOn: "2 coins", row: "2x + 2 {{− 2}} = 10 {{− 2}}" },
-        { say: "b1L12r", drag: { side: "right", coins: 2 }, takeOn: "2 coins" },
+        { say: "b1L12", glow: { coins: [2, 0] }, glowOn: "2 coins", about: "left", aboutOn: "left side", lit: [{ on: "2 coins", what: "2" }] },
+        { say: "b1L12l", drag: { side: "left", coins: 2 }, takeOn: "2 coins", aboutOn: "left pan", row: "2x + 2 {{− 2}} = 10 {{− 2}}" },
+        { say: "b1L12r", drag: { side: "right", coins: 2 }, takeOn: "2 coins", aboutOn: "right pan" },
         { say: "levelAgain", beamOn: "level again" },
         { ask: "2x = □", options: ["12", "8"], answer: "8" },
         { say: "b1L14", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "Divide both", groups: true, groupsOn: "2 equal", groupsRightOn: "equal groups" },
@@ -199,13 +202,13 @@ window.CONTENT = {
       pans: { left: { crowns: 4, coins: 3 }, right: { crowns: 2, coins: 11 } },
       solve: [
         { say: "b2L2", glow: { crowns: [2, 2] }, glowOn: "2 crowns", lit: [{ on: "2 crowns", what: "xterm", in: "eq" }] },
-        { say: "b2L2l", drag: { side: "left", crowns: 2 }, takeOn: "2 crowns", row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}" },
-        { say: "b2L2r", drag: { side: "right", crowns: 2 }, takeOn: "2 crowns" },
+        { say: "b2L2l", drag: { side: "left", crowns: 2 }, takeOn: "2 crowns", aboutOn: "left pan", row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}" },
+        { say: "b2L2r", drag: { side: "right", crowns: 2 }, takeOn: "2 crowns", aboutOn: "right pan" },
         { say: "levelAgain", beamOn: "level again" },
         { ask: "□ + 3 = 11", options: ["6x", "2x"], answer: "2x" },
         { say: "b2L3", glow: { coins: [3, 3] }, glowOn: "3 extra coins", lit: [{ on: "3 extra coins", what: "3" }] },
-        { say: "b2L3l", drag: { side: "left", coins: 3 }, takeOn: "3 coins", row: "2x + 3 {{− 3}} = 11 {{− 3}}" },
-        { say: "b2L3r", drag: { side: "right", coins: 3 }, takeOn: "3 coins" },
+        { say: "b2L3l", drag: { side: "left", coins: 3 }, takeOn: "3 coins", aboutOn: "left pan", row: "2x + 3 {{− 3}} = 11 {{− 3}}" },
+        { say: "b2L3r", drag: { side: "right", coins: 3 }, takeOn: "3 coins", aboutOn: "right pan" },
         { say: "levelAgain", beamOn: "level again" },
         { ask: "2x = □", options: ["14", "8"], answer: "8" },
         { say: "b2L4", glow: { crowns: [2, 0] }, glowOn: "2 crowns", count: { coins: [0, 8] }, countOn: "8 units", lit: [{ on: "2 crowns", what: "xterm" }, { on: "8 units", what: "8" }] },
@@ -389,10 +392,9 @@ window.CONTENT = {
       "dust.puff": "assets/audio/dust-puff.mp3",
       // the moments of Part 2's new character sheets (asked 2026-12-01: "choose a best sound effects new so
       // they match with the new sprite sheet"), real recordings too (crown quest/tools/make_sounds.py, SFX): Grumble's
-      // sleep bubble bursting, his snort as he wakes with a start, his flailing on his back, his spring up,
+      // snort as he wakes with a start, his flailing on his back, his spring up,
       // his big breath before the roar and his huff of steam; the crown plonked on Zippy's head, pulled
       // over his eyes like a helmet, and a heavy gold bar landing in his hands
-      "grumble.pop": "assets/audio/grumble-pop.mp3",
       "grumble.snort": "assets/audio/grumble-snort.mp3",
       "grumble.flail": "assets/audio/grumble-flail.mp3",
       "grumble.boing": "assets/audio/grumble-boing.mp3",
