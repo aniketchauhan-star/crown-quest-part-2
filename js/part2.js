@@ -8,6 +8,7 @@
   const CQ = window.CQ;
   const C = () => window.CONTENT;
   const R = () => CQ.run;
+  const newStep = () => CQ.beats.mark(); // (the next step of the story begins: Back and Next, js/flow.js)
 
   // ------------------------------------------------------------------ the Choose box
   // A blank in a row of working is Part 1's answer box (asked 2026-11-30: "make this like part 1 drop down
@@ -43,6 +44,16 @@
     let misses = 0;
     let finished = false;
     let resolve;
+    // (while the story runs on to a step, CQ.ff: answered at once, the right answer; an equation's first try
+    // (once) with the child's own answer of before (CQ.beats), or none: then it is worked through)
+    if (CQ.ff.on) {
+      const v = opts.once ? CQ.beats.given(null) : answer;
+      if (v == null || key(v) !== key(answer)) return { promise: Promise.resolve({ ok: false, value: v == null ? null : key(v), el: blank }), cancel() {} };
+      const s = CQ.el("span", "p2-ans");
+      s.innerHTML = CQ.rich(key(answer));
+      blank.replaceWith(s);
+      return { promise: Promise.resolve({ ok: true, value: key(answer), el: s }), cancel() {} };
+    }
     const promise = new Promise((res) => (resolve = res));
     // the tiles' row floats in the screen's own layer, right under the box (place);
     // opts.within(): { l, r }, stage px, the strip it keeps inside (the column of an equation's working
@@ -128,6 +139,7 @@
       for (;;) {
         const v = await ctl.take();
         if (finished || v == null) return;
+        if (opts.once) CQ.beats.took(key(v)); // (what comes next depends on it: kept for Back and Next, js/flow.js)
         if (key(v) === key(answer)) {
           CQ.track("answer", { step: "choose", choice: key(v), correct: true, attempt: misses + 1 });
           await ctl.right(); // green, its tick, the chime
@@ -203,7 +215,8 @@
     CQ.anim(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, essential: true });
     CQ.anim(b, [{ transform: "scale(.9)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 600, easing: CQ.EASE.out, essential: true });
     CQ.audio.play("scroll.open");
-    setTimeout(() => wrap.isConnected && CQ.zippy.setVisible(false), 600);
+    if (CQ.ff.on) CQ.zippy.setVisible(false); // (at once while the story runs on to a step: CQ.ff)
+    else setTimeout(() => wrap.isConnected && CQ.zippy.setVisible(false), 600);
     wrap.p2 = { b, main, work, rule, room, note, size: BASE, reserve: false, cols: 1, split: 0 };
     return wrap;
   }
@@ -331,7 +344,7 @@
       const was = P.cols;
       // (the rows there glide to their new places first: the new row is written once they have made room
       // for it, so the big equation gliding up never runs over it)
-      const glide = cellsOf().length ? 340 : 0;
+      const glide = cellsOf().length && !CQ.ff.on ? 340 : 0; // (none while the story runs on to a step: CQ.ff)
       CQ.flip(
         cellsOf(),
         () => {
@@ -421,6 +434,7 @@
     const dropBoth = async (row, talk) => {
       const spots = [row.cells[0], row.cells[2]].map((c) => c.querySelector(".both.p2-hold"));
       if (spots.some((m) => !m)) return spots.forEach((m) => m && m.classList.remove("p2-hold"));
+      await newStep(); // (the left side's drag, and then the right side's, are steps of their own)
       const mark = spots[0].textContent.trim();
       const tray = CQ.el("div", "p2-tiles p2-ops nt-tray nt-open", CQ.ui.layer);
       const tile = CQ.el("div", "nt-tile", CQ.el("div", "nt-slot", tray), `<span class="nt-face">${CQ.rich(mark)}</span>`);
@@ -554,6 +568,7 @@
       try {
         for (let k = 0; k < 2; k++) {
           if (k) {
+            await newStep();
             // the tile comes again, now under the right side's dashed place
             at = { x: 0, y: 0 };
             tile.style.translate = "";
@@ -568,7 +583,8 @@
           const waiting = new Promise((res) => (landed = res));
           if (talk) await say(k ? "eqRight" : "eqLeft", { advance: "auto", pause: 150 });
           else CQ.caption.hide();
-          if (target) {
+          if (CQ.ff.on) land(0, "linear"); // (put in at once while the story runs on to a step: CQ.ff)
+          else if (target) {
             const first = !CQ.store.get("markDragSeen", false);
             CQ.store.set("markDragSeen", true);
             CQ.idle.arm(nudge, first && !k ? 900 : 6000);
@@ -609,6 +625,7 @@
     }
     if (intro) await intro;
     else if (p.intro) await say(p.intro, { advance: "auto", pause: 500 });
+    if (p.intro) await newStep(); // (the equation asked: a step after the line before it)
     // the equation, big by itself, written as its line names it (eqOn: "another crown", "brackets",
     // "minus sign"…), not as the line begins (asked 2026-12-01: "show them one by one"); then, the line
     // said, x = Choose under it
@@ -645,11 +662,17 @@
       // column)
       // (a first step that says the wrong line itself writes its row on that line's words: Q3's
       // "…Multiply both terms in the bracket by −2." and 5x − 2x + 6 = x + 10 on "by −2")
-      if (worked) await say("qSteps", { advance: "auto", pause: 300 });
-      else if (!(p.steps[0] && p.steps[0].say === p.wrong)) await say(p.wrong, { advance: "auto", pause: 300 });
+      if (worked) {
+        await newStep();
+        await say("qSteps", { advance: "auto", pause: 300 });
+      } else if (!(p.steps[0] && p.steps[0].say === p.wrong)) {
+        await newStep();
+        await say(p.wrong, { advance: "auto", pause: 300 });
+      }
       let told = false; // ("Drag it to the left side." said once an equation)
       let both = null; // (the row that did the same to both sides, until the simpler row under it is chosen)
       for (let k = 0; k < p.steps.length; k++) {
+        await newStep();
         const st = p.steps[k];
         const last = k === p.steps.length - 1;
         if (st.ask) {
@@ -708,6 +731,7 @@
     // ---- solved: the working between goes; the equation and x stay, and with the done line x is put back
     // into both sides under them (checkRow, below; a "Check: …" line was taken off on 2026-12-01, "remove
     // this check"; the QA of 2026-12-08 asked for this one row, so that "Both sides equal 15" is seen)
+    await newStep();
     CQ.caption.hide();
     P.reserve = false; // (no more answers: the tiles' strip goes too)
     await dropRows(rowsOf().filter((r) => r !== eqRow && r !== xRow));
@@ -744,14 +768,17 @@
     // ---- Next: the next equation (or the finale), the board handed over to it
     CQ.caption.hide();
     CQ.next.showNext(true);
-    const nudge = () => CQ.hand.tapAt(CQ.next.tapPoint());
-    CQ.idle.arm(nudge, 8000);
-    const next = CQ.next.listen();
-    try {
-      await run.when(next.promise);
-    } finally {
-      CQ.next.unlisten(next.id);
-      if (CQ.idle.fn === nudge) CQ.idle.disarm();
+    // (the story running on past it to a step, CQ.ff: as if Next had been tapped)
+    if (!CQ.ff.on) {
+      const nudge = () => CQ.hand.tapAt(CQ.next.tapPoint());
+      CQ.idle.arm(nudge, 8000);
+      const next = CQ.next.listen();
+      try {
+        await run.when(next.promise);
+      } finally {
+        CQ.next.unlisten(next.id);
+        if (CQ.idle.fn === nudge) CQ.idle.disarm();
+      }
     }
     CQ.next.showNext(false);
     CQ.hand.stop();

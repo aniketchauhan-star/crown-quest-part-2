@@ -561,6 +561,7 @@
     // at once. Ignored while he is snoring already, or if he snored only a moment ago, so a level's start
     // and a line about him never add up; force: a moment that is all about him snores anyway.
     snore(n, vol, force) {
+      if (CQ.ff.on) return; // (not while the story runs on to a step: CQ.ff)
       if (this.loud > 0 || (!force && performance.now() - this.heardAt < 9000)) return;
       this.loud = n || 1;
       this.loudVol = vol || 1;
@@ -570,6 +571,7 @@
     // this, so no voice is ever mixed with a snore (asked 2026-11-09: "snore voice should not come when
     // question template voice come… only 1 snore then question template voice come").
     quiet() {
+      if (CQ.ff.on) return Promise.resolve(); // (the story runs on to a step: CQ.ff)
       const t0 = performance.now();
       return new Promise((res) => {
         const tick = () => {
@@ -1150,7 +1152,8 @@
     async catchBar(value) {
       this.setHeld({ type: "bar", value });
       this.pose("barCatch"); // his fingers close round its ends: oof, it's heavy...
-      setTimeout(() => this.poseName === "barCatch" && this.pose("hold"), 380); // ...and he holds it
+      if (CQ.ff.on) this.pose("hold"); // (at once while the story runs on to a step: CQ.ff)
+      else setTimeout(() => this.poseName === "barCatch" && this.pose("hold"), 380); // ...and he holds it
       CQ.audio.play("bar.catch"); // the gold's dull thud in his hands, under his "uh!"
       CQ.audio.play("zippy.catch");
       CQ.anim(this.body, [{ transform: "translateY(0)" }, { transform: "translateY(22px) scale(1.04,.96)" }, { transform: "translateY(0)" }], {
@@ -1959,7 +1962,7 @@
       const t = d === 0 ? 0 : Math.sign(d) * Math.min(16, 10 + 2 * Math.abs(d));
       const changed = t !== this.target;
       this.target = t;
-      if (opts.instant) {
+      if (opts.instant || CQ.ff.on) {
         this.angle = t;
         this.vel = 0;
         this.apply();
@@ -1967,10 +1970,11 @@
         CQ.audio.play("balance.creak");
         this.pendingClang = true;
       }
-      this.setEmblem(d === 0, opts.instant);
+      this.setEmblem(d === 0, opts.instant || CQ.ff.on);
       return d;
     }
     wobble(v) {
+      if (CQ.ff.on) return;
       this.vel += v || 9;
     }
     // Level or not: said for screen readers on the hub, and a flash at the hub when it changes.
@@ -2106,7 +2110,10 @@
     setup(values, opts) {
       opts = opts || {};
       this.clear();
-      const order = opts.shuffle === false ? values.slice() : CQ.shuffle(values);
+      // (opts.order: the order they stood in before, when a screen is set up afresh for a step back or
+      // on: CQ.beats; the order is kept, this.order)
+      const order = opts.order && opts.order.length === values.length ? opts.order.slice() : opts.shuffle === false ? values.slice() : CQ.shuffle(values);
+      this.order = order.slice();
       const xs = [L.BX - 270, L.BX, L.BX + 270];
       order.forEach((v, i) => {
         const x = xs[i];

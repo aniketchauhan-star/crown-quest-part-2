@@ -60,6 +60,11 @@
   function writeIn(el, at, each) {
     each = each || 45;
     const chars = letters(el);
+    // (written at once while the story runs on to a step: CQ.ff)
+    if (CQ.ff.on) {
+      chars.forEach((c) => c.classList.add("on"));
+      return 0;
+    }
     el.classList.add("writing");
     const t0 = performance.now() + (at || 0);
     let shown = 0;
@@ -87,6 +92,11 @@
     src = String(src);
     line = String(line);
     const chars = letters(el);
+    // (written at once, nothing lit, while the story runs on to a step: CQ.ff)
+    if (CQ.ff.on) {
+      chars.forEach((c) => c.classList.add("on"));
+      return Promise.resolve();
+    }
     el.classList.add("writing");
     // the word of the line each letter is said in: el's letters are src's, in order (less the spaces and
     // marks its drawing leaves out), and src stands in the line at `base`

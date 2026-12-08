@@ -447,7 +447,7 @@
       this.shownAt = CQ.clock.now();
       // a line with a voice (its recording, or the device's) waits for it to start; if it never does, the
       // line is shown in full
-      const voiceOn = !this.opts.quiet && CQ.audio.isEnabled("voice");
+      const voiceOn = !this.opts.quiet && !CQ.ff.on && CQ.audio.isEnabled("voice"); // (none while the story runs on: CQ.ff)
       const voiced = voiceOn && ((window.CQVoice && CQVoice.lookup(text)) || ("speechSynthesis" in window && window.SpeechSynthesisUtterance));
       this.mode = voiced ? "wait" : "whole";
       this.render(!!voiced);
@@ -697,6 +697,7 @@
     // will say X, then X come": until then such a beat came as soon as the line was asked for, before its
     // voice had begun).
     when(text, str) {
+      if (CQ.ff.on) return Promise.resolve(); // (the story runs on to a step: CQ.ff)
       text = String(text);
       const at = str ? text.indexOf(str) : -1;
       const target = at < 0 ? 0 : wordAt(wordsOf(text), at + String(str).replace(/\s+$/, "").length - 1);
@@ -794,6 +795,13 @@
   //   opts.quiet: a prompt brought back after a hint is shown again but not said again
   CQ.say = async function (id, opts) {
     opts = opts || {};
+    // (while the story runs on to a step, CQ.ff: the line is shown, not said, and the story goes straight on)
+    if (CQ.ff.on) {
+      CQ.caption.set(opts.text || CQ.T(id, opts.vars), { id, who: opts.who, quiet: true });
+      if ((opts.advance || "hold") === "none") return null;
+      await CQ.run.when(null);
+      return "next";
+    }
     // never over a snore: if Grumble is snoring (or about to), his snore ends first, then the line and
     // its voice come (asked 2026-11-09: "do not mix the voice")
     if (!opts.quiet && CQ.grumble) await CQ.run.when(CQ.grumble.quiet());
@@ -929,6 +937,7 @@
   };
 
   CQ.comic = function (text, wp, opts) {
+    if (CQ.ff.on) return; // (none while the story runs on to a step: CQ.ff)
     opts = opts || {};
     const p = CQ.camera.toScreen(wp);
     const e = CQ.el("div", "comic " + (opts.color || "purple"), CQ.ui.layer);
@@ -1148,6 +1157,7 @@
     },
     // Turn it off in ms (unless something else was focused meanwhile).
     offAfter(ms) {
+      if (CQ.ff.on) return void this.off(true); // (at once while the story runs on: CQ.ff)
       const t = this.tok;
       setTimeout(() => t === this.tok && this.off(), ms);
     },
@@ -1386,8 +1396,12 @@
       this.replayBtn = button("btn-wood nav-btn", ICON.restart, C().ui.replay, this.el, () => this.replay());
       this.listBtn.setAttribute("aria-haspopup", "true");
       this.listBtn.setAttribute("aria-expanded", "false");
-      // top right: Back and Next, to the screen before and the screen after (asked 2026-12-04: "add a next
-      // button and a back button. In upper corner"). Hidden while the intro's Skip stands in that corner.
+      // top right: Back and Next (asked 2026-12-04: "add a next button and a back button. In upper corner"),
+      // a step of the story at a time: the line before or after, with what comes with it, or the child's
+      // turn before or after (asked 2026-12-08: "next and back button work like the 1-1 interaction back and
+      // forward no need to next full screen and backscreen"; until then they went to the screen before or
+      // after, from its beginning). js/flow.js, CQ.flow.step and CQ.beats. Hidden while the intro's Skip
+      // stands in that corner.
       this.steps = CQ.el("div", "nav nav-steps hidden", ui);
       this.prevBtn = button("btn-wood nav-btn nav-step", ICON.back, C().ui.back, this.steps, () => this.step(-1));
       this.nextBtn = button("btn-wood nav-btn nav-step", ICON.next, C().ui.next, this.steps, () => this.step(1));
@@ -1428,22 +1442,19 @@
       this.steps.classList.toggle("hidden", !on); // (the intro hides them again while its Skip is up: js/flow.js)
       if (!on) this.close();
     },
-    // The screen of the list before (d −1) or after (d 1) the one on now (by their order in the quest, so a
-    // screen the list leaves out, opened by its link, has a before and an after too)
-    neighbour(d) {
-      const all = C().screens;
-      let i = all.findIndex((s) => s.id === this.current);
-      if (i < 0) return null;
-      for (i += d; all[i] && !this.screens.includes(all[i]); i += d);
-      return all[i] || null;
-    },
-    // Back / Next (top right): the screen before or after the one on now, from its beginning
+    // Back / Next (top right): the step of the story before (d −1) or after (d 1) the one on now (js/flow.js)
     step(d) {
-      const to = this.neighbour(d);
-      if (!to || !CQ.flow || CQ.flow.jumping) return;
-      CQ.flow.jumping = true; // one jump per tap, even when tapped twice quickly
-      setTimeout(() => (CQ.flow.jumping = false), 1500);
-      this.go(to.id);
+      if (!CQ.flow || !CQ.flow.canStep(d)) return;
+      this.close();
+      CQ.audio.play("ui.tap");
+      CQ.flow.step(d);
+    },
+    // Back and Next as they can be pressed now (at the first step of the quest there is none before it, at
+    // the finale none after it)
+    sync() {
+      if (!this.prevBtn || !CQ.flow) return;
+      this.prevBtn.disabled = !CQ.flow.canStep(-1);
+      this.nextBtn.disabled = !CQ.flow.canStep(1);
     },
     // the two buttons fade back while Zippy swings past their corner, and come back after (design review,
     // 2026-11-23: "Zippy overlaps the HUD. In Level 2 the monkey covers the Menu and Restart buttons.
@@ -1456,8 +1467,7 @@
     setCurrent(cp) {
       this.current = cp;
       this.items.forEach((b) => b.classList.toggle("now", b.dataset.cp === cp));
-      this.prevBtn.disabled = !this.neighbour(-1);
-      this.nextBtn.disabled = !this.neighbour(1);
+      this.sync();
     },
     toggle() {
       if (this.isOpen) this.close();
@@ -1651,6 +1661,7 @@
     GLOW: 1100, // ms the red light at the screen's corners comes and goes
     // Resolves when the shake is over (what follows it, a tile or label going home, waits for it).
     wrong(el, opts) {
+      if (CQ.ff.on) return Promise.resolve(); // (no red, no shake while the story runs on: CQ.ff)
       opts = opts || {};
       if (!opts.silent) CQ.audio.play("tryagain");
       if (el) {
@@ -1667,6 +1678,7 @@
     // closes in from the corners, stays a moment and fades. A wrong answer meanwhile starts both again.
     // Transform and opacity only.
     alarm() {
+      if (CQ.ff.on) return Promise.resolve();
       const stage = CQ.stage.el;
       const vp = stage && stage.parentElement;
       if (!vp || !vp.animate) return Promise.resolve(); // (no Web Animations: the control's red only)
@@ -1709,6 +1721,7 @@
       );
     },
     right(el, opts) {
+      if (CQ.ff.on) return; // (no tick, no sparkle while the story runs on: CQ.ff)
       opts = opts || {};
       if (!opts.silent) CQ.audio.play("correct");
       if (!el) return;
@@ -1986,7 +1999,7 @@
     // as a line is said ("Gradually fade the game background to dark").
     darken(slow) {
       const root = CQ.world.root;
-      if (slow) {
+      if (slow && !CQ.ff.on) {
         root.classList.add("slow-dark");
         setTimeout(() => root.classList.remove("slow-dark"), 2600);
       }
@@ -2083,6 +2096,7 @@
       if (opts && opts.instant) return Promise.resolve(row);
       const along = opts && opts.along && String(opts.along).indexOf(text) >= 0 ? String(opts.along) : null;
       const pop = () => CQ.audio.play("ui.pop", { volume: 0.6 });
+      if (CQ.ff.on) glide = 0; // (the story runs on to a step: CQ.ff)
       if (glide) {
         row.style.visibility = "hidden";
         setTimeout(() => {

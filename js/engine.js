@@ -277,6 +277,50 @@
     reduced: !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
   };
 
+  // ------------------------------------------------------------------ running on (Back and Next, a step at a time)
+  // Back and Next (top right) go one step of the story at a time (asked 2026-12-08: "next and back button
+  // work like the 1-1 interaction back and forward… no need to next full screen and backscreen"): the
+  // screen is set up afresh and its story runs on at once, unseen and unheard, through the steps before
+  // the one asked for (js/flow.js, CQ.beats), which then plays as ever. While it runs on (CQ.ff.on) every
+  // wait and every movement is over as soon as it begins: a beat's wait, a line (shown, not said), a tween,
+  // an animation (its end kept), a flight, a move of the view, a sprite's frames; no sound, no sparkle, no
+  // hint, nothing counted; the child's answers are given for them (their own, if they gave them before:
+  // CQ.beats). The page takes no transition meanwhile (p2.css, html.ff), so what has changed is simply
+  // there when the step begins.
+  CQ.ff = {
+    on: false,
+    start() {
+      this.on = true;
+      document.documentElement.classList.add("ff");
+    },
+    stop() {
+      if (!this.on) return;
+      this.on = false;
+      // (the styles the run gave are taken now, while transitions are still off: only what changes from
+      // here on moves)
+      void document.documentElement.offsetWidth;
+      document.documentElement.classList.remove("ff");
+      // A CSS animation begun on the way (a class that brings a thing in) is over too: the step shows the
+      // board as it stands, and nothing comes in again. (Those that go round and round go on.)
+      if (document.getAnimations)
+        document.getAnimations().forEach((a) => {
+          const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+          if (window.CSSAnimation && a instanceof CSSAnimation && t && isFinite(t.endTime)) safe(() => a.finish());
+        });
+    },
+    // The end of an animation, at once: its last frame's values written into the element's style (what
+    // CQ.anim keeps when it ends), and none of its time.
+    end(el, keyframes) {
+      const last = Array.isArray(keyframes) ? keyframes[keyframes.length - 1] : keyframes;
+      if (!last) return;
+      Object.keys(last).forEach((p) => {
+        if (p === "offset" || p === "easing" || p === "composite") return;
+        const v = Array.isArray(last[p]) ? last[p][last[p].length - 1] : last[p];
+        safe(() => (p.startsWith("--") ? el.style.setProperty(p, v) : (el.style[p] = v)));
+      });
+    },
+  };
+
   // ------------------------------------------------------------------ storage + analytics hook
   CQ.store = {
     get(k, d) {
@@ -302,8 +346,10 @@
       }
     },
   };
-  // Replace with a real analytics call when the game is embedded in a platform.
+  // Replace with a real analytics call when the game is embedded in a platform. (Nothing while the story
+  // runs on to a step, CQ.ff: those answers and steps were not the child's.)
   CQ.track = function (event, data) {
+    if (CQ.ff.on) return;
     try {
       console.log("[track]", event, data || {});
     } catch (e) {
@@ -325,7 +371,7 @@
   CQ.audio = {
     init: () => safe(() => A() && A().init()),
     state: () => safe(() => (A() && A().state ? A().state() : "none"), "none"), // 'running' once sound can play
-    play: (c, o) => safe(() => A() && A().play(c, o)),
+    play: (c, o) => (CQ.ff.on ? undefined : safe(() => A() && A().play(c, o))), // (unheard while the story runs on: CQ.ff)
     music: (n) => safe(() => A() && A().music(n)),
     ambience: (on) => safe(() => A() && A().ambience(on)),
     duck: (on) => safe(() => A() && A().duck(on)),
@@ -339,6 +385,7 @@
     isEnabled: (k) => safe(() => (A() ? !!A().isEnabled(k) : false), false),
     endedAt: 0, // when the last voice line ended (performance.now): the child's turn counts from it (CQ.turn)
     speak(text, opts) {
+      if (CQ.ff.on) return Promise.resolve({ spoken: false });
       try {
         if (A()) {
           const said = Promise.resolve(A().speak(text, opts)).catch(() => ({ spoken: false }));
@@ -380,7 +427,7 @@
     };
     return t;
   }
-  CQ.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  CQ.sleep = (ms) => (CQ.ff.on ? Promise.resolve() : new Promise((r) => setTimeout(r, ms))); // (no time while the story runs on: CQ.ff)
   // The game's clock: the time on the wall less the time spent paused (a menu or the screens list open:
   // CQ.pauser). The story's beats are timed by it, so none of them runs on while the game waits: a beat's
   // wait (CQ.run.wait), a line's 15 s cap and a line read without a voice (CQ.caption).
@@ -456,14 +503,17 @@
       });
     },
     // ms of the game's time: the clock stops while the game is paused (a wait begun just before a menu was
-    // opened used to run out under it, and the step went on the moment the menu closed)
+    // opened used to run out under it, and the step went on the moment the menu closed). None while the
+    // story runs on to a step (CQ.ff).
     wait(ms) {
+      if (CQ.ff.on) return this.when(null);
       return this.when(new Promise((r) => CQ.clock.after(ms, r)));
     },
     // Like wait(), but the clock only runs while the game is on screen and not paused (menu or Word
     // Treasure open), and while busy() is false. Used for "time to listen and look" before the story
     // moves on by itself, so a child never misses a screen.
     hold(ms, busy) {
+      if (CQ.ff.on) return this.when(null);
       const t = this.token;
       return this.when(
         new Promise((res) => {
@@ -514,6 +564,7 @@
   // Value tween. Starting a new tween on the same channel stops the old one.
   CQ.tween = function (dur, fn, ease, channel) {
     ease = ease || CQ.ease.inOut;
+    if (CQ.ff.on) dur = 0; // (over at once while the story runs on to a step: CQ.ff)
     if (channel && channels.has(channel)) channels.get(channel).stop();
     return new Promise((res) => {
       let off = null;
@@ -566,6 +617,12 @@
     // less so (QA of 2026-12-08)
     if (CQ.motion.reduced && o.duration > 300) o.duration = Math.max(200, o.duration * (o.essential ? 0.75 : 0.6));
     delete o.essential;
+    // (while the story runs on to a step, CQ.ff: its end at once, kept if it would be; one that goes
+    // round and round still goes round)
+    if (CQ.ff.on && o.iterations !== Infinity) {
+      if (keep) CQ.ff.end(el, keyframes);
+      return Promise.resolve();
+    }
     let a;
     try {
       a = el.animate(keyframes, o);
@@ -641,7 +698,8 @@
       const s0 = (opts.numFrom || own) / own;
       const s1 = (opts.numTo || own) / own;
       const at = (k) => `translate(-50%, -50%) scale(${k})`; // (about its middle, where it is pinned: styles.css, .gbar .num)
-      num.animate([{ transform: at(s0) }, { transform: at(s1) }], { duration: dur, easing: "ease-in-out", fill: "forwards" });
+      if (CQ.ff.on) num.style.transform = at(s1);
+      else num.animate([{ transform: at(s0) }, { transform: at(s1) }], { duration: dur, easing: "ease-in-out", fill: "forwards" });
     }
     return CQ.anim(el, kf, { duration: dur, easing: "linear", essential: true }).then(() => {
       if (opts.remove !== false) el.remove();
@@ -814,6 +872,7 @@
       const a = { x: this.x, y: this.y, z: this.z };
       const b = this.frame(fx, fy, z, free);
       if (CQ.motion.reduced) dur = Math.min(dur || 0, 300);
+      if (CQ.ff.on) dur = 0; // (there at once while the story runs on to a step: CQ.ff)
       ease = ease || CQ.ease.inOut;
       this.halt();
       let m = null;
@@ -858,7 +917,7 @@
       return { x: (p.x - this.x) / this.z, y: (p.y - this.y) / this.z };
     },
     shake(power, dur) {
-      if (CQ.motion.reduced || !this.shakeEl) return;
+      if (CQ.motion.reduced || !this.shakeEl || CQ.ff.on) return;
       power = power || 14;
       const kf = [];
       for (let i = 0; i <= 10; i++) {
@@ -906,6 +965,15 @@
       this.stop();
       const id = ++this.seq;
       let i = 0;
+      // (while the story runs on to a step, CQ.ff: its frames at once, and it ends on its last; one that
+      // goes round and round still goes round)
+      if (CQ.ff.on && !opts.loop) {
+        frames.forEach((f, k) => {
+          this.show(sheet, f);
+          if (opts.onFrame) safe(() => opts.onFrame(f, k));
+        });
+        return Promise.resolve(true);
+      }
       return new Promise((res) => {
         this._res = res;
         const step = () => {
@@ -1062,6 +1130,13 @@
       ).then(() => r.remove());
     },
   };
+  // (no sparkle, burst or dust while the story runs on to a step: CQ.ff)
+  Object.keys(CQ.fx).forEach((k) => {
+    const f = CQ.fx[k];
+    CQ.fx[k] = function () {
+      if (!CQ.ff.on) return f.apply(this, arguments);
+    };
+  });
 
   // ------------------------------------------------------------------ dragging (mouse, touch, pen + keyboard)
   // h: { enabled(), start(pt), move(pt), end(pt, moved), tap(pt), key(), cancel() }
@@ -1140,7 +1215,7 @@
     },
     // Resolves when no line is being said.
     quiet() {
-      if (!CQ.audio.speaking()) return Promise.resolve();
+      if (CQ.ff.on || !CQ.audio.speaking()) return Promise.resolve();
       return new Promise((res) => {
         const check = () => (CQ.audio.speaking() ? setTimeout(check, 60) : res());
         check();
@@ -1206,6 +1281,7 @@
     fn: null,
     ms: 8000,
     arm(fn, ms) {
+      if (CQ.ff.on) return; // (no help while the story runs on to a step: CQ.ff)
       this.fn = fn;
       this.ms = ms || 8000;
       this.reset();

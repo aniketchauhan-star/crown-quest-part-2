@@ -30,19 +30,115 @@
 
   CQ.gen = 0;
 
+  // ------------------------------------------------------------------ steps of the story (Back and Next)
+  // Each screen's story is a run of steps: a line said, with what comes with it, or a turn of the child's.
+  // A screen begins at its step 0; each step after it begins at a mark in the script (newStep(), below,
+  // and in js/part2.js), before its line or the child's turn. Back and Next (top right; js/ui.js, CQ.nav)
+  // go one step back or on (asked 2026-12-08: "next and back button work like the 1-1 interaction back and
+  // forward no need to next full screen and backscreen"): the screen is set up afresh and its story runs
+  // on, unseen and unheard, to the step asked for (CQ.ff, js/engine.js), which then plays as ever. On from
+  // a screen's last step is the next screen's first; back from a screen's first step is the last step of
+  // the screen before.
+  // The child's answers that change what comes after them (the gold bar given, an equation's first x)
+  // are kept (took) and given again, in order, as the story runs on past them (given), so Back and then
+  // Next come back to where the child was. An answer given anew (after Back) takes the place of the ones
+  // from there on. One the child has never given (Next pressed while it waits) is the right gold bar, or
+  // no x (the equation is worked through together, step by step). A screen begun afresh (the screens
+  // list, Replay, a restart, the story going on into it) forgets its answers.
+  // To add to a script: `await newStep();` before each line, or turn of the child's, that is to be a step
+  // of its own; and every wait in it through CQ.run, so the story can run on through it.
+  CQ.beats = {
+    id: null, // the screen whose steps are counted
+    n: 0, // the step under way
+    want: 0, // the step the story is running on to (CQ.ff)
+    log: {}, // screen -> the child's answers there, in order: [{ beat, v }]
+    at: 0, // the next answer of the screen's to give again
+    fresh: false, // an answer has been given since the story last ran on (the ones after it are gone)
+    orders: {}, // scene -> the order its gold bars stand in (the same each time it is set up for a step)
+    toLast: false, // running on through a whole screen to count its steps (Back from the next one's first)
+    // A goto: a fresh start (beat null), or a step (beat: a step of cp's, or "last").
+    begin(cp, beat) {
+      this.id = cp;
+      this.n = 0;
+      this.at = 0;
+      this.fresh = false;
+      this.toLast = beat === "last";
+      if (beat == null) {
+        this.log = {};
+        this.orders = {};
+        this.want = 0;
+      } else this.want = this.toLast ? Infinity : Math.max(0, beat);
+      if (this.want > 0) CQ.ff.start();
+      else CQ.ff.stop();
+    },
+    // A screen begins. on: the story has gone on into it from the one before: its step 0, its answers
+    // forgotten; on the way to a step past the last of the screen before (Next), it is that step.
+    enter(id, on) {
+      if (on) {
+        this.id = id;
+        this.n = 0;
+        this.at = 0;
+        this.fresh = false;
+        this.log[id] = [];
+        if (CQ.ff.on && !this.toLast) {
+          this.want = 0;
+          CQ.ff.stop();
+        }
+      }
+      CQ.nav.sync();
+    },
+    // The next step of the screen begins (newStep).
+    mark() {
+      this.n++;
+      if (CQ.ff.on && this.n >= this.want) CQ.ff.stop();
+      CQ.nav.sync();
+      return CQ.run.when(null);
+    },
+    // the child has given v (kept, to be given again when the story runs on past it); the first one given
+    // since the story ran on takes the place of the answers kept from there on
+    took(v) {
+      if (CQ.ff.on) return;
+      const log = (this.log[this.id] = this.log[this.id] || []);
+      if (!this.fresh) log.splice(this.at);
+      this.fresh = true;
+      log.push({ beat: this.n, v });
+    },
+    // the answer the child gave here before, or def (the story runs on: CQ.ff)
+    given(def) {
+      const e = (this.log[this.id] || [])[this.at];
+      if (!e) return def;
+      this.at++;
+      return e.v;
+    },
+    // where Back and Next count from: the step under way, or the one the story is running on to
+    now() {
+      return CQ.ff.on ? this.want : this.n;
+    },
+  };
+  const newStep = () => CQ.beats.mark();
+  // the screen before id in the story (one the story passes by, Q1D, is passed by)
+  function before(id) {
+    let i = ORDER.indexOf(id) - 1;
+    while (i >= 0 && SHOW_ONLY.includes(ORDER[i])) i--;
+    return i >= 0 ? ORDER[i] : null;
+  }
+
   CQ.flow = {
     started: false,
     current: null,
     jumping: false, // a Next-button jump is under way
     arriving: false, // Zippy is sneaking back into a new level (see arrive)
     // opts.noVeil: the title screen's own transition already covers the change
+    // opts.beat: a step of the screen (Back and Next: step), or "last": its last step (CQ.beats)
     async goto(cp, opts) {
       opts = opts || {};
       if (!ORDER.includes(cp)) cp = "intro";
       CQ.run.restart();
       CQ.idle.disarm(); // (the help of the screen left behind never comes on the way to the next one)
-      const veil = this.started && !opts.noVeil; // a chapter jump or a restart mid-game: dip softly to dark and back
+      const stepping = opts.beat != null; // (a step back or on: no dip to dark, the step is simply there)
+      const veil = this.started && !opts.noVeil && !stepping; // a chapter jump or a restart mid-game: dip softly to dark and back
       this.started = true;
+      CQ.beats.begin(cp, stepping ? opts.beat : null);
       let start = ORDER.indexOf(cp);
       this.handOver = null;
       try {
@@ -63,6 +159,7 @@
           if (i > start && !(carry && (id === "finale" || isEq(id)))) await R.hold(CQ.PACE.between);
           if (change) await outro();
           this.current = id;
+          CQ.beats.enter(id, i > start);
           // no Next button: the quest moves on by itself; only the equations bring it in, each solved one
           // waiting for its tap (asked 2026-11-23: "no need to tap always in the next button… need next
           // button only 6 questions"). A test build (?qa=1) keeps it, to jump ahead.
@@ -71,16 +168,33 @@
           CQ.nav.setCurrent(id);
           CQ.store.set("progress", { cp: id });
           resetScene(id, { animate: change, keepSpot: change, carry });
-          if (i === start && SNORE_AT.includes(id)) CQ.grumble.snore(1); // a level begins: he snores once
+          if (i === start && SNORE_AT.includes(id) && !stepping) CQ.grumble.snore(1); // a level begins: he snores once
           if (veil && i === start) CQ.veil.reveal();
           if (change) await arrive();
           // (a level won goes on by itself after a pause, Zippy swinging off: no tap on Next. The design
           // review's wait on a glowing Next was taken out on 2026-11-23, the same day)
           await STEPS[id]();
+          // (Back from the first step of the screen after this one: the story has run on through this one,
+          // its steps counted; its last step is where Back goes)
+          if (CQ.beats.toLast && CQ.ff.on) return void this.goto(id, { beat: CQ.beats.n });
         }
       } catch (e) {
         if (!(e instanceof CQ.CancelError)) console.error(e);
       }
+    },
+    // Back (d −1) and Next (d 1), top right: the step of the story before or after the one on now (CQ.beats)
+    canStep(d) {
+      const id = this.current;
+      if (!id || (CQ.ff.on && CQ.beats.toLast)) return false; // (a screen still being counted: a moment)
+      if (d < 0) return CQ.beats.now() > 0 || !!before(id);
+      return id !== "finale";
+    },
+    step(d) {
+      if (!this.canStep(d)) return;
+      const id = this.current;
+      const at = CQ.beats.now(); // (pressed again while the story runs on to a step: from that step)
+      if (d < 0 && at <= 0) return this.goto(before(id), { beat: "last" });
+      return this.goto(id, { beat: at + d });
     },
     // Start a chapter from its beginning (menu, chapter links, Play again).
     chapter(cp, opts) {
@@ -163,7 +277,10 @@
     if (CQ.balance.beam) CQ.balance.beam.classList.remove("eq-lit");
     // a new level's crown, coins and gold bars are simply there when it begins (set up behind the fade):
     // nothing pops in by magic
-    CQ.bars.setup(lv.bars);
+    // (in the order they stood in when the scene was last set up since the quest was begun afresh: the same
+    // when it is set up again for a step back or on, CQ.beats)
+    CQ.bars.setup(lv.bars, { order: CQ.beats.orders[SCENE_OF[cp]] });
+    CQ.beats.orders[SCENE_OF[cp]] = CQ.bars.order;
     CQ.bars.setVisible(!BARS_HIDDEN.includes(cp));
     if (!carry && (isEq(cp) || finale)) {
       // Balance 3 won (behind the equations' board): a 5 bar where Zippy's crown was
@@ -269,7 +386,7 @@
     CQ.idle.disarm();
     z.pose("swing");
     CQ.audio.play("zippy.whee");
-    setTimeout(() => CQ.audio.play("slide.up"), 300);
+    if (!CQ.ff.on) setTimeout(() => CQ.audio.play("slide.up"), 300); // (no sound after a step run on to: CQ.ff)
     await dodging(R.when(z.swingAway()));
     // no fade to dark (asked 2026-11-09: "no need to come screen of transition"): the light closes in on
     // the tree and sleeping Grumble, the rest of the scene dims and blurs, and the next level is set up
@@ -320,7 +437,7 @@
     await R.wait(380);
     z.pose(opts.pose || "swing");
     CQ.audio.play(opts.sound || "zippy.whee");
-    if (opts.giggle) setTimeout(() => CQ.audio.play("zippy.giggle"), 700);
+    if (opts.giggle && !CQ.ff.on) setTimeout(() => CQ.audio.play("zippy.giggle"), 700);
     await dodging(R.when(z.swingBack()));
   }
   // while Zippy swings past the top left corner, its buttons fade back (CQ.nav.dodge)
@@ -384,8 +501,23 @@
   // A child who does nothing for a while gets the hand showing how, and only that: the instruction is
   // not said again (review, 2026-11-07: "do not repeat the instruction. Give hand nudge only"). The hand
   // shows the first bar still on its stand.
-  function giveBar(values) {
+  // (right: the bar to give when the story runs on past this turn, CQ.beats, and the child gave none here)
+  function giveBar(values, right) {
     CQ.balance.counting = true; // coins can be tapped to count them while the child decides
+    if (CQ.ff.on) {
+      const v = CQ.beats.given(right != null ? right : values[0]);
+      const given = R.when(
+        new Promise((res) =>
+          CQ.Give.enable(values, (got) => {
+            CQ.Give.disable();
+            CQ.bars.clearGlow();
+            res(got);
+          })
+        )
+      );
+      CQ.Give.catch(CQ.bars.get(v) || CQ.bars.get(values[0])); // (Zippy has it at once)
+      return given;
+    }
     CQ.idle.arm(() => {
       const v = values.find((x) => CQ.bars.get(x) && CQ.bars.get(x).state === "idle");
       if (v != null) demoGive(v);
@@ -397,6 +529,7 @@
           CQ.Give.disable();
           CQ.bars.clearGlow();
           CQ.idle.disarm();
+          CQ.beats.took(v);
           res(v);
         })
       )
@@ -605,10 +738,11 @@
     await R.when(CQ.peek.back());
     z.pose("swing");
     CQ.audio.play("zippy.whee");
-    setTimeout(() => CQ.audio.play("zippy.giggle"), 700);
+    if (!CQ.ff.on) setTimeout(() => CQ.audio.play("zippy.giggle"), 700);
     await dodging(R.when(z.swingBack()));
     z.pose("idle");
     // 2. the light on Grumble, sleeping peacefully beside the balance, then on the crowns he watches over
+    await newStep();
     const t2 = CQ.T("intro2");
     const said2 = say("intro2", { advance: "auto", pause: 500 });
     await R.when(untilSaid(t2, "Grumble"));
@@ -625,6 +759,7 @@
     look(null);
     z.pose("idle");
     // 3. the balanced scale: in view, the rest of the scene calm; its level beam lit on "level"
+    await newStep();
     const t3 = CQ.T("intro3");
     const said3 = say("intro3", { advance: "auto", pause: 500 });
     await R.when(untilSaid(t3, "fair swaps"));
@@ -635,6 +770,7 @@
     b.beam.classList.remove("eq-lit");
     look(null);
     // 4. Zippy takes a closer look at the balance (he swings over to it on his vine) and is surprised
+    await newStep();
     const t4 = CQ.T("intro4");
     const said4 = say("intro4", { advance: "auto", pause: 300 });
     await R.when(untilSaid(t4, "wait"));
@@ -787,6 +923,7 @@
           glidePans(() => things.forEach((it) => b.removeItem(it)));
           res();
         };
+        if (CQ.ff.on) return void off(0, 0); // (taken off at once while the story runs on to a step: CQ.ff)
         els.forEach((el, i) => {
           el.classList.add("p2-take", "p2-drag");
           el.setAttribute("role", "button");
@@ -843,7 +980,8 @@
           list.forEach((it, i) => (it.grp = i < list.length / 2 ? "a" : "b"));
         })
       );
-      setTimeout(() => b.p2 && b.groupBoxes(side), 420); // (round them once they have glided into their groups)
+      if (CQ.ff.on) b.p2 && b.groupBoxes(side); // (at once while the story runs on to a step: CQ.ff)
+      else setTimeout(() => b.p2 && b.groupBoxes(side), 420); // (round them once they have glided into their groups)
     }
     await R.wait(500);
   }
@@ -967,6 +1105,7 @@
     const eb = CQ.eqBoard;
     const b = CQ.balance;
     for (const st of steps) {
+      await newStep();
       if (st.ask) {
         await askOnBoard(st);
         if (st.keepOne) await keepOneGroup();
@@ -1056,7 +1195,7 @@
         CQ.anim(it.el, kf, { duration: 560, delay: f.i * 45, easing: CQ.EASE.out, keep: false });
       })
     );
-    for (let i = 0; i < Math.min(v, 6); i++) setTimeout(() => CQ.audio.play("coin.clink", { index: i + 3, volume: 0.45 }), 120 + i * 70);
+    if (!CQ.ff.on) for (let i = 0; i < Math.min(v, 6); i++) setTimeout(() => CQ.audio.play("coin.clink", { index: i + 3, volume: 0.45 }), 120 + i * 70);
     await R.wait(560 + v * 45);
   }
   // A side's value, from its row (LHS = 3 × 4 + 2 = □: 3 × 4 + 2 = 14)
@@ -1085,6 +1224,7 @@
     const k = L.check;
     const fill = (s) => CQ.fmt(s, { v });
     if (k.say) {
+      await newStep();
       const t = CQ.T(k.say);
       const said = say(k.say, { advance: "auto", pause: 300 });
       // the balance as it began (its crowns and coins back), then the working done with fades away and
@@ -1105,6 +1245,7 @@
       ["rhs", "right"],
     ]) {
       const id = sd === "lhs" ? "findLhs" : "findRhs";
+      await newStep();
       const t = CQ.T(id);
       say(id, { advance: "none" }); // (it stays up while the child chooses)
       await R.when(untilSaid(t, sd === "lhs" ? "left-hand side" : "right-hand side"));
@@ -1128,6 +1269,7 @@
         ["lhs", k.lhsIs],
         ["rhs", k.rhsIs],
       ]) {
+        await newStep();
         const t = CQ.T(id);
         const said = say(id, { advance: "auto", pause: 200 });
         await R.when(untilSaid(t, sd === "lhs" ? "left-hand side" : "right-hand side"));
@@ -1135,6 +1277,7 @@
         await said;
       }
       // "Both sides are equal!": both lit, and the crowns made coins, all at once
+      await newStep();
       const t = CQ.T("bothEqual");
       const said = say("bothEqual", { advance: "auto", pause: 200 });
       await R.when(untilSaid(t, "Both sides"));
@@ -1146,6 +1289,7 @@
       b.glowSides(false);
       eb.lightSides(false);
       // "The balance is still level.": the beam lit
+      await newStep();
       const t2 = CQ.T("stillLevel");
       const said2 = say("stillLevel", { advance: "auto", pause: 200 });
       await R.when(untilSaid(t2, "still level"));
@@ -1153,6 +1297,7 @@
       await said2;
       b.beam.classList.remove("eq-lit");
       // "So, x = 4 is the solution!": x = 4, in green, lit as it is said
+      await newStep();
       const t3 = CQ.T(k.sol);
       const said3 = say(k.sol, { advance: "auto", pause: 600 });
       await R.when(untilSaid(t3, "x ="));
@@ -1166,6 +1311,7 @@
       return true;
     }
     // Balance 3: the crowns made coins, then how the balance is
+    await newStep();
     await R.wait(300);
     await R.when(crownsToCoins(v));
     await R.wait(250);
@@ -1203,6 +1349,7 @@
   // can be given. Zippy catches it and swaps it for a crown by himself, as in Part 1 ("Automate the swap"),
   // and collects the crown.
   async function giveAndSwap(L) {
+    await newStep();
     const v = L.crown;
     const q = CQ.T(L.give);
     onSaid(q, "Give Zippy", showBars);
@@ -1224,6 +1371,7 @@
     const { d } = await swapOnPan(v);
     if (d !== 0) return;
     CQ.Give.useHeld();
+    await newStep();
     await celebrate(L, o);
   }
   // The two labels under the pans, "3x + 2" and "x + 10", come together at the right as the equation
@@ -1296,6 +1444,7 @@
     // "All crowns have the same mass. Let's call it x.": the crowns light up one after another on "All
     // crowns"; on "x" an x comes over every crown, one after another ("Show x above all crowns"), lit as
     // it is named
+    await newStep();
     const t2 = CQ.T("b1L2");
     const said2 = say("b1L2");
     await R.when(untilSaid(t2, "All crowns"));
@@ -1318,6 +1467,7 @@
     // "Each coin has a mass of 1 unit.": the coins light up where they are (none lifted or made bigger,
     // review of 2026-12-04: "this could make it appear that a coin has been removed"; no "1 unit" tag: each
     // coin shows its 1)
+    await newStep();
     const t3 = CQ.T("b1L3");
     const said3 = say("b1L3");
     await R.when(untilSaid(t3, "Each coin"));
@@ -1328,6 +1478,7 @@
     // "Together, the 3 crowns and 2 coins have a mass of 3x + 2 units.": the x's go; the three crowns
     // light up and 3x comes under the pan, then the two coins and + 2 beside it; on "3x + 2" all of it lit
     const names = [];
+    await newStep();
     const t5 = CQ.T("b1L5");
     const said5 = say("b1L5");
     await R.when(untilSaid(t5, "3 crowns"));
@@ -1347,6 +1498,7 @@
     CQ.lit.off();
     // "On this side, 1 crown and 10 coins make x + 10.": the right pan lit on "this side"; its crown and
     // x on "1 crown", its ten coins counted and + 10 on "10 coins"; all of it lit on "x + 10"
+    await newStep();
     const t6 = CQ.T("b1L6");
     const said6 = say("b1L6");
     await R.when(untilSaid(t6, "this side"));
@@ -1369,6 +1521,7 @@
     // "Since the balance is level, 3x + 2 = x + 10." (one line since the review of 2026-12-04): the level
     // beam lit on "level"; both sides lit on "3x + 2"; then the balance glides to the left and the two come
     // together at the right, the = between them as it is said
+    await newStep();
     const t7 = CQ.T("b1L7");
     const said7 = say("b1L7", { hold: 1200 });
     look(() => []);
@@ -1385,6 +1538,7 @@
     CQ.lit.off();
     // "Let's find x to help Zippy swap!": the jungle fades to dark, slowly, as it is said, the balance
     // staying bright; x lit in both sides of the equation on "find x"
+    await newStep();
     const t9 = CQ.T("b1L9");
     const said9 = say("b1L9");
     CQ.eqBoard.darken(true);
@@ -1445,7 +1599,7 @@
     say(L.intro, { advance: "none" });
     let misses = 0;
     for (;;) {
-      const v = await giveBar(L.bars.filter((x) => CQ.bars.get(x).state !== "tried"));
+      const v = await giveBar(L.bars.filter((x) => CQ.bars.get(x).state !== "tried"), L.crown);
       CQ.focus.off();
       CQ.track("answer", { level: L.n, bar: v, try: misses + 1 });
       if (strip.isConnected) CQ.anim(strip, [{ opacity: 0 }], { duration: 300, essential: true }).then(() => strip.remove()); // (from however it is now)
@@ -1456,6 +1610,7 @@
       misses++;
       CQ.track("hint_shown", { level: L.n, tier: misses });
       await tossTried(v);
+      await newStep(); // (the next try: a step of its own)
       askBars();
     }
   }

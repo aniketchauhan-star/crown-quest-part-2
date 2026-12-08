@@ -432,3 +432,12 @@ body.solving.eb-scene .eq-board {
 .pr-row > .pr {
   position: relative;
 }
+
+/* Back and Next, a step at a time (js/flow.js, CQ.beats): while the story runs on, unseen, to the step
+   asked for (CQ.ff, js/engine.js), nothing takes a transition, so what has changed is simply there when
+   the step begins. */
+html.ff *,
+html.ff *::before,
+html.ff *::after {
+  transition: none !important;
+}
