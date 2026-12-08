@@ -220,7 +220,7 @@
   // How long the words of a line take to say, roughly: their syllables as they are said ("7" is
   // "seven", "LHS" is "L H S", "=" is "equals"), about a fifth of a second each, and a pause after a full
   // stop or a comma. For a line read by the device voice when it doesn't say where it is, and for a line
-  // shown without a voice. (The recordings have their own word timings: tools/vo_timing.py, which works
+  // shown without a voice. (The recordings have their own word timings: crown quest/tools/vo_timing.py, which works
   // them out the same way when it has to guess.) The device voice's own speed is learnt as it speaks,
   // from each line it says in full (a line cut short, skipped on, would teach it a speed it never had),
   // the first line it says counting for more, and it is kept for the next time (CQ.store, "voiceUnit"):
@@ -366,7 +366,7 @@
 
   // ------------------------------------------------------------------ caption + narration
   // A line types itself out as it is said, word by word, each word as the voice says it: a recorded line
-  // by when each of its words is said in its clip (js/vo_lines.js, from tools/vo_timing.py), a line read
+  // by when each of its words is said in its clip (js/vo_lines.js, from crown quest/tools/vo_timing.py), a line read
   // by the device voice by the words the voice says it has got to (or, if it doesn't say, by how long its
   // words take). A tap on the words shows the whole line at once (the voice carries on). A line with no
   // voice shows at once. Whatever a line names can come in on screen as the voice says it: when(text,

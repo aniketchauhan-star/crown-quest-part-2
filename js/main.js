@@ -29,10 +29,10 @@
   // and yawns now and then, the sign and its ribbon sway a little on their vines, a shine runs over the
   // sign, the sun glows, the crown glints, fireflies drift and the fires flicker. A tap during the opening
   // skips to its end (unless the opening was silent: that tap turns its sound on, see TITLE_SFX).
-  // The pictures (art/ui/title *.png, made with docs/prompts/ChatGPT-Title-Screen-Prompt.md): the empty
+  // The pictures (art/ui/title *.png, made with crown quest/docs/prompts/ChatGPT-Title-Screen-Prompt.md): the empty
   // temple (tPlate), the sign, its ribbon and the crown, each alone (tLogo, tRibbon, tCrown: x, y = its
   // top-left on the background, in the background's px; s = its scale there), put in place by
-  // tools/make_title.swift and tools/make_scene_art.py so the title looks like the old title screen, but
+  // crown quest/tools/make_title.swift and tools/make_scene_art.py (in git: da54eb3^) so the title looks like the old title screen, but
   // sharp. Zippy and Grumble are the game's own (asked 2026-12-01: "use the same zippy and grumble in the
   // starting screen"): Part 2's sprite sheets, the very frames the game shows (ZIPPY and GRUMBLE, below).
   // The play button (or Enter) starts the game afresh from the intro (a chapter link like #B2 starts at
@@ -43,7 +43,7 @@
   // The characters: the game's own sheets (window.SPRITES), drawn bigger than in the game (k: stage px per
   // sheet px). Zippy hangs by his tail from the temple's vine, the curl of his tail over it, and swings
   // from there; Grumble stands in his doorway, behind the ledge. Their frames (Part 2's sheets:
-  // docs/prompts/part2/06-zippy-hold.md and 03-grumble-roar.md) and their idle life (frames, and how long
+  // docs/prompts/part2/06-zippy-hold.md (in git: da54eb3^) and 03-grumble-roar.md) and their idle life (frames, and how long
   // each shows, ms): Zippy waves at the player, smiles and blinks; Grumble stands guard and yawns now and
   // then.
   const ZIPPY = {
@@ -292,7 +292,7 @@
         this.sign.classList.add("shine");
       }
       // the red ribbon under the sign, over its lower plank, with the game's subtitle on it (2026-11-30:
-      // "The Balanced Treasure"; its picture and place: tools/make_scene_art.py)
+      // "The Balanced Treasure"; its picture and place: tools/make_scene_art.py (in git: da54eb3^))
       this.ribbon = IMAGES.tRibbon ? put("tRibbon", "t-ribbon", this.sign.parentNode) : null;
       if (this.ribbon) this.ribbonWords(this.ribbon);
       // the sign hangs from its top middle (it drops in and swings from there, and sways a little), and

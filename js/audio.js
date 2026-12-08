@@ -2,7 +2,7 @@
  * Zippy's Crown Quest - audio.js
  * =====================================================================
  * The complete sound system. The music is three recorded loops played on real
- * instruments (CONTENT.audio.music, made by tools/make_music.mjs), every sound
+ * instruments (CONTENT.audio.music, made by tools/make_music.mjs (in git: da54eb3^)), every sound
  * effect a recording (CONTENT.audio.overrides) and the jungle a recorded loop
  * (CONTENT.audio.jungle); the sounds made live with the Web Audio API below
  * play only where a recording can't. Voice lines are recorded clips
@@ -1402,7 +1402,7 @@
   var players = [], curPlayer = null, wantMusic = null, wantAmb = false, amb = null;
 
   // Part 2's music is recorded, real instruments (asked 2026-11-30: "change the bg music ... do this
-  // nicely"; tools/make_music.mjs), a loop per song (CONTENT.audio.music). Served from a web address, a
+  // nicely"; tools/make_music.mjs (in git: da54eb3^)), a loop per song (CONTENT.audio.music). Served from a web address, a
   // song is loaded when it is first wanted and loops seamlessly through the sound engine, from `from` to
   // `to`; while it loads, nothing plays, then it fades in. Opened straight from the folder, an audio element
   // loops it, its volume following the music's (the Music switch, stepping back under the voice). Only a

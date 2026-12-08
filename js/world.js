@@ -14,7 +14,7 @@
   CQ.world = {
     build(root) {
       this.root = root;
-      // the jungle lake, in layers (made from the pictures in art/background/ by tools/make_scene_art.py), and,
+      // the jungle lake, in layers (made from the pictures in art/background/ by tools/make_scene_art.py (in git: da54eb3^)), and,
       // only when a side view looks past its right edge (CQ.ASIDE.free), its mirror image there (see
       // mirrorBackground), in the same layer, so the two blur as one picture
       this.decor = CQ.el("div", "layer bg-scene", root);
@@ -53,19 +53,19 @@
 
   // The jungle lake, layer by layer (BG_LAYERS in assets/sprites.js, back to front), each with its own
   // idle motion, so the scene looks alive and natural (asked 2026-11-06). Since 2026-11-30 the scene is
-  // the new art (art/background/, tools/make_scene_art.py): the sky (with the hills' tops), the clouds,
+  // the new art (art/background/, tools/make_scene_art.py (in git: da54eb3^)): the sky (with the hills' tops), the clouds,
   // the land (the rest of the landscape, its sky cut away, so the clouds pass behind the hills), the
   // branch and the tree.
   //  - "drift": the clouds glide slowly across the sky, and come round again (bgClouds);
   //  - "shimmer": the light on the lake's ripples shifts all the time, and glints come and go (bgWater);
   //  - "crown": a tree's leafy top sways in the breeze, bending from the middle of the trunk, while the
   //    trunk and roots stay put (bgCrown): the big tree (from 2026-11-23 to 11-26 there was a second one
-  //    at the right edge, too much: tools/make_background.py, "One tree, and its branch at the top right");
+  //    at the right edge, too much: crown quest/tools/make_background.py, "One tree, and its branch at the top right");
   //  - "branch": the leafy branch overhead sways from where it joins its tree, in gusts (since 2026-11-26
   //    it hangs into the top right corner, turned round, from a tree out of the picture);
   //  - "sway": a plant sways from its foot (none since 2026-11-26: the bush at the front right is gone).
   // Birds fly across the sky now and then, behind the branch and the tree (bgBirds). (Since 2026-11-23
-  // there is no stone arch at the right: tools/make_background.py.)
+  // there is no stone arch at the right: crown quest/tools/make_background.py.)
   // It all rests while the scene is blurred, and stays still with Reduced motion and in light mode.
   // The tree, the branch and the birds stand in front of the open landscape (sky, hills, forest, lake,
   // paving), in a box of their own (.bg-props), which fades away under the dark of a side view (the
@@ -151,7 +151,7 @@
   // in past the bushes on its left bank (styles.css, .bg-water).
   // Since 2026-11-30 the landscape is one picture (bgLand), so the shore is drawn over the light again:
   // bgShore, the lake's strip of that picture with its open water cut out (the far bank, the bushes, the
-  // grass and the paving; measured on the lake by tools/make_scene_art.py), the next layer, in the water's
+  // grass and the paving; measured on the lake by tools/make_scene_art.py (in git: da54eb3^)), the next layer, in the water's
   // box. So the light is only on the water, never on the banks. The lake now runs from edge to edge.
   const WATER = () => IM().bgShore || { x: 610, y: 643, w: 1310, h: 106 }; // stage px (the shore's box; the old open water without it)
   const RIPPLES = [
@@ -797,7 +797,7 @@
   const SCARED_POSE = { crownUhOh: 1, crownTeeth: 2, crownGlance: 3, crownShake: 4, crownHide: 5, crownGulp: 6, crownEek: 7, crownSorry: 8 };
   // Holding a gold bar (zippy bar.png): his fingers hold a blank bar by its ends, and the game prints the
   // bar's number on its front face. 1 catch, 2 hold, 3 talk, 4 think, 5 show it off, 6 reach down, 7 put
-  // it down, 8 give it back. GEOM.zippyBar (measured by tools/prepare_assets.py) says for each frame where
+  // it down, 8 give it back. GEOM.zippyBar (measured by crown quest/tools/prepare_assets.py) says for each frame where
   // the bar is (cx, cy, w), the middle of its front face (fx, fy), the face's height (fh) and the bar's
   // tilt, in the cut frame's pixels.
   const BAR_POSE = { barCatch: 1, hold: 2, idle: 2, barThink: 4, barShow: 5, reachBar: 6, putDown: 7, giveBack: 8 };
@@ -1312,7 +1312,7 @@
 
   // ================================================================== balance (art: new balance .png)
   // The balance is put together from the parts of "new balance .png" (cut into assets/balance/ by
-  // tools/prepare_assets.py), laid out like the user's picture of the finished balance. Sizes are
+  // crown quest/tools/prepare_assets.py), laid out like the user's picture of the finished balance. Sizes are
   // "balance units": the whole balance, with everything on its pans, is drawn at scale S around the
   // pivot (the hub's centre). The parts are drawn at ART_K of their art size. ART says where they go,
   // in pixels measured on the sheet (GEOM.balance has where each cut part was on it).

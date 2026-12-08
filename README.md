@@ -128,7 +128,10 @@ without touching the game logic. After editing `locales.json`, run `python3 tool
 that the game opened from disk reads the same words. None of Part 2's voice lines is recorded yet. Each
 one is to be recorded in one woman's voice (Aamir's studio, Female Teacher) as
 `assets/vo/en/<key>.mp3`, with its word timings in `js/vo_lines.js`. Until it is, the device's own voice
-reads it: a woman's where the device has one, Indian English first.
+reads it: a woman's where the device has one, Indian English first. How the lines are recorded, and the
+tools that make the clips, sounds and timings, are in Part 1's folder: `crown quest/docs/VOICEOVER.md`
+and `crown quest/tools/` (`vo_studio.mjs` drives the studio). Comments in the code that name `docs/` or
+`tools/` mean that folder; a few name tools that are only in this repo's history (`git show da54eb3^:<path>`).
 
 ## Exceptions
 

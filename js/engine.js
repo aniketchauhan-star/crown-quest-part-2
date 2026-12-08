@@ -870,7 +870,7 @@
     },
   };
 
-  // ------------------------------------------------------------------ sprites (strips made by tools/prepare_assets.py)
+  // ------------------------------------------------------------------ sprites (strips made by crown quest/tools/prepare_assets.py)
   class Sprite {
     constructor(parent, cls, scale) {
       this.el = CQ.el("div", "sprite " + (cls || ""), parent);

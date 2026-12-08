@@ -22,7 +22,7 @@ disagree, the **standing decisions** at the end win: the user made them on revie
 | Wrong / right | `CQ.answer.wrong(el)` / `CQ.answer.right(el)` |
 | `K.praise()` | confetti and its sound (`praise()` in `js/activities.js`; `CQ.fx.confetti` + `CQ.audio.play("confetti")`) |
 | `T('key')`, `locales.json` | `CQ.T(id)` over `js/content.js` (lines, ui, levels, equations) |
-| `voiceOver.en.files` | `js/vo_lines.js` + `assets/vo/` (see `docs/VOICEOVER.md`) |
+| `voiceOver.en.files` | `js/vo_lines.js` + `assets/vo/` (see `crown quest/docs/VOICEOVER.md`) |
 | `reset()` / `stage(i)` | `resetScene(cp)` in `js/flow.js`: a jump from the screens list opens on a true board |
 | Skip / Replay | → or PageDown (and Next with `?qa=1`) skips a line; the screens list and replay button sit top left |
 
