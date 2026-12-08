@@ -183,6 +183,9 @@ window.CONTENT = {
     goldBar: "Gold bar {v}",
     goldBarTried: "Gold bar {v}, already tried",
     answers: "Answers",
+    // read by screen readers only: the balance's middle, level or tipped
+    balanceLevel: "The balance is level: both sides are equal",
+    balanceTipped: "The balance is tipped: the sides are not equal",
   },
 
   // Every screen of the quest, in order: the list in the top left corner jumps to any of them (and

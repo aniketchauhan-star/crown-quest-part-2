@@ -673,7 +673,8 @@
       if (this.going) return;
       this.going = true;
       window.removeEventListener("keydown", this.onKey);
-      if (opts && opts.reset) ["progress", "practiceAt", "blankDemoSeen"].forEach((k) => CQ.store.remove(k));
+      // (Part 2's own first-time hints: the Choose box's tiles, dragging a tile, dragging a step to both sides)
+      if (opts && opts.reset) ["progress", "tileMenuSeen", "tileDragSeen", "markDragSeen"].forEach((k) => CQ.store.remove(k));
       CQ.audio.init();
       CQ.settings.apply();
       CQ.screen.fullscreen(); // phones and tablets: the whole screen, held sideways
@@ -890,6 +891,7 @@
     const stage = document.getElementById("stage");
     CQ.stage.init(stage);
     document.title = C().title.name;
+    stage.setAttribute("aria-label", C().title.name);
     const loading = document.getElementById("loading");
     loading.querySelector(".lb-text").textContent = C().title.loading;
     document.querySelector("#rotate .rot-text").textContent = C().title.rotate;

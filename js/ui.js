@@ -1547,7 +1547,9 @@
       CQ.el("h3", "sub-title", panel, c.chapters);
       const grid = CQ.el("div", "chapter-grid", panel);
       C().chapters.forEach((ch, i) => {
-        button("chapter", `<span class="ch-n">${i + 1}</span><span class="ch-t">${ch.title}</span><span class="ch-s">${ch.sub}</span>`, ch.title, grid, () => {
+        // (the maths in them, 3x + 2 = x + 12, written as everywhere else: the x in the maths font, as the
+        // screens list has it)
+        button("chapter", `<span class="ch-n">${i + 1}</span><span class="ch-t">${CQ.rich(ch.title)}</span><span class="ch-s">${CQ.rich(ch.sub)}</span>`, ch.title, grid, () => {
           this.close();
           CQ.flow.chapter(ch.id);
         });

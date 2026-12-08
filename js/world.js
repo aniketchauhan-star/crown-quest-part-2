@@ -1971,7 +1971,7 @@
     setEmblem(eq, quiet) {
       const was = this.level;
       this.level = eq;
-      this.hub.alt = eq ? "The balance is level: both sides are equal" : "The balance is tipped: the sides are not equal";
+      this.hub.alt = eq ? CONTENT.ui.balanceLevel : CONTENT.ui.balanceTipped;
       if (!quiet && was !== eq) this.flashEmblem();
     }
     flashEmblem() {
