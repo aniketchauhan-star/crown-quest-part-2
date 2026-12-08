@@ -2213,10 +2213,11 @@ body .same.unmark {
 body.solving .eb-row.done {
   opacity: 1; /* the earlier steps fully seen (was 0.6 and read grey: 2026-12-01 "the text should fully visible") */
 }
-/* the answer (x = 15, x = 7): big and green in a green outline, like the solution in Level 4 (review,
-   2026-11-08: "make x = 15 prominent"); just as wide as it needs, with its = still under the others
-   (its two sides are equal columns, so its = is in its middle, and it is moved over by --fx to the
-   column of =: js/ui.js, eqBoard.cols) */
+/* the answer (x = 4): big and green, with a soft green glow round its letters like the equations'
+   answer (review, 2026-11-08: "make x = 15 prominent"; its dashed green outline went in the QA of
+   2026-12-08: light only, no box, as every highlight); just as wide as it needs, with its = still under
+   the others (its two sides are equal columns, so its = is in its middle, and it is moved over by --fx
+   to the column of =: js/ui.js, eqBoard.cols) */
 body.solving .eb-row.final {
   grid-template-columns: 1fr auto 1fr;
   left: var(--fx, 0px);
@@ -2225,8 +2226,7 @@ body.solving .eb-row.final {
   padding: 0.02em 0.27em 0;
   font-size: 1.4em; /* (112 px on the 80 px board; it grows with the board) */
   line-height: 1.2;
-  border: 6px dashed #74f0ac;
-  border-radius: 26px;
+  text-shadow: 0 0 18px rgba(116, 240, 172, 0.5);
 }
 #world.solving > .drag-layer {
   z-index: 11; /* the labels over the crowns and pans stay bright with the balance */

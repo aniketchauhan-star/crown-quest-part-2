@@ -425,7 +425,7 @@
     (async () => {
       CQ.audio.play("zippy.win", { volume: 1.3 });
       await CQ.run.wait(Math.max(0, ((C().audio && C().audio.winLaugh) || 1.2) * 1000 - 300));
-      const text = CQ.T("fin-1");
+      const text = CQ.T("fin1");
       await CQ.run.when(CQ.audio.speak(CQ.speakable(text), { who: "narrator", line: text }));
       // (no Grumble here: his snore after the line went with him, user 2026-11-25)
     })().catch(() => {}); // (cancelled: another screen was chosen)

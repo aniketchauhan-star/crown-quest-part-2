@@ -204,7 +204,8 @@ html.lite .p2-eq-act > .nb-dim:not(.light) {
 .pr-row.p2-done > * {
   opacity: 1;
 }
-.pr-row.p2-eq > * {
+.pr-row.p2-eq > *,
+.pr-row.p2-check > * {
   color: #fffaf0;
   opacity: 1;
 }

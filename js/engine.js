@@ -65,10 +65,9 @@
   };
 
   CQ.fmt = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m));
-  CQ.T = (id, v) => {
-    const lines = (window.CONTENT && CONTENT.lines) || {};
-    return CQ.fmt(lines[id] != null ? lines[id] : id, v);
-  };
+  // A line by its key, in the language the game is in (locales/locales.json: js/i18n.js), its {v}… filled
+  // in; a key with no words shows itself
+  CQ.T = (key, v) => T(key, v);
 
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   // Rich text for captions, bubbles and equations: the variable x in italic serif, real minus signs,

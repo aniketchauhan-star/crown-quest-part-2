@@ -1659,7 +1659,7 @@
    * 9. Speech: recorded voice lines (js/voice.js), else Web Speech API voices
    * ================================================================== */
   var VOICE_CFG = {
-    narrator: { rate: 0.95, pitch: 1 }, // a man's voice at its own pitch: shifted, it sounds less human
+    narrator: { rate: 0.95, pitch: 1 }, // a woman's voice at its own pitch: shifted, it sounds less human
     zippy: { rate: 1.05, pitch: 1.6 },
     grumble: { rate: 0.8, pitch: 0.3 } // sleepy and low
   };
@@ -1677,22 +1677,22 @@
     if (NOVELTY.test(n)) s -= 10;
     return s;
   }
-  // The recorded lines are a man's real voice (the user's own recordings: vo403, and all of Part 1), so
-  // a line with no clip yet is read by a man's device voice too when the device has one (voices carry no
-  // gender: by name; asked 2026-12-01, "I want a real human voice of men"). Indian English first: Aman,
-  // else Rishi, on a Mac, iPhone or iPad; Prabhat (Natural) in Edge; Ravi on Windows. Then Daniel,
-  // Google UK English Male… The robotic "Eloquence" men (Eddy, Reed, Rocko, Grandpa) are left out.
-  var MAN = /\b(male|aman|rishi|prabhat|ravi|aarav|arjun|kunal|rehaan|daniel|oliver|arthur|aaron|alex|tom|evan|nathan|lee|gordon|fred|ralph|guy|ryan|christopher|eric|roger|steffan|brian|andrew|thomas|william|liam|connor|mitchell|wayne|luke|david|mark|george|james|richard|sean)\b/i;
-  var NEWER = /\baman\b/i; // Apple's newer Indian English man: more natural than Rishi
+  // Every voice line is to be one woman's voice (recorded in Aamir's studio, Female Teacher: CLAUDE.md),
+  // so a line with no clip yet is read by a woman's device voice when the device has one (voices carry
+  // no gender: by name; asked 2026-12-08). Indian English first: Isha, else Veena, on a Mac, iPhone or
+  // iPad; Neerja (Natural) in Edge; Heera on Windows. Then Samantha, Google UK English Female, Zira…;
+  // else the device's own. The robotic "Eloquence" women (Flo, Sandy, Shelley, Grandma) are left out.
+  var WOMAN = /\b(female|isha|veena|neerja|heera|aashi|aarti|ananya|kavya|samantha|karen|moira|tessa|fiona|victoria|allison|ava|susan|zoe|serena|kate|nicky|martha|catherine|zira|hazel|aria|jenny|libby|sonia|natasha|clara|emily|michelle|emma|molly|leah)\b/i;
+  var NEWER = /\bisha\b/i; // Apple's newer Indian English woman: more natural than Veena
   function pickVoice(list) { return pickIn(list, true) || pickIn(list, false); }
-  function pickIn(list, man) { // en-IN, else en-GB, else en-US, else any English, else default
+  function pickIn(list, woman) { // en-IN, else en-GB, else en-US, else any English, else default
     var prefs = ['en-in', 'en-gb', 'en-us', 'en'];
     for (var i = 0; i < prefs.length; i++) {
       var best = null, bs = -1e9;
       for (var j = 0; j < list.length; j++) {
         var l = langOf(list[j]);
         if (i < 3 ? l !== prefs[i] : l.indexOf('en') !== 0) continue;
-        if (man && !MAN.test(String(list[j].name || ''))) continue;
+        if (woman && !WOMAN.test(String(list[j].name || ''))) continue;
         var sc = voiceScore(list[j]);
         if (sc > bs) { bs = sc; best = list[j]; }
       }

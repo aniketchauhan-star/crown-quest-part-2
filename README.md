@@ -70,7 +70,10 @@ equations alone.
 - **HTML5, CSS3 and vanilla JavaScript** with no framework and no build step
 - **Web Audio API** plays the recorded music and sound effects; the browser's speech synthesis as a fallback
   for any line without a clip
-- **Voice-over** as Ogg Opus clips plus AAC `.m4a` copies for Apple devices
+- **Every word by key** in `locales/locales.json` (English only so far; `?lan=` picks a language),
+  read with `T('key')` (`js/i18n.js`)
+- **Voice-over** as one MP3 clip per line, named by its key (`assets/vo/en/<key>.mp3`)
+- **Motion** on the browser's Web Animations API, not GSAP (see *Exceptions* below)
 - **WebP** images, with fonts embedded in `styles.css` so the game works offline
 - **Web app manifest** for full-screen, landscape launch from a home screen
 
@@ -90,6 +93,7 @@ runs straight from the folder.
 | `index.html#B2` | Start at a chapter: `intro`, `B1`–`B3` (the balances), `Q1`–`Q5` (the equations), `Q1D` (Q1 dragged to both sides, step by step: never reached in the story), `finale` |
 | `?qa=1` | Show **Next** on every screen for testing, and `Q1D` in the screens list and between ◀ ▶ |
 | `?sound=0` | No sound at all (for automated tests) |
+| `?lan=hi` | Play in that language, once `locales/locales.json` has it (English only so far) |
 | Esc | Pause, with Music, Sound effects, Voice and Reduced motion switches (the voice holds mid-line and goes on from there) |
 
 ## Project structure
@@ -100,8 +104,13 @@ crown-quest/
 ├── styles.css            # all styling, with the fonts embedded
 ├── p2.css                # the styles of what Part 2 adds
 ├── manifest.webmanifest  # full-screen, landscape install on phones and tablets
+├── locales/
+│   ├── locales.json      # every word the game shows or says, by key (edit here)
+│   └── locales.js        # the same, for the game opened from disk (made by tools/gen_locales.py)
+├── tools/gen_locales.py  # locales.json → locales.js, and checks every language has English's keys
 ├── js/
-│   ├── content.js        # every word, voice line, balance, equation and answer (edit here)
+│   ├── i18n.js           # T('key'), the language (?lan=) and each line's voice clip
+│   ├── content.js        # every balance, equation and answer, and which words each part shows
 │   ├── flow.js           # the story: intro, the three balances, the equations, finale
 │   ├── part2.js          # the equations' board and the Choose box of a blank
 │   ├── engine.js         # stage scaling, tweens, camera, dragging, pause, save
@@ -111,13 +120,26 @@ crown-quest/
 │   ├── tiles.js          # the answer tiles of a Choose box
 │   ├── audio.js / voice.js / vo_lines.js   # sound, voice playback and word timings
 │   └── main.js           # loading and the animated title screen
-└── assets/               # WebP art, sound effects (audio/) and voice clips (vo/)
+└── assets/               # WebP art, sound effects (audio/) and voice clips (vo/<language>/)
 ```
 
-All game text and numbers live in `js/content.js`, so they can be changed without touching the
-game logic. Only one of Part 2's 80 voice lines is recorded so far, in a man's real voice like all
-of Part 1; the rest are read by the device's own voice (a man's, where the device has one) until
-they are recorded.
+Every word lives in `locales/locales.json` and every number in `js/content.js`, so they can be changed
+without touching the game logic. After editing `locales.json`, run `python3 tools/gen_locales.py`, so
+that the game opened from disk reads the same words. None of Part 2's voice lines is recorded yet. Each
+one is to be recorded in one woman's voice (Aamir's studio, Female Teacher) as
+`assets/vo/en/<key>.mp3`, with its word timings in `js/vo_lines.js`. Until it is, the device's own voice
+reads it: a woman's where the device has one, Indian English first.
+
+## Exceptions
+
+- **No GSAP.** The project's animation rules ask for GSAP, bundled locally. Part 2 keeps the browser's
+  own Web Animations API instead (decided in the QA of 2026-12-08), and follows the rest of those rules:
+  only `transform` and `opacity` move, motion is time-based, things ease out as they come in and ease in
+  as they leave, there is a Skip button, reduced motion is honoured, and animations are cleaned up when
+  a screen ends.
+- **Word cues.** Each line's marks come as the voice says certain words of it (`glowOn`, `rowOn` and the
+  rest, in `js/content.js` and `js/flow.js`). Those words are English pieces of the lines. A translation
+  needs them in its own words too: a piece that isn't found in its line comes as the line begins.
 
 ## Credits
 

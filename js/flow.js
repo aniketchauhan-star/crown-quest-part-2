@@ -590,8 +590,8 @@
     await R.wait(1200);
     // 1. Zippy peeks out from behind the tree and spots the treasure
     await R.when(CQ.peek.out());
-    const t1 = CQ.T("intro-1");
-    const said1 = say("intro-1", { advance: "auto", pause: 500 });
+    const t1 = CQ.T("intro1");
+    const said1 = say("intro1", { advance: "auto", pause: 500 });
     await R.when(untilSaid(t1, "spotted"));
     CQ.peek.expression(8); // "ooh, look!"
     CQ.audio.play("zippy.hmm");
@@ -609,8 +609,8 @@
     await dodging(R.when(z.swingBack()));
     z.pose("idle");
     // 2. the light on Grumble, sleeping peacefully beside the balance, then on the crowns he watches over
-    const t2 = CQ.T("intro-2");
-    const said2 = say("intro-2", { advance: "auto", pause: 500 });
+    const t2 = CQ.T("intro2");
+    const said2 = say("intro2", { advance: "auto", pause: 500 });
     await R.when(untilSaid(t2, "Grumble"));
     z.pose("look");
     CQ.audio.play("zippy.gulp");
@@ -625,8 +625,8 @@
     look(null);
     z.pose("idle");
     // 3. the balanced scale: in view, the rest of the scene calm; its level beam lit on "level"
-    const t3 = CQ.T("intro-3");
-    const said3 = say("intro-3", { advance: "auto", pause: 500 });
+    const t3 = CQ.T("intro3");
+    const said3 = say("intro3", { advance: "auto", pause: 500 });
     await R.when(untilSaid(t3, "fair swaps"));
     look(() => [b.rig]);
     await R.when(untilSaid(t3, "stay level"));
@@ -635,8 +635,8 @@
     b.beam.classList.remove("eq-lit");
     look(null);
     // 4. Zippy takes a closer look at the balance (he swings over to it on his vine) and is surprised
-    const t4 = CQ.T("intro-4");
-    const said4 = say("intro-4", { advance: "auto", pause: 300 });
+    const t4 = CQ.T("intro4");
+    const said4 = say("intro4", { advance: "auto", pause: 300 });
     await R.when(untilSaid(t4, "wait"));
     z.pose("look");
     CQ.audio.play("zippy.hmm");
@@ -1103,7 +1103,7 @@
       ["lhs", "left"],
       ["rhs", "right"],
     ]) {
-      const id = sd === "lhs" ? "find-lhs" : "find-rhs";
+      const id = sd === "lhs" ? "findLhs" : "findRhs";
       const t = CQ.T(id);
       say(id, { advance: "none" }); // (it stays up while the child chooses)
       await R.when(untilSaid(t, sd === "lhs" ? "left-hand side" : "right-hand side"));
@@ -1134,8 +1134,8 @@
         await said;
       }
       // "Both sides are equal!": both lit, and the crowns made coins, all at once
-      const t = CQ.T("both-equal");
-      const said = say("both-equal", { advance: "auto", pause: 200 });
+      const t = CQ.T("bothEqual");
+      const said = say("bothEqual", { advance: "auto", pause: 200 });
       await R.when(untilSaid(t, "Both sides"));
       eb.lightSides(true);
       b.glowSides(true);
@@ -1145,8 +1145,8 @@
       b.glowSides(false);
       eb.lightSides(false);
       // "The balance is still level.": the beam lit
-      const t2 = CQ.T("still-level");
-      const said2 = say("still-level", { advance: "auto", pause: 200 });
+      const t2 = CQ.T("stillLevel");
+      const said2 = say("stillLevel", { advance: "auto", pause: 200 });
       await R.when(untilSaid(t2, "still level"));
       beamLit();
       await said2;
@@ -1284,8 +1284,8 @@
     z.pose("curious");
     const view = CQ.camera.to(LEARN_VIEW.x, LEARN_VIEW.y, LEARN_VIEW.z, 1100);
     // 5. "There are crowns on both sides!": all four crowns glow gently, together, on "crowns"
-    const t1 = CQ.T("b1-1");
-    const said1 = say("b1-1");
+    const t1 = CQ.T("b1L1");
+    const said1 = say("b1L1");
     await R.when(untilSaid(t1, "crowns"));
     look(() => []);
     SIDES.forEach((s) => b.glowItems(s, isCrown));
@@ -1295,8 +1295,8 @@
     // "All crowns have the same mass. Let's call it x.": the crowns light up one after another on "All
     // crowns"; on "x" an x comes over every crown, one after another ("Show x above all crowns"), lit as
     // it is named
-    const t2 = CQ.T("b1-2");
-    const said2 = say("b1-2");
+    const t2 = CQ.T("b1L2");
+    const said2 = say("b1L2");
     await R.when(untilSaid(t2, "All crowns"));
     await oneByOne(crownsOn(), lightUp, CQ.PACE.each);
     await R.when(untilSaid(t2, "call it x"));
@@ -1317,24 +1317,24 @@
     // "Each coin has a mass of 1 unit.": the coins light up where they are (none lifted or made bigger,
     // review of 2026-12-04: "this could make it appear that a coin has been removed"; no "1 unit" tag: each
     // coin shows its 1)
-    const t3 = CQ.T("b1-3");
-    const said3 = say("b1-3");
+    const t3 = CQ.T("b1L3");
+    const said3 = say("b1L3");
     await R.when(untilSaid(t3, "Each coin"));
     SIDES.forEach((s) => b.glowItems(s, isCoin));
     CQ.audio.play("coin.clink", { index: 3, volume: 0.6 });
     await said3;
     b.clearGlow();
-    // "Together, the three crowns and two coins have a mass of 3x + 2 units.": the x's go; the three crowns
+    // "Together, the 3 crowns and 2 coins have a mass of 3x + 2 units.": the x's go; the three crowns
     // light up and 3x comes under the pan, then the two coins and + 2 beside it; on "3x + 2" all of it lit
     const names = [];
-    const t5 = CQ.T("b1-5");
-    const said5 = say("b1-5");
-    await R.when(untilSaid(t5, "three crowns"));
+    const t5 = CQ.T("b1L5");
+    const said5 = say("b1L5");
+    await R.when(untilSaid(t5, "3 crowns"));
     xTags.forEach(removeLabel);
     b.glowItems("left", isCrown);
     names[0] = labelIn("left", ["3x", "+ 2"], "xlabel");
     names[0].light(0);
-    await R.when(untilSaid(t5, "two coins"));
+    await R.when(untilSaid(t5, "2 coins"));
     b.clearGlow();
     b.glowItems("left", isCoin);
     names[0].more();
@@ -1344,18 +1344,18 @@
     CQ.lit.on(allParts(names[0]));
     await said5;
     CQ.lit.off();
-    // "On this side, one crown and ten coins make x + 10.": the right pan lit on "this side"; its crown and
-    // x on "one crown", its ten coins counted and + 10 on "ten coins"; all of it lit on "x + 10"
-    const t6 = CQ.T("b1-6");
-    const said6 = say("b1-6");
+    // "On this side, 1 crown and 10 coins make x + 10.": the right pan lit on "this side"; its crown and
+    // x on "1 crown", its ten coins counted and + 10 on "10 coins"; all of it lit on "x + 10"
+    const t6 = CQ.T("b1L6");
+    const said6 = say("b1L6");
     await R.when(untilSaid(t6, "this side"));
     b.glowSides(true, "right");
-    await R.when(untilSaid(t6, "one crown"));
+    await R.when(untilSaid(t6, "1 crown"));
     b.glowSides(false);
     b.glowItems("right", isCrown);
     names[1] = labelIn("right", ["x", "+ 10"], "xlabel");
     names[1].light(0);
-    await R.when(untilSaid(t6, "ten coins"));
+    await R.when(untilSaid(t6, "10 coins"));
     b.clearGlow();
     names[1].more();
     names[1].light(1);
@@ -1368,8 +1368,8 @@
     // "Since the balance is level, 3x + 2 = x + 10." (one line since the review of 2026-12-04): the level
     // beam lit on "level"; both sides lit on "3x + 2"; then the balance glides to the left and the two come
     // together at the right, the = between them as it is said
-    const t7 = CQ.T("b1-7");
-    const said7 = say("b1-7", { hold: 1200 });
+    const t7 = CQ.T("b1L7");
+    const said7 = say("b1L7", { hold: 1200 });
     look(() => []);
     await R.when(untilSaid(t7, "is level"));
     beamLit();
@@ -1384,8 +1384,8 @@
     CQ.lit.off();
     // "Let's find x to help Zippy swap!": the jungle fades to dark, slowly, as it is said, the balance
     // staying bright; x lit in both sides of the equation on "find x"
-    const t9 = CQ.T("b1-9");
-    const said9 = say("b1-9");
+    const t9 = CQ.T("b1L9");
+    const said9 = say("b1L9");
     CQ.eqBoard.darken(true);
     await R.when(untilSaid(t9, "find x"));
     CQ.lit.on(CQ.lit.find(CQ.eqBoard.el.firstElementChild, "x"));

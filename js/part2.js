@@ -348,7 +348,7 @@
         { scale: Math.abs(k - 1) > 0.01 ? k : undefined }
       );
       showRule(was);
-      if (!/p2-eq/.test(cls || "")) row.classList.add("p2-now");
+      if (!/p2-eq|p2-check/.test(cls || "")) row.classList.add("p2-now");
       const show = () => {
         row.cells.forEach((c) => (c.style.opacity = ""));
         CQ.audio.play("ui.pop", { volume: 0.5 });
@@ -566,7 +566,7 @@
           target = spots[k];
           target.classList.add("p2-target");
           const waiting = new Promise((res) => (landed = res));
-          if (talk) await say(k ? "eq-right" : "eq-left", { advance: "auto", pause: 150 });
+          if (talk) await say(k ? "eqRight" : "eqLeft", { advance: "auto", pause: 150 });
           else CQ.caption.hide();
           if (target) {
             const first = !CQ.store.get("markDragSeen", false);
@@ -645,9 +645,10 @@
       // column)
       // (a first step that says the wrong line itself writes its row on that line's words: Q3's
       // "…Multiply both terms in the bracket by −2." and 5x − 2x + 6 = x + 10 on "by −2")
-      if (worked) await say("q-steps", { advance: "auto", pause: 300 });
+      if (worked) await say("qSteps", { advance: "auto", pause: 300 });
       else if (!(p.steps[0] && p.steps[0].say === p.wrong)) await say(p.wrong, { advance: "auto", pause: 300 });
       let told = false; // ("Drag it to the left side." said once an equation)
+      let both = null; // (the row that did the same to both sides, until the simpler row under it is chosen)
       for (let k = 0; k < p.steps.length; k++) {
         const st = p.steps[k];
         const last = k === p.steps.length - 1;
@@ -667,6 +668,14 @@
             xRow = ch.row;
           }
           await run.wait(450);
+          // the row above it that did the same to both sides folds away, now that the simpler row under it
+          // is chosen (QA of 2026-12-08: worked through, Q2's and Q5's 8 or 9 rows were drawn small; with
+          // each done step folded the board holds about half as many, each bigger, and every step is still
+          // seen being done)
+          if (both) {
+            await dropRows([both]);
+            both = null;
+          }
           continue;
         }
         // the row as the voice says what it does (rowOn: "subtract 2x"…), not before: the learning-section
@@ -689,14 +698,16 @@
         if (hold) {
           await dropBoth(row, !told);
           told = true;
+          both = row;
         }
       }
       CQ.fx.confetti(CQ.ui.layer, 960, 420, 40);
       CQ.audio.play("confetti");
       await run.wait(700);
     }
-    // ---- solved: the working between goes; the equation and x stay (no "Check: …" line under them:
-    // asked 2026-12-01, "remove this check")
+    // ---- solved: the working between goes; the equation and x stay, and with the done line x is put back
+    // into both sides under them (checkRow, below; a "Check: …" line was taken off on 2026-12-01, "remove
+    // this check"; the QA of 2026-12-08 asked for this one row, so that "Both sides equal 15" is seen)
     CQ.caption.hide();
     P.reserve = false; // (no more answers: the tiles' strip goes too)
     await dropRows(rowsOf().filter((r) => r !== eqRow && r !== xRow));
@@ -709,11 +720,19 @@
       const sentences = doneText.split(/(?<=[.!?])\s+/);
       const firstWords = (s) => s.split(" ").slice(0, 2).join(" ");
       const done = say(p.done, { advance: "auto", pause: 600 });
-      lightAlong(p.done, p.doneLit); // (the equation's = on "Both sides equal…")
+      // the check row (3(3 + 2) = 15 = 3 + 12), written under x as the line begins; what the line names
+      // lights in it as it is said: its two = on "equal", then the number both sides come to
+      let checking = null;
+      if (p.checkRow) {
+        await run.when(CQ.caption.when(doneText, doneText.split(" ")[0]));
+        checking = addRow(p.checkRow, "p2-check");
+      }
+      lightAlong(p.done, p.doneLit);
       await run.when(CQ.caption.when(doneText, sentences.length > 1 ? firstWords(sentences[1]) : doneText));
       CQ.audio.play("crown.sparkle");
       CQ.audio.play("correct");
       CQ.hud.crowns++;
+      if (checking) await run.when(checking);
       await done;
       CQ.lit.off();
     } else {
