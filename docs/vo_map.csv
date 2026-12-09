@@ -89,3 +89,56 @@ vo019,b2-4c,Divide both sides into two equal groups.,(same clip as b1-14)
 vo020,b2-5,"Each crown has a mass of 4 units. So, x = 4!",(same clip as b1-15)
 vo029,b2-8,Give Zippy the 4-unit bar.,(same clip as b1-18)
 vo062,q3-3,Two x remain. Divide both sides by two.,(same clip as q2-4)
+vo087,q6-mission,Zippy needs to move some treasure boxes across the castle!,ज़िप्पी needs to move some treasure boxes across the castle!
+vo088,q6-carts,"There are two delivery carts, but they charge differently.","There are two delivery carts, but they charge differently."
+vo089,q6-charges,Here are their charges.,Here are their charges.
+vo090,q6-question,At what number of boxes will both carts cost the same?,At what number of boxes will both carts cost the same?
+vo091,q6-variable,Let's call the number of boxes x.,Let's call the number of boxes x.
+vo092,q6-form,Which equation shows that both carts cost the same?,Which equation shows that both carts cost the same?
+vo093,q6-cart-a,Let's find Cart A's total charge.,Let's find Cart A's total charge.
+vo094,q6-cart-b,"Now, find Cart B's total charge.","Now, find Cart B's total charge."
+vo095,q6-same,"Both carts have the same charge. So, the equation is 2x + 9 = 5x + 3.","Both carts have the same charge. So, the equation is two x plus nine equals five x plus three."
+vo096,q6-solve,"Now, find the value of x. How many boxes will make both carts cost the same?","Now, find the value of x. How many boxes will make both carts cost the same?"
+vo097,q6-together,Let's solve it together.,Let's solve it together.
+vo098,q6-1,Subtract 5x and 9 from both sides.,Subtract five x and nine from both sides.
+vo099,q6-2,Divide both sides by −3.,Divide both sides by minus three.
+vo100,q6-done,Both carts cost the same for 2 boxes.,Both carts cost the same for two boxes.
+vo101,q7-challenge,Zippy is playing a new target game in the castle!,ज़िप्पी is playing a new target game in the castle!
+vo102,q7-scores,Here's how the scores are given.,Here's how the scores are given.
+vo103,q7-question,The total score from 3 rounds is the same as the final score. What is the value of x?,The total score from three rounds is the same as the final score. What is the value of x?
+vo104,q7-form,Which equation represents the situation?,Which equation represents the situation?
+vo105,q7-rounds,Let's write the total score from 3 rounds.,Let's write the total score from three rounds.
+vo106,q7-final,"The final score is x + 1 points. So, the equation is 3(x + 2) = x + 1.","The final score is x plus one points. So, the equation is three times, x plus two, equals x plus one."
+vo107,q7-solve,"Now, find the value of x.","Now, find the value of x."
+vo108,q7-1,Multiply both terms in the bracket by 3.,Multiply both terms in the bracket by three.
+vo109,q7-2,Subtract x and 6 from both sides.,Subtract x and six from both sides.
+vo110,q7-done,The value of x is −5/2.,The value of x is minus five divided by two.
+vo097,q7-together,Let's solve it together.,(same clip as q6-together)
+vo074,q7-3,Divide both sides by 2.,(same clip as q4-4)
+vo111,q8-discovery,Zippy found a locked treasure chest with two clues!,ज़िप्पी found a locked treasure chest with two clues!
+vo112,q8-clues,Here are the two clues.,Here are the two clues.
+vo113,q8-challenge,Both clues give the same result! Can you find the secret number?,Both clues give the same result! Can you find the secret number?
+vo114,q8-variable,Let's call the secret number x.,Let's call the secret number x.
+vo115,q8-form,Which equation matches the two clues?,Which equation matches the two clues?
+vo116,q8-clue1,Let's write the first clue as a fraction.,Let's write the first clue as a fraction.
+vo117,q8-clue2,"Now, write the second clue as a fraction.","Now, write the second clue as a fraction."
+vo118,q8-same,"Both clues give the same result. So, the equation is:","Both clues give the same result. So, the equation is:"
+vo119,q8-2,Subtract 3x and add 5 to both sides.,Subtract three x and add five to both sides.
+vo120,q8-done,The secret number is 7!,The secret number is seven!
+vo097,q8-together,Let's solve it together.,(same clip as q6-together)
+vo071,q8-1,The denominators are 3 and 5. Multiply both sides by 15.,(same clip as q4-1)
+vo074,q8-3,Divide both sides by 2.,(same clip as q4-4)
+vo121,q9-race,Zippy is watching a race between two runners!,ज़िप्पी is watching a race between two runners!
+vo122,q9-runners,Here are the two runners.,Here are the two runners.
+vo123,q9-question,After how many hours will both runners have covered the same distance?,After how many hours will both runners have covered the same distance?
+vo124,q9-variable,Let's call the time x hours.,Let's call the time x hours.
+vo125,q9-form,Which equation shows when their distances are equal?,Which equation shows when their distances are equal?
+vo126,q9-understand,Let's write the distance covered by each runner.,Let's write the distance covered by each runner.
+vo127,q9-same,"Their distances are equal. So, the equation is 0.5x + 1.2 = 0.2x + 2.4.","Their distances are equal. So, the equation is zero point five x plus one point two equals zero point two x plus two point four."
+vo128,q9-solve,"Now, let's solve it together.","Now, let's solve it together."
+vo129,q9-1,Subtract 0.2x and 1.2 from both sides.,Subtract zero point two x and one point two from both sides.
+vo130,q9-2,Divide both sides by 0.3.,Divide both sides by zero point three.
+vo131,q9-check,Let's check by finding the distance covered by each runner in 4 hours.,Let's check by finding the distance covered by each runner in four hours.
+vo132,q9-watch,Let's watch the race!,Let's watch the race!
+vo133,q9-equal,Both runners cover the same distance of 3.2 km!,Both runners cover the same distance of three point two kilometres!
+vo134,q9-done,"After 4 hours, both runners will be at the same distance.","After four hours, both runners will be at the same distance."

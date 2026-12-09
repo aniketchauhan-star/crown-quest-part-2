@@ -16,6 +16,8 @@
     <title data-i18n="titleName"></title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="p2.css" />
+    <link rel="stylesheet" href="chest.css" />
+    <link rel="stylesheet" href="race.css" />
     <!-- Every word is in locales/locales.json (js/i18n.js reads it, or locales/locales.js when the game is
          opened from disk); the game's scripts run once the words are in, and download meanwhile -->
     <link rel="preload" href="js/i18n.js" as="script" />
@@ -38,6 +40,10 @@
     <link rel="preload" href="js/tiles.js" as="script" />
     <link rel="preload" href="js/activities.js" as="script" />
     <link rel="preload" href="js/part2.js" as="script" />
+    <link rel="preload" href="js/carts.js" as="script" />
+    <link rel="preload" href="js/targets.js" as="script" />
+    <link rel="preload" href="js/chest.js" as="script" />
+    <link rel="preload" href="js/race.js" as="script" />
     <link rel="preload" href="js/flow.js" as="script" />
     <link rel="preload" href="js/main.js" as="script" />
   </head>
@@ -79,6 +85,10 @@
           "js/tiles.js",
           "js/activities.js",
           "js/part2.js",
+          "js/carts.js",
+          "js/targets.js",
+          "js/chest.js",
+          "js/race.js",
           "js/flow.js",
           "js/main.js",
         ].forEach(function (src) {

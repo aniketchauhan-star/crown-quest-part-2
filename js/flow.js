@@ -12,18 +12,22 @@
   const say = (id, o) => CQ.say(id, o);
 
   // Part 2 ("The Balanced Treasure", storyboard of 2026-11-30): the intro, three balances with crowns on
-  // both pans (B1–B3), then five crowns won with equations alone (Q1–Q5), and the finale.
+  // both pans (B1–B3), then five crowns won with equations alone (Q1–Q5), three word problems: the delivery
+  // carts (Q6: js/carts.js; storyboard "Two Delivery Carts", 2026-12-08), Zippy's target game (Q7:
+  // js/targets.js; storyboard "Zippy's target game", 2026-12-08), the locked treasure chest (Q8:
+  // js/chest.js; storyboard "The Discovery … Unlock the Treasure", 2026-12-08) and the castle race (Q9:
+  // js/race.js; storyboard "The Castle Race … Conclusion", 2026-12-09), and the finale.
   // (Q1D, "Drag to both sides": Q1 solved step by step from the start, its both-sides steps dragged in; a
   // screen of the screens list only, never reached in the story: asked 2026-12-04, "Make another screen of
   // this so that I can see". SHOW_ONLY: screens the story passes by.)
-  const ORDER = ["intro", "B1", "B2", "B3", "Q1", "Q1D", "Q2", "Q3", "Q4", "Q5", "finale"];
+  const ORDER = ["intro", "B1", "B2", "B3", "Q1", "Q1D", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "finale"];
   const SHOW_ONLY = ["Q1D"];
-  const CROWNS_AT = { intro: 0, B1: 0, B2: 1, B3: 2, Q1: 3, Q1D: 3, Q2: 4, Q3: 5, Q4: 6, Q5: 7, finale: 8 };
-  const LEVEL_OF = { intro: 1, B1: 1, B2: 2, B3: 3, Q1: 4, Q1D: 4, Q2: 5, Q3: 6, Q4: 7, Q5: 8, finale: 8 };
-  const SCENE_OF = { intro: "B1", B1: "B1", B2: "B2", B3: "B3", Q1: "B3", Q1D: "B3", Q2: "B3", Q3: "B3", Q4: "B3", Q5: "B3", finale: "B3" };
-  const isEq = (cp) => /^Q\d/.test(cp); // an equation with no balance (js/part2.js)
+  const CROWNS_AT = { intro: 0, B1: 0, B2: 1, B3: 2, Q1: 3, Q1D: 3, Q2: 4, Q3: 5, Q4: 6, Q5: 7, Q6: 8, Q7: 9, Q8: 10, Q9: 11, finale: 12 };
+  const LEVEL_OF = { intro: 1, B1: 1, B2: 2, B3: 3, Q1: 4, Q1D: 4, Q2: 5, Q3: 6, Q4: 7, Q5: 8, Q6: 9, Q7: 10, Q8: 11, Q9: 12, finale: 12 };
+  const SCENE_OF = { intro: "B1", B1: "B1", B2: "B2", B3: "B3", Q1: "B3", Q1D: "B3", Q2: "B3", Q3: "B3", Q4: "B3", Q5: "B3", Q6: "B3", Q7: "B3", Q8: "B3", Q9: "B3", finale: "B3" };
+  const isEq = (cp) => /^Q\d/.test(cp); // an equation with no balance (js/part2.js), or a word problem (js/carts.js, js/targets.js, js/chest.js, js/race.js): no balance in sight
   // The gold bars wait off screen until a question asks for them ("Which bar…", "Ready to try?")
-  const BARS_HIDDEN = ["intro", "B1", "B2", "B3", "Q1", "Q1D", "Q2", "Q3", "Q4", "Q5", "finale"];
+  const BARS_HIDDEN = ["intro", "B1", "B2", "B3", "Q1", "Q1D", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "finale"];
   // Where a level begins when a chapter is opened straight away (Grumble snores there; a level
   // reached in the story gets its snores as Zippy peeks at him, see sneakBack)
   const SNORE_AT = ["B1", "B2", "B3"];
@@ -1579,7 +1583,8 @@
     await said7;
     CQ.lit.off();
     // "Let's find x to help Zippy swap!": the jungle fades to dark, slowly, as it is said, the balance
-    // staying bright; x lit in both sides of the equation on "find x"
+    // staying bright (the dark back since 2026-12-09, after a day of a light, uncluttered scene there);
+    // x lit in both sides of the equation on "find x"
     await newStep();
     const t9 = CQ.T("b1L9");
     const said9 = say("b1L9");
@@ -1682,8 +1687,19 @@
     Q3: () => runEquation(2),
     Q4: () => runEquation(3),
     Q5: () => runEquation(4),
+    Q6: () => CQ.activityCarts(),
+    Q7: () => CQ.activityTargets(),
+    Q8: () => CQ.activityChest(),
+    Q9: () => CQ.activityRace(),
     finale: runFinale,
   };
   CQ.flow.ORDER = ORDER;
+  // the screen the story goes on to after id (one it passes by, Q1D, passed by): an equation hands its board
+  // to it (js/part2.js)
+  CQ.flow.after = (id) => {
+    let i = ORDER.indexOf(id) + 1;
+    while (i < ORDER.length - 1 && SHOW_ONLY.includes(ORDER[i])) i++;
+    return ORDER[i] || "finale";
+  };
   CQ.flow.SHOW_ONLY = SHOW_ONLY; // (the screens list leaves them out, unless ?qa=1: js/ui.js, CQ.nav)
 })();

@@ -23,7 +23,7 @@ window.IMAGES = {
   crown: { src: "assets/props/crown.webp", w: 414, h: 338 },
   brickStand: { src: "assets/props/brick-stand.webp", w: 726, h: 292 },
   startButton: { src: "assets/ui/start-button.webp", w: 560, h: 466 },
-  bgSky: { src: "assets/bg/jungle/01-sky.webp", w: 1920, h: 472 },
+  bgSky: { src: "assets/bg/jungle/01-sky.webp", w: 1920, h: 632 },
   bgClouds: { src: "assets/bg/jungle/02-clouds.webp", w: 1180, h: 212 },
   bgBranch: { src: "assets/bg/jungle/04-branch.webp", w: 674, h: 277 },
   bgTree: { src: "assets/bg/jungle/05-tree.webp", w: 935, h: 948 },
@@ -58,13 +58,13 @@ window.BG_LAYERS = [
     "x": 0,
     "y": 0,
     "w": 1920,
-    "h": 472,
+    "h": 632,
     "anim": null
   },
   {
     "key": "bgClouds",
     "x": 330,
-    "y": 236,
+    "y": 80,
     "w": 1180,
     "h": 212,
     "anim": "drift"

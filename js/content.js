@@ -119,6 +119,10 @@ window.CONTENT = {
     { id: "Q3", n: "6", title: T("screenQ3") },
     { id: "Q4", n: "7", title: T("screenQ4") },
     { id: "Q5", n: "8", title: T("screenQ5") },
+    { id: "Q6", n: "9", title: T("screenQ6") },
+    { id: "Q7", n: "10", title: T("screenQ7") },
+    { id: "Q8", n: "11", title: T("screenQ8") },
+    { id: "Q9", n: "12", title: T("screenQ9") },
     { id: "finale", n: "♛", title: T("screenFinale") },
   ],
 
@@ -130,6 +134,10 @@ window.CONTENT = {
     { id: "Q1", title: T("chapterQ1"), sub: T("chapterQ1Sub") },
     { id: "Q2", title: T("chapterQ2"), sub: T("chapterQ2Sub") },
     { id: "Q4", title: T("chapterQ4"), sub: T("chapterQ4Sub") },
+    { id: "Q6", title: T("chapterQ6"), sub: T("chapterQ6Sub") },
+    { id: "Q7", title: T("chapterQ7"), sub: T("chapterQ7Sub") },
+    { id: "Q8", title: T("chapterQ8"), sub: T("chapterQ8Sub") },
+    { id: "Q9", title: T("chapterQ9"), sub: T("chapterQ9Sub") },
     { id: "finale", title: T("chapterFinale"), sub: T("chapterFinaleSub") },
   ],
 
@@ -339,6 +347,292 @@ window.CONTENT = {
       done: "q5Done",
     },
   ],
+
+  /*
+   * Q6, the delivery carts: a word problem with the same equation as Q1, 2x + 9 = 5x + 3 (storyboard "Two
+   * Delivery Carts", 2026-12-08: "this is the 6th question"; js/carts.js). Its screens, in the
+   * storyboard's order, each thing on the words that name it (…On: an exact piece of the English line):
+   *   1 q6Mission: Zippy jumps in on "Zippy"; the treasure boxes, one by one, on "treasure boxes"
+   *   2 q6Carts: Cart A rolls in from the left on "delivery carts", then Cart B from the right
+   *   3 q6Charges: on "charges" each cart goes into its card, its fixed charge and its charge per box one by
+   *     one (fixed, perBox: coins)
+   *   4 q6Question: Zippy wonders; both cards lit on "both carts"; his thought, Cart A = Cart B, on "cost
+   *     the same"
+   *   5 q6Variable: the boxes on the cards lit on "number of boxes"; "Number of boxes = x" on "boxes x"
+   *   6 q6Form: a Choose box of the three equations (formChoices), a first try. Right: on to 8. Wrong (as
+   *     in the storyboard, no words: the box goes red and shakes): 7A q6CartAHelp, Cart A's total worked
+   *     out under its card, Cart B's card faded back (rows: Charge per box…, x boxes: □ coins, Add the
+   *     fixed charge…, Cart A: □; its blanks Choose boxes, boxesChoices, totalChoices); 7B q6CartBHelp, the
+   *     same for Cart B; 7C q6Same, the two totals come together as the equation, its = on "2x + 9 ="
+   *   8 q6Solve: the cards go, the equation by itself, x lit on "value of x"; a Choose box of the number of
+   *     boxes (xChoices, shown as "2 boxes"), a first try. Right: on to 10. Wrong: 9 q6Together, worked
+   *     through a row at a time (solve: as an equation's steps, content.js equations, each row with a
+   *     blank a Choose box; q6S1 and q6S2 are not on the storyboard: they say what each step does)
+   *  10 q6Done: the carts come back, each with its charge for 2 boxes (check, = value coins), written one
+   *     after the other on "Both carts"; the 2s lit on "2 boxes"; the crown is won, and Next comes
+   * art: the pictures, each with its size in px (w, h). The castle, the carts and the box are painted (2026-12-08,
+   * from the prompts on claude.ai): the two carts on one canvas, at one height, each right-aligned (its
+   * handle reaching left), so that at one width they are one size. Zippy's four poses are painted (2026-12-08,
+   * for Q6 and Q7: assets/zippy/pose-*.webp, cut from one sheet, each the same size, his feet on one line).
+   */
+  carts: {
+    id: "Q6",
+    eq: "2x + 9 = 5x + 3",
+    formChoices: ["2x + 9 = 5x + 3", "9x + 2 = 3x + 5", "2x + 9 = 5x − 3"],
+    x: "2",
+    xChoices: ["−2", "2", "4"],
+    carts: [
+      { id: "A", name: "q6CartA", fixed: 9, perBox: 2, total: "2x + 9", boxesChoices: ["2x", "x + 2"], totalChoices: ["2x + 9", "9x + 2"], check: "2(2) + 9", value: 13 },
+      { id: "B", name: "q6CartB", fixed: 3, perBox: 5, total: "5x + 3", boxesChoices: ["5x", "x + 5"], totalChoices: ["5x + 3", "3x + 5"], check: "5(2) + 3", value: 13 },
+    ],
+    solve: [
+      { say: "q6S1", ask: "2x − 5x = □", options: ["3 − 9", "3 + 9"], answer: "3 − 9" },
+      { ask: "−3x = □", options: ["−6", "6"], answer: "−6" },
+      { say: "q6S2", lit: [{ on: "by −3", what: "xterm" }], ask: "x = □", options: ["2", "−2"], answer: "2", final: true },
+    ],
+    on: {
+      zippy: "Zippy", boxes: "treasure boxes", carts: "delivery carts", charges: "charges", both: "both carts",
+      same: "cost the same", number: "number of boxes", x: "boxes x", cartA: "Cart A's", cartB: "Cart B's",
+      bothSame: "Both carts", equation: "equation is", equals: "2x + 9 =", valueX: "value of x", done: "Both carts",
+      two: "2 boxes",
+    },
+    art: {
+      // (the castle without its two banners, which sat under the buttons at the top corners (asked 2026-12-08:
+      // "should not overlap with each other"): castle.webp, its bricks carried on over where they hung, row by
+      // row. torches: where each painted torch's flame meets its cup (x, y) and how wide a flame of its own is
+      // drawn over it, to burn (js/carts.js, backdrop))
+      castle: { src: "assets/carts/castle-wall.webp", w: 1920, h: 1080, torches: [{ x: 115, y: 507, w: 128 }, { x: 1808, y: 507, w: 128 }] },
+      // (name: the middle of its name's pill, as a share of the picture's width and height: on the body's
+      // planks, between the cover and the wheels)
+      cartA: { src: "assets/carts/cart-a.webp", w: 960, h: 651, name: [0.61, 0.585] },
+      cartB: { src: "assets/carts/cart-b.webp", w: 960, h: 651, name: [0.61, 0.565] },
+      box: { src: "assets/carts/box.webp", w: 480, h: 367 },
+      coin: { src: "assets/props/coin.webp", w: 222, h: 220 },
+      zippyTalk: { src: "assets/zippy/pose-talk.webp", w: 560, h: 580 }, // 1: "Zippy needs to move…"
+      zippyThink: { src: "assets/zippy/pose-think.webp", w: 560, h: 580 }, // 4: "At what number of boxes…?"
+      zippyPoint: { src: "assets/zippy/pose-point.webp", w: 560, h: 580 }, // 5: "Let's call the number of boxes x."
+      zippyCheer: { src: "assets/zippy/pose-cheer.webp", w: 560, h: 580 }, // 10: "Both carts cost the same…"
+    },
+  },
+
+  /*
+   * Q7, Zippy's target game: a word problem, 3(x + 2) = x + 1 (storyboard "Zippy's target game", 9 panels,
+   * 2026-12-08; js/targets.js). Its screens, in the storyboard's order, each thing on the words that name it
+   * (on: an exact piece of the English line):
+   *   1 q7Challenge: Zippy jumps in on "Zippy"; the target stands up on "target game"
+   *   2 q7Scores: on "scores" the rounds card (its 3 targets one by one, "Score in each round: x + 2
+   *     points"), then the final score card (the trophy, "Total score: x + 1 points")
+   *   3 q7Question: Zippy wonders; the rounds card lit on "3 rounds"; his thought, 3 targets = trophy, on
+   *     "same as"; the final score card lit on "final score"; the x on both cards on "value of x"
+   *   4 q7Form: a Choose box of the three equations (formChoices), a first try. Right: on to 7. Wrong (as in
+   *     the storyboard, no words: the box goes red and shakes): 5 q7RoundsHelp, the final score card faded
+   *     back, (x + 2) written under the rounds card for each round as its target is lit (terms), a brace
+   *     under them, their total a Choose box (roundsChoices); 6 q7FinalHelp, the trophy under its card, x + 1
+   *     written on its plate, and the two scores come together as the equation, its = on "3(x + 2) ="
+   *   7 q7Solve: the cards go, the equation by itself, x lit on "value of x"; a Choose box of x (xChoices), a
+   *     first try. Right: on to 9. Wrong: 8 q7Together, worked through a row at a time (solve, each row with
+   *     a blank a Choose box; q7S1 to q7S3 are not on the storyboard: they say what each step does)
+   *   9 q7Done: x = −5/2 stays, over Zippy cheering; the target stands up; the arrow flies into it, the
+   *     crown is won, and Next comes
+   * (The storyboard's panel 8 reads "3x − x •= 1 − 6": a slip, written here 3x − x = 1 − 6. Its monkey wears
+   * a scarf and a backpack, and its castle has torches and banners: the game's own Zippy and its castle here,
+   * its torches burning.)
+   * art: the pictures, each with its size in px (w, h): painted (2026-12-08; the prompts are on claude.ai),
+   * cut out of their magenta (assets/targets/); the castle is Q6's.
+   */
+  targets: {
+    id: "Q7",
+    eq: "3(x + 2) = x + 1",
+    rounds: 3,
+    perRound: "x + 2",
+    final: "x + 1",
+    formChoices: ["3(x + 2) = x + 1", "3x + 2 = x + 1", "3(x − 2) = x + 1"],
+    terms: "(x + 2) + (x + 2) + (x + 2)",
+    roundsChoices: ["3(x + 2)", "3x + 2"],
+    roundsTotal: "3(x + 2)",
+    ask: "x = □",
+    x: "−[[5|2]]",
+    xChoices: ["−5", "−[[5|2]]", "[[5|2]]"],
+    solve: [
+      { say: "q7S1", lit: [{ on: "both terms", what: "inBracket" }], ask: "□ = x + 1", options: ["3x + 6", "3x + 2"], answer: "3x + 6" },
+      { say: "q7S2", lit: [{ on: "and 6", what: "6" }], ask: "3x − x = □", options: ["1 − 6", "1 + 6"], answer: "1 − 6" },
+      { ask: "2x = □", options: ["−5", "5"], answer: "−5" },
+      { say: "q7S3", lit: [{ on: "by 2", what: "xterm" }], ask: "x = □", options: ["−[[5|2]]", "[[5|2]]"], answer: "−[[5|2]]", final: true },
+    ],
+    on: {
+      zippy: "Zippy", target: "target game", scores: "scores", rounds: "3 rounds", same: "same as",
+      final: "final score", x: "value of x", plate: "x + 1 points", equation: "equation is", equals: "3(x + 2) =",
+      valueX: "value of x", answer: "x is",
+    },
+    art: {
+      castle: { src: "assets/carts/castle-wall.webp", w: 1920, h: 1080, torches: [{ x: 115, y: 507, w: 128 }, { x: 1808, y: 507, w: 128 }] }, // (Q6's castle)
+      target: { src: "assets/targets/target.webp", w: 897, h: 1184 },
+      arrow: { src: "assets/targets/arrow.webp", w: 900, h: 198 },
+      trophy: { src: "assets/targets/trophy.webp", w: 760, h: 831 },
+      zippyTalk: { src: "assets/zippy/pose-talk.webp", w: 560, h: 580 }, // 1: "Zippy is playing…"
+      zippyThink: { src: "assets/zippy/pose-think.webp", w: 560, h: 580 }, // 3: "…What is the value of x?"
+      zippyCheer: { src: "assets/zippy/pose-cheer.webp", w: 560, h: 580 }, // 9: "The value of x is −5/2."
+    },
+  },
+
+  /*
+   * Q8, the locked treasure chest: a word problem, (x − 1)/3 = (x + 3)/5 (Q4's equation), x = 7 (storyboard
+   * "The Discovery … Unlock the Treasure", 7 panels, 2026-12-08; js/chest.js, chest.css). Its screens, in the
+   * storyboard's order, each thing on the words that name it (on: an exact piece of the English line):
+   *   1 q8Discovery: Zippy jumps in, pointing, on "Zippy"; the chest drops onto the flagstones on "locked
+   *     treasure chest", its padlock rattling; two little scrolls pop up on its lid on "two clues"
+   *   2 q8Clues: Zippy and the chest make way; on "two clues" each little scroll flies to its place and opens
+   *     out into its clue (clues: name; parts, its words, a key for each half, so each can be lit), its name,
+   *     then its words written in
+   *   3 q8Challenge: the clues go up to the top and Zippy wonders under them; both clues lit on "Both
+   *     clues"; his thought, Clue 1 = Clue 2, on "same result", its = lit
+   *   4 q8Variable: he points; "Secret number = x" beside him on "secret number x", its x lit. q8Form: the tag
+   *     goes up under the clues; a Choose box of the three equations (formChoices), a first try. Right: on to
+   *     6. Wrong (as in the storyboard, no words: the box goes red and shakes):
+   *   5A q8Clue1Help: Clue 2 faded back, Clue 1 lit (helpOn); an arrow from it, its first half lit and
+   *     written under it (first), then its second half lit and a Choose box of the fraction (options,
+   *     fraction: the wrong one the other clue's divisor, the slip in the second equation of formChoices)
+   *   5B q8Clue2Help: the same for Clue 2. 5C q8Same: both clues lit on "Both clues"; on "equation is" the
+   *     two fractions fly together into the equation, and its = comes
+   *   6 q8Solve: the clues and the room go (the equation by itself, as Q1 to Q7), the equation glides up and
+   *     grows, Zippy beside it as the line begins; then it is solved together, a row at a time, as the
+   *     storyboard's working (solve, as an equation's steps, content.js equations, each row with a blank a
+   *     Choose box; the lines are not on the storyboard: they say what each step does, q4L1 and q4L4 Q4's
+   *     own for the same steps; what "3x" is: that term alone, js/chest.js)
+   *   7 q8Done: the working goes but x = 7, which glides up, and the room comes back; as the line begins Zippy
+   *     jumps in pointing and the chest drops back in; the 7 lit on "is 7"; then the 7 flies into the padlock,
+   *     which clicks open and drops away, and the lid opens in a burst of light and gold coins: the crown is
+   *     won, Zippy cheers, and Next comes
+   * (The storyboard's monkey wears a vest and a scarf, and its room is a dark dungeon: the game's own Zippy
+   * here, in a bright treasure room.)
+   * art: the pictures, each with its size in px (w, h): painted (2026-12-08; the prompts are on claude.ai),
+   * trimmed and aligned in assets/chest/ (the chest shut and open on one canvas, the padlock locked and open
+   * on one, Zippy's four poses on one, his feet on one line).
+   */
+  chest: {
+    id: "Q8",
+    eq: "[[x − 1|3]] = [[x + 3|5]]",
+    formChoices: ["[[x − 1|3]] = [[x + 3|5]]", "[[x − 1|5]] = [[x + 3|3]]", "[[x + 1|3]] = [[x + 3|5]]"],
+    clues: [
+      { name: "q8Clue1", parts: ["q8Clue1a", "q8Clue1b"], help: "q8Clue1Help", helpOn: "first clue", first: "x − 1", fraction: "[[x − 1|3]]", options: ["[[x − 1|3]]", "[[x − 1|5]]"] },
+      { name: "q8Clue2", parts: ["q8Clue2a", "q8Clue2b"], help: "q8Clue2Help", helpOn: "second clue", first: "x + 3", fraction: "[[x + 3|5]]", options: ["[[x + 3|5]]", "[[x + 3|3]]"] },
+    ],
+    x: "7",
+    solve: [
+      { say: "q4L1", lit: [{ on: "denominators", what: "denominators", in: "eq" }], ask: "□(x − 1) = 3(x + 3)", options: ["3", "5"], answer: "5" },
+      { ask: "5x − 5 = □", options: ["3x + 9", "3x + 3"], answer: "3x + 9" },
+      { say: "q8S2", lit: [{ on: "3x", what: "3x" }, { on: "add 5", what: "5" }], ask: "5x − 3x = □", options: ["9 + 5", "9 − 5"], answer: "9 + 5" },
+      { ask: "2x = □", options: ["14", "4"], answer: "14" },
+      { say: "q4L4", lit: [{ on: "by 2", what: "xterm" }], ask: "x = □", options: ["7", "28"], answer: "7", final: true },
+    ],
+    on: {
+      zippy: "Zippy", chest: "locked treasure chest", clues: "two clues", cards: "two clues", both: "Both clues",
+      same: "same result", x: "secret number x", bothSame: "Both clues", equation: "equation is", seven: "is 7",
+    },
+    art: {
+      // (the room without its banner, which sat under Back at the top right: room.webp, its bricks carried on
+      // over where it hung; its torches burn, as the castle's: js/carts.js, backdrop)
+      room: { src: "assets/chest/room-wall.webp", w: 1920, h: 1080, torches: [{ x: 81, y: 369, w: 140 }, { x: 1841, y: 369, w: 140 }] },
+      chestClosed: { src: "assets/chest/chest-closed.webp", w: 760, h: 698 },
+      chestOpen: { src: "assets/chest/chest-open.webp", w: 760, h: 698 },
+      lock: { src: "assets/chest/lock.webp", w: 320, h: 421 },
+      lockOpen: { src: "assets/chest/lock-open.webp", w: 320, h: 421 },
+      scrollTall: { src: "assets/chest/scroll-tall.webp", w: 480, h: 629 }, // 1: on the lid; 3: in Zippy's thought
+      scrollWide: { src: "assets/chest/scroll-wide.webp", w: 1100, h: 617 }, // 2 on: the clues
+      zippyPoint: { src: "assets/chest/zippy-point.webp", w: 565, h: 660 }, // 1, 4, 7
+      zippyThink: { src: "assets/chest/zippy-think.webp", w: 565, h: 660 }, // 3
+      zippyExplain: { src: "assets/chest/zippy-explain.webp", w: 565, h: 660 }, // 6
+      zippyCheer: { src: "assets/chest/zippy-cheer.webp", w: 565, h: 660 }, // 7
+    },
+  },
+
+  /*
+   * Q9, the castle race: a word problem, 0.5x + 1.2 = 0.2x + 2.4 (Q5's equation), x = 4 (storyboard "The
+   * Castle Race … Conclusion", 9 panels, 2026-12-09; js/race.js, race.css). Its screens, in the storyboard's
+   * order, each thing on the words that name it (on: an exact piece of the English line):
+   *   1 q9Race: Zippy pops up on the castle wall on "Zippy"; the "Castle Race" banner rises on the wall on
+   *     "race"; on "two runners" Runner A and Runner B run in along their lanes
+   *   2 q9Runners: Zippy and the banner go; on "two runners" each runner goes into its card, its head start
+   *     and its speed one by one (runners: start, speed, km)
+   *   3 q9Question: Zippy wonders under the cards; both cards lit on "both runners"; his thought, Runner A =
+   *     Runner B, on "same distance", its = lit
+   *   4 q9Variable: he points; "Time = x hours" beside him on "x hours", its x lit
+   *   5 q9Form: the tag goes up under the cards; a Choose box of the three equations (formChoices), a first
+   *     try. Right: on to 7. Wrong (as in the storyboard, no words: the box goes red and shakes):
+   *   6 q9Understand: both cards lit on "each runner"; then each runner's distance under its card, the other
+   *     card faded back: its speed lit and "In x hours: □ km" (inXChoices), then its head start lit and
+   *     "Distance = □" (distanceChoices), each blank a Choose box; q9Same (not on the storyboard: it says
+   *     where the equation comes from, as Q6's q6Same): both cards lit on "distances are equal", and on
+   *     "equation is" the two distances fly together into the equation, its = on "0.5x + 1.2 ="
+   *   7 q9Solve: the cards and the track go (the equation by itself, as Q1 to Q8), the equation glides up
+   *     and grows, Zippy beside it as the line begins; then it is solved together, a row at a time (solve,
+   *     as an equation's steps, content.js equations, each row with a blank a Choose box; q9S1 and q9S3 are
+   *     not on the storyboard: they say what each step does)
+   *   8 q9Check: the working goes but x = 4, which glides up, and the track comes back; a check card for
+   *     each runner on "each runner"; the 4 lit on "4 hours"; then each card's working written in, a row at
+   *     a time (check: 0.5(4) + 1.2, = 2.0 + 1.2, = 3.2 km)
+   *   9 q9Watch (not on the storyboard: it says what the race shows): the cards go; on "race" the start line,
+   *     the runners at their head starts (1.2 km and 2.4 km from it) and the clock (0 hours) come; the race
+   *     is run, the clock counting the hours, each runner at its own speed, to where they meet. q9Equal: both
+   *     runners lit on "Both runners"; the finish flag on "3.2 km", its sign lit. q9Done: the clock's 4 hours
+   *     lit on "After 4 hours", both runners lit on "both runners"; they cheer, Zippy cheers on the wall, the
+   *     crown is won, and Next comes
+   * (The storyboard's monkey wears a scarf and a backpack: the game's own Zippy here.)
+   * art: the pictures, each with its size in px (w, h): painted (2026-12-09; the prompts are on claude.ai),
+   * cut out and aligned in assets/race/: the track without the banners that hung over its corners (they sat
+   * under the buttons at the top: painted out, its sky and hills carried on), each runner's four poses on one
+   * canvas, their feet on one line (feet: px from the top). wall: the stage y of the wall's top, where
+   * Zippy, the banner and the flag stand; lanes: the stage y where each lane's runner stands.
+   */
+  race: {
+    id: "Q9",
+    eq: "0.5x + 1.2 = 0.2x + 2.4",
+    formChoices: ["0.5x + 1.2 = 0.2x + 2.4", "0.5x + 2.4 = 0.2x + 1.2", "0.5x − 1.2 = 0.2x − 2.4"],
+    runners: [
+      {
+        id: "A", name: "q9RunnerA", start: "1.2", speed: "0.5",
+        inX: "0.5x", inXChoices: ["0.5x", "x + 0.5"], distance: "0.5x + 1.2", distanceChoices: ["0.5x + 1.2", "1.2x + 0.5"],
+        check: ["0.5(4) + 1.2", "2.0 + 1.2"],
+      },
+      {
+        id: "B", name: "q9RunnerB", start: "2.4", speed: "0.2",
+        inX: "0.2x", inXChoices: ["0.2x", "x + 0.2"], distance: "0.2x + 2.4", distanceChoices: ["0.2x + 2.4", "2.4x + 0.2"],
+        check: ["0.2(4) + 2.4", "0.8 + 2.4"],
+      },
+    ],
+    x: "4",
+    hours: 4, // (the race: the clock counts up to it)
+    meet: "3.2", // km: where they meet, the checks' answer and the flag's sign
+    solve: [
+      { say: "q9S1", lit: [{ on: "0.2x", what: "0.2x", in: "eq" }, { on: "and 1.2", what: "1.2", in: "eq" }], ask: "0.5x − 0.2x = □", options: ["2.4 − 1.2", "2.4 + 1.2"], answer: "2.4 − 1.2" },
+      { ask: "0.3x = □", options: ["1.2", "3.6"], answer: "1.2" },
+      { say: "q9S3", lit: [{ on: "by 0.3", what: "0.3x" }], ask: "x = □", options: ["4", "0.4"], answer: "4", final: true },
+    ],
+    on: {
+      zippy: "Zippy", race: "race", runners: "two runners", cards: "two runners", both: "both runners",
+      same: "same distance", x: "x hours", each: "each runner", equal: "distances are equal", equation: "equation is",
+      equals: "0.5x + 1.2 =", checkEach: "each runner", four: "4 hours", watch: "race", bothMeet: "Both runners",
+      meet: "3.2 km", after: "After 4 hours", bothDone: "both runners",
+    },
+    art: {
+      track: { src: "assets/race/track.webp", w: 1920, h: 1080, wall: 622, lanes: [878, 1034] },
+      banner: { src: "assets/race/banner.webp", w: 1102, h: 699, cloth: [0.086, 0.333, 0.913, 0.568] }, // (its cloth: x, y, x, y shares)
+      flag: { src: "assets/race/flag.webp", w: 505, h: 903, sign: [0.071, 0.398, 0.927, 0.544], pole: 0.307 }, // (its sign; its pole's middle)
+      runnerAReady: { src: "assets/race/runner-a-ready.webp", w: 391, h: 581, feet: 574 },
+      runnerARun1: { src: "assets/race/runner-a-run1.webp", w: 391, h: 581, feet: 574 },
+      runnerARun2: { src: "assets/race/runner-a-run2.webp", w: 391, h: 581, feet: 574 },
+      runnerACheer: { src: "assets/race/runner-a-cheer.webp", w: 391, h: 581, feet: 574 },
+      runnerBReady: { src: "assets/race/runner-b-ready.webp", w: 391, h: 581, feet: 574 },
+      runnerBRun1: { src: "assets/race/runner-b-run1.webp", w: 391, h: 581, feet: 574 },
+      runnerBRun2: { src: "assets/race/runner-b-run2.webp", w: 391, h: 581, feet: 574 },
+      runnerBCheer: { src: "assets/race/runner-b-cheer.webp", w: 391, h: 581, feet: 574 },
+      // (Zippy's poses are Q6's, one size, his feet on one line)
+      zippyTalk: { src: "assets/zippy/pose-talk.webp", w: 560, h: 580 }, // 1, 9: watching from the wall; 7
+      zippyThink: { src: "assets/zippy/pose-think.webp", w: 560, h: 580 }, // 3
+      zippyPoint: { src: "assets/zippy/pose-point.webp", w: 560, h: 580 }, // 4
+      zippyCheer: { src: "assets/zippy/pose-cheer.webp", w: 560, h: 580 }, // 9
+    },
+  },
 
   // The finale's words (asked 2026-11-18: "add a mission complete in a magical way in upper side…
   // monkey is dancing for 7 to 8 seconds. And then replay button will come in between"): the title across

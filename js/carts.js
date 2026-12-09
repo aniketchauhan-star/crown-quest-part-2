@@ -1,0 +1,969 @@
+/*
+ * Zippy's Crown Quest, Part 2: Q6, the delivery carts. A word problem after the five equations (storyboard
+ * "Two Delivery Carts", 2026-12-08: "this is the 6th question"): Zippy has treasure boxes to move across
+ * the castle, two carts charge differently, and the child picks the equation that says both cost the same,
+ * then solves it. Its screens and numbers are in js/content.js (carts, with notes on each screen), its words
+ * in locales/locales.json (q6…), its place in the story in js/flow.js.
+ * It is made of the game's own pieces: the question bar and the voice (CQ.say), the Choose box and its
+ * tiles (js/part2.js, CQ.choose), Part 1's rows of working written in by hand (CQ.writeIn), what the voice
+ * names lit (CQ.lit), right and wrong (CQ.answer), confetti for the last answer. Every beat waits through
+ * CQ.run, and each line or turn of the child's is a step of its own (Back and Next: js/flow.js, CQ.beats).
+ * Motion is transform and opacity only: things ease out as they come and ease in as they go, and with
+ * reduced motion they fade where they stand.
+ */
+(function () {
+  "use strict";
+  const CQ = window.CQ;
+  const C = () => window.CONTENT;
+  const R = () => CQ.run;
+  const newStep = () => CQ.beats.mark();
+  const T = (id, v) => CQ.T(id, v);
+  const say = (id, o) => CQ.say(id, o);
+  const wait = (ms) => R().wait(ms);
+  const when = (p) => R().when(p);
+  // as the voice gets to str in the line (CQ.caption.when: as it begins str's last word)
+  const untilSaid = (text, str) => when(CQ.caption.when(text, str));
+  const untilEnd = (id) => untilSaid(T(id), T(id));
+
+  // its pictures load with the game's (js/main.js preloads every picture of window.IMAGES)
+  Object.entries(C().carts.art).forEach(([k, a]) => (window.IMAGES["q6" + k[0].toUpperCase() + k.slice(1)] = a));
+
+  // ---- where things stand (stage px: x, y the top left; w the width, h a height)
+  // (Everything stands between the torches, x 205 to 1715, clear of them and of their light: asked 2026-12-08,
+  // "should not overlap with each other"; below them, from y 665, the whole floor is free.)
+  // Zippy's height beside the treasure (Q6's boxes, Q8's chest): taller than ZIPPY_H, the treasure small
+  // beside him (asked 2026-12-09: "monkey is too small and the treasure is too big… the size should seem
+  // natural"). zAt draws him this tall where a place says max: ZIPPY_TALL.
+  const ZIPPY_TALL = 400;
+  const AT = {
+    // (Zippy is never taller than ZIPPY_H, 300 px, by zAt, but here, beside the treasure boxes: ZIPPY_TALL)
+    zippy: { x: 327, y: 500, h: 440, max: ZIPPY_TALL }, // 1: Zippy at the left, on the flagstones
+    zippySmall: { x: 314, y: 590, h: 440, max: ZIPPY_TALL }, // 4, 5: under the cards, at the left
+    zippyCheer: { x: 818, y: 640, h: 420, max: ZIPPY_TALL }, // 10: between the two checks
+    box: 160, // a treasure box's width (1: the pile, bottom row first, on the flagstones), a box he could carry
+    // (a box is 160 x 123: each row 115 px over the one under it, its flat bottom on their lids; the pile no
+    // taller than Zippy, its foot where the boxes' foot was when they were 240 wide)
+    pile: [[1060, 847], [1220, 847], [1380, 847], [1140, 732], [1300, 732], [1220, 617]],
+    // 2: Cart A at the left, Cart B at the right, each one's body (its picture's 23% to 98.5%, the handle
+    // reaching left of it) as far from its edge of the screen as the other's
+    cartBig: [{ x: 170, y: 400, w: 700 }, { x: 1010, y: 400, w: 700 }],
+    // 3 on: the charge cards (730 x 340: p2.css), under the caption (its foot at y 133), not touching it
+    // (asked 2026-12-09: "the panel is overlap with the question template")
+    card: [{ x: 205, y: 150 }, { x: 985, y: 150 }],
+    inCard: { dx: 22, dy: 112, w: 280 }, // a cart in its card, under the card's name
+    cartDone: [{ x: 200, y: 190, w: 600 }, { x: 1110, y: 190, w: 600 }], // 10: the carts, each one's body over its check
+    check: [{ x: 315, y: 665 }, { x: 1225, y: 665 }], // (500 x 300: p2.css)
+    tagBig: { x: 1290, y: 860, size: 80 }, // 5: "Number of boxes = x" (its middle), beside Zippy
+    tagTop: { x: 960, y: 530, size: 38 }, // 6 on: under the cards, between them
+    think: { x: 730, y: 500, k: 1.3 }, // 4: Zippy's thought, by his head (k: drawn that much bigger than its 640 x 300)
+    // the rooms of the working: x, y, w, h, and the biggest its rows are drawn (max). Each leaves room
+    // under its lowest Choose box for its tiles (123 px tall, 40 px under it: js/part2.js, CQ.choose).
+    roomA: { x: 205, y: 590, w: 730, h: 320, max: 70 }, // 7A: Cart A's total, under its card
+    roomB: { x: 985, y: 590, w: 730, h: 320, max: 70 }, // 7B: Cart B's
+    roomAsk: { x: 205, y: 610, w: 1510, h: 150, max: 104 }, // 6: the Choose box of the three equations
+    roomEq: { x: 205, y: 640, w: 1510, h: 280, max: 150 }, // 7C: the equation, made of the two totals (under them)
+    // 8, 9: the equation by itself, and its working, in the middle of the screen and as big as on the
+    // equations' board (js/part2.js: up to 150 px); its lowest Choose box's tiles end by y 1056
+    roomSolve: { x: 60, y: 130, w: 1800, h: 740, max: 150 },
+  };
+  const BASE = 80; // px: the working is measured at this size, then drawn as big as its room lets it
+  const MIN = 34;
+  const GLIDE = 650; // ms: rows glide to their new places (as on the equations' board, js/part2.js)
+  const FADE = 420; // ms: what goes fades out first
+  // The word problems' tempo (Q6, Q7, Q8; asked 2026-12-08: "the things should come slow and show equations
+  // easily user can understand"): one thing at a time, each coming in no faster than a concept reveal
+  // (in: 600 ms), with a moment to be looked at before the next comes (apart, between the things of a group;
+  // side, between the two sides; look, after a thing that matters lands), the working written in letter by
+  // letter (write: ms a letter), and things going a little slower than before (out).
+  const TEMPO = { in: 600, out: 500, apart: 520, side: 800, look: 700, beat: 360, write: 62, fly: 900, move: 900 };
+
+  // ------------------------------------------------------------------ small pieces
+  function pic(a, cls, parent) {
+    const i = CQ.el("img", cls || "", parent);
+    i.src = a.src;
+    i.alt = "";
+    i.draggable = false;
+    return i;
+  }
+  // The room's painted wall, its torches burning (asked 2026-12-08: "the fire should burn"): over each painted
+  // flame (a.torches: where it meets its cup, how wide) a flame of its own, its three layers flickering out of
+  // step round its foot, the light it throws on the wall breathing, a few embers rising (p2.css, .q6-torch:
+  // CSS loops, transform and opacity only; with reduced motion they burn still). The wall and its fires are
+  // one piece, so a fade takes the fires with it.
+  function backdrop(a, root) {
+    const bg = CQ.el("div", "q6-bg", root);
+    bg.setAttribute("aria-hidden", "true");
+    pic(a, "", bg);
+    (a.torches || []).forEach((t, i) => {
+      const el = CQ.el("div", "q6-torch", bg);
+      Object.assign(el.style, { left: t.x + "px", top: t.y + "px" });
+      el.style.setProperty("--w", t.w + "px");
+      el.style.setProperty("--d", (-0.45 * i - Math.random() * 0.6).toFixed(2) + "s"); // (each out of step with the other)
+      CQ.el("i", "q6-tglow", el);
+      CQ.el("i", "q6-flame", el, '<b class="f1"></b><b class="f2"></b><b class="f3"></b>');
+      for (let k = 0; k < 3; k++) CQ.el("i", "q6-ember e" + k, el);
+    });
+    return bg;
+  }
+  // fn for each of list in turn, gap ms apart (one by one: TEMPO, CQ.PACE)
+  async function oneByOne(list, fn, gap) {
+    for (let i = 0; i < list.length; i++) {
+      if (i) await wait(gap);
+      fn(list[i], i);
+    }
+  }
+  // el at g (x, y, w): its height from its picture's shape (el.k = h / w), its words' size with its width
+  // (el.fs: px of type per px of width)
+  function put(el, g) {
+    el.g = { x: g.x, y: g.y, w: g.w, h: g.w * (el.k || 0) };
+    el.style.left = g.x + "px";
+    el.style.top = g.y + "px";
+    el.style.width = g.w + "px";
+    if (el.fs) el.style.fontSize = el.fs * g.w + "px";
+    return el;
+  }
+  // Zippy's height in the word problems' scenes (Q6, Q7, Q8 and whatever uses these pieces), at most (asked
+  // 2026-12-09: "why monkey is too big… monkey should small… where this type of things come"; he stood
+  // 640 to 730 px tall, a third of the screen and more): a place that asks for him taller gets him this
+  // tall, on the same spot (his feet where they were, his middle too). 440 until asked again the same day,
+  // "monkey is too big… monkey should small like a normal": now 300, a little under his size on the
+  // balance screens
+  const ZIPPY_H = 300;
+  // A place beside the treasure may let him be taller (g.max: Q6's treasure boxes and Q8's chest, where the
+  // treasure was drawn smaller so he stands taller than it, as he would: asked 2026-12-09, "monkey is too
+  // small and the treasure is too big… the size should seem natural")
+  const zippyH = (g) => Math.min(g.h, g.max || ZIPPY_H);
+  // Zippy at g, by his height
+  const zAt = (z, g) => {
+    const h = zippyH(g);
+    const w = h / z.k;
+    return { x: g.x + (g.h / z.k - w) / 2, y: g.y + g.h - h, w };
+  };
+  // Zippy's thought, set at `at` beside him at g as g.h asked for him: drawn in toward his feet as much as
+  // zAt draws him smaller, so its first puff (about 230 px under its top) still touches his head
+  const thinkAt = (z, g, at) => {
+    const s = zippyH(g) / g.h;
+    const fx = g.x + g.h / z.k / 2;
+    const fy = g.y + g.h;
+    return { x: fx + (at.x - fx) * s, y: fy + (at.y + 230 - fy) * s - 230 };
+  };
+  // el glides to g from where it stands, growing or shrinking on the way (set there at once, then drawn
+  // from where it was: transform only)
+  function glideTo(el, g, ms, easing) {
+    const a = el.g;
+    put(el, g);
+    const b = el.g;
+    const dx = a.x + a.w / 2 - (b.x + b.w / 2);
+    const dy = a.y + a.h / 2 - (b.y + b.h / 2);
+    return CQ.anim(el, [{ transform: `translate(${dx}px, ${dy}px) scale(${a.w / b.w})` }, { transform: "translate(0px, 0px) scale(1)" }], {
+      duration: ms || 800,
+      easing: easing || CQ.EASE.inOut,
+      keep: false,
+      essential: true,
+    });
+  }
+  // it comes in: from a little smaller (o.from), o.dy px lower, with a landing pop (reduced motion: a fade)
+  function popIn(el, o) {
+    o = o || {};
+    const kf = CQ.motion.reduced
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [
+          { opacity: 0, transform: `translateY(${o.dy || 0}px) scale(${o.from != null ? o.from : 0.6})` },
+          { opacity: 1, transform: "translateY(0px) scale(1)" },
+        ];
+    return CQ.anim(el, kf, { duration: o.ms || TEMPO.in, easing: o.easing || CQ.EASE.back, essential: true });
+  }
+  // it goes (leaving: ease-in), from however it looks now
+  const fadeOut = (el, ms) => CQ.anim(el, [{ opacity: 0 }], { duration: ms || TEMPO.out, easing: CQ.EASE.in, essential: true });
+  const fadeIn = (el, ms) => CQ.anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: ms || TEMPO.out, easing: CQ.EASE.out, essential: true });
+
+  // ------------------------------------------------------------------ the scene
+  // Everything is made at once, unseen (but the castle), and comes on the words that name it.
+  function build(Q) {
+    const A = Q.art;
+    const root = CQ.el("div", "activity q6", CQ.ui.overlay);
+    const S = { root };
+    CQ.el("div", "nb-dim", root); // (the dark behind the solve, under the castle: darkBehind)
+    S.bg = backdrop(A.castle, root);
+    // the cards' lights (behind them), the cards; the carts are drawn over their cards
+    S.cardGlow = Q.carts.map((c) => CQ.el("div", `q6-glow q6-card-glow q6-glow-${c.id.toLowerCase()}`, root));
+    S.cards = Q.carts.map((c) => card(c, A, root));
+    S.pile = AT.pile.map(([x, y]) => {
+      const b = pic(A.box, "q6-pbox", root);
+      b.k = A.box.h / A.box.w;
+      return put(b, { x, y, w: AT.box });
+    });
+    S.carts = Q.carts.map((c, i) => {
+      const a = A["cart" + c.id];
+      const el = CQ.el("div", "q6-cart", root);
+      el.glow = CQ.el("div", "q6-glow", el);
+      el.pic = pic(a, "", el);
+      el.name = CQ.el("div", "q6-name", el);
+      el.name.textContent = T(c.name);
+      if (a.name) Object.assign(el.name.style, { left: a.name[0] * 100 + "%", top: a.name[1] * 100 + "%" }); // (on its planks)
+      el.k = a.h / a.w;
+      el.fs = 44 / 720; // (its name 44 px on a cart 720 px wide, and in step with it)
+      el.setAttribute("role", "img");
+      el.setAttribute("aria-label", T(c.name));
+      return put(el, AT.cartBig[i]);
+    });
+    // a veil over each card and the cart in it, for while the other cart is being worked out (7A, 7B): the
+    // card fades back but stays solid (at a lower opacity the castle's banners and torches showed through it)
+    S.veils = Q.carts.map((c, i) => CQ.pos(CQ.el("div", "q6-veil", root), AT.card[i].x - 4, AT.card[i].y - 4));
+    S.zippy = CQ.el("div", "q6-zippy", root);
+    S.zippy.pic = pic(A.zippyTalk, "", S.zippy);
+    S.zippy.k = A.zippyTalk.h / A.zippyTalk.w;
+    S.zippy.pose = "zippyTalk";
+    S.zippy.setAttribute("role", "img");
+    S.zippy.setAttribute("aria-label", C().names.zippy);
+    put(S.zippy, zAt(S.zippy, AT.zippy));
+    // Zippy's thought: Cart A = Cart B?
+    const th = (S.think = CQ.el("div", "q6-think", root));
+    th.setAttribute("aria-hidden", "true");
+    th.puffs = [CQ.el("i", "q6-puff p1", th), CQ.el("i", "q6-puff p2", th)];
+    th.cloud = CQ.el("div", "q6-cloud", th);
+    pic(A.cartA, "", th.cloud);
+    th.eq = CQ.el("span", "q6-eqs", th.cloud, "=");
+    pic(A.cartB, "", th.cloud);
+    CQ.el("span", "q6-qm", th.cloud, "?");
+    const ta = thinkAt(S.zippy, AT.zippySmall, AT.think);
+    CQ.pos(th, ta.x, ta.y);
+    th.style.transformOrigin = "0 0";
+    th.style.scale = String(AT.think.k);
+    // "Number of boxes = x"
+    S.tag = CQ.el("div", "q6-tag", root);
+    pic(A.box, "", S.tag);
+    S.tag.txt = CQ.el("span", "q6-tag-txt", S.tag, CQ.richEq(T("q6BoxesAreX")));
+    placeTag(S.tag, AT.tagBig);
+    // the working's rooms: Cart A's and Cart B's totals (lists of words), and the equation's
+    S.rooms = { A: room(root, AT.roomA, true), B: room(root, AT.roomB, true), C: room(root, AT.roomAsk) };
+    // the checks, under the carts at the end
+    S.checks = Q.carts.map((c, i) => {
+      const el = CQ.el("div", "q6-check", root);
+      el.sum = CQ.el("div", "q6-check-sum", el, CQ.richEq(c.check));
+      el.is = CQ.el("div", "q6-check-is", el, CQ.richEq(T("q6CheckIs", { n: c.value })));
+      return CQ.pos(el, AT.check[i].x, AT.check[i].y);
+    });
+    CQ.hideNow([...S.cards, ...S.pile, ...S.carts, S.zippy, th, S.tag, ...S.checks]);
+    return S;
+  }
+  // a cart's charge card: its name, its fixed charge (coins) and its charge per box (a box): each a picture
+  // and its coins only, no words under them (asked 2026-12-09: "remove the fixed charges text and per box
+  // text. Show only main content"; the voice says which is which, and screen readers still hear it)
+  function card(c, A, root) {
+    const el = CQ.el("div", `q6-card q6-card-${c.id.toLowerCase()}`, root);
+    el.nameEl = CQ.el("div", "q6-card-name", el);
+    el.nameEl.textContent = T(c.name);
+    const rows = CQ.el("div", "q6-card-rows", el);
+    const row = (cls, ico, val) => {
+      const r = CQ.el("div", "q6-crow " + cls, rows);
+      r.appendChild(ico);
+      const t = CQ.el("span", "q6-txt", r);
+      CQ.el("b", "q6-val", t).textContent = val;
+      return r;
+    };
+    const coins = CQ.el("span", "q6-ico q6-coins", null, "<i></i><i></i><i></i>");
+    const box = CQ.el("span", "q6-ico q6-box");
+    pic(A.box, "", box);
+    el.fixed = row("fixed", coins, T("q6Coins", { n: c.fixed }));
+    el.per = row("per", box, T("q6Coins", { n: c.perBox }));
+    el.box = box;
+    // (screen readers: the card in one go)
+    el.setAttribute("role", "group");
+    el.setAttribute("aria-label", [T(c.name), T("q6Coins", { n: c.fixed }), T("q6Fixed"), T("q6Coins", { n: c.perBox }), T("q6PerBox")].join(", "));
+    CQ.pos(el, AT.card[c.id === "A" ? 0 : 1].x, AT.card[c.id === "A" ? 0 : 1].y);
+    return el;
+  }
+  // the tag, its middle at p, its words p.size px
+  function placeTag(tag, p) {
+    tag.style.left = p.x + "px";
+    tag.style.top = p.y + "px";
+    tag.style.fontSize = p.size + "px";
+  }
+  // it glides there, growing or shrinking on the way
+  function glideTag(tag, p) {
+    const k = CQ.stage.scale || 1;
+    const a = tag.getBoundingClientRect();
+    placeTag(tag, p);
+    const b = tag.getBoundingClientRect();
+    if (!a.width || !b.width) return Promise.resolve();
+    const dx = (a.left + a.width / 2 - (b.left + b.width / 2)) / k;
+    const dy = (a.top + a.height / 2 - (b.top + b.height / 2)) / k;
+    return CQ.anim(tag, [{ transform: `translate(${dx}px, ${dy}px) scale(${a.width / b.width})` }, { transform: "translate(0px, 0px) scale(1)" }], {
+      duration: 800,
+      easing: CQ.EASE.inOut,
+      keep: false,
+      essential: true,
+    });
+  }
+  // Zippy's pose (content.js, art: zippyTalk, zippyThink, zippyPoint, zippyCheer; S.art: another scene's
+  // own, Q7's): the new picture fades in over the old one (none to change while they are the same picture)
+  function pose(S, key) {
+    const z = S.zippy;
+    const a = (S.art || C().carts.art)[key];
+    if (!a || z.pose === key) return;
+    z.pose = key;
+    if (z.pic.getAttribute("src") === a.src) return;
+    const old = z.pic;
+    z.pic = pic(a, "q6-zpose", z);
+    CQ.anim(z.pic, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: CQ.EASE.out, keep: false }).then(() => old.remove());
+  }
+  // the light behind card i, and card i (with its cart) faded back, under its veil, while the line is about
+  // the other cart
+  const lightCard = (S, i, on) => S.cardGlow[i].classList.toggle("q6-on", !!on);
+  const aside = (S, i, on) => S.veils[i].classList.toggle("q6-on", !!on);
+  // a charge on a card (its row) lit, the one lit before put out
+  function lightRow(S, r) {
+    S.root.querySelectorAll(".q6-crow.q6-lit").forEach((e) => e !== r && e.classList.remove("q6-lit"));
+    if (r) r.classList.add("q6-lit");
+  }
+
+  // On a screen of another shape the stage leaves bands at its sides, where the scene carries on, blurred
+  // (styles.css, #viewport::before: the jungle, dark behind the solve). While the castle is up they
+  // carry on the castle: a layer of its own over theirs (p2.css, .q6-band), fading in and out with it.
+  function castleBand(S, on) {
+    const vp = document.getElementById("viewport");
+    if (!vp) return Promise.resolve();
+    if (!S.band) {
+      S.band = CQ.el("div", "q6-band");
+      S.band.style.backgroundImage = `url("${C().carts.art.castle.src}")`;
+      S.band.style.opacity = "0";
+      vp.insertBefore(S.band, vp.firstChild);
+    }
+    return CQ.anim(S.band, [{ opacity: on ? 1 : 0 }], { duration: 600, easing: on ? CQ.EASE.out : CQ.EASE.in, essential: true });
+  }
+
+  // Behind the solve, once the castle has gone from behind the equation, the dark fade over the blurred
+  // jungle, as behind the equations' board (js/part2.js, newBoard; asked 2026-12-09: "Make like before,
+  // fade black… implement this on all game"): its dark (.nb-dim) lies under the castle all along and shows
+  // as the castle fades; the bands round the stage go dark with it (CQ.soft's shade: 2, nearly black; 0
+  // while the castle is up, its own picture in the bands); and the working turns from dark letters on the
+  // pale wall to the board's bright ones on the dark (.q6-dark, p2.css). on false: the castle is coming back.
+  function darkBehind(S, on) {
+    S.root.classList.toggle("q6-dark", !!on);
+    CQ.soft.set("activity", [], on ? 2 : 0);
+  }
+
+  // ------------------------------------------------------------------ the working
+  // A room of the working: Part 1's practice rows (.pr-work, .pr-row: left side, =, right side, each = under
+  // the one above; a row of words is one piece across), as big as its room lets them be, in one column
+  // (asked 2026-12-04: "Do not split the screen. Show below.").
+  function room(root, g, list) {
+    const el = CQ.el("div", "q6-room" + (list ? " q6-list" : ""), root);
+    const grid = CQ.el("div", "pr-work", el);
+    const w = { el, grid, size: BASE, g: null };
+    placeRoom(w, g);
+    return w;
+  }
+  function placeRoom(w, g) {
+    w.g = g;
+    Object.assign(w.el.style, { left: g.x + "px", top: g.y + "px", width: g.w + "px", height: g.h + "px" });
+  }
+  const rowsOf = (w) => [...w.grid.children].filter((e) => e.classList.contains("pr-row"));
+  const cellsOf = (w) => [...w.grid.querySelectorAll(".pr-row > *")];
+  const plain = (o) => CQ.speakable(String(o)).length;
+  const widest = (options) => options.reduce((a, o) => (plain(o) > plain(a) ? o : a), options[0]);
+  // a row (hidden, to be written in): a □ is a blank, its slot as wide as the widest of its answers
+  function makeRow(text, cls, options) {
+    const row = CQ.el("div", "pr-row " + (cls || ""));
+    const wide = options && options.length ? CQ.richEq(String(widest(options))) : "";
+    const rich = (t) => CQ.richEq(t).replace("□", `<span class="p2-slot"><span class="p2-wide">${wide}</span></span>`);
+    const at = text.indexOf(" = ");
+    if (at < 0 || text.indexOf(":") >= 0) row.cells = [CQ.el("span", "pall", row, rich(text))];
+    else row.cells = [CQ.el("span", "pl", row, rich(text.slice(0, at))), CQ.el("span", "pe", row, '<span class="op">=</span>'), CQ.el("span", "pr", row, rich(text.slice(at + 3)))];
+    CQ.hideNow(row.cells);
+    return row;
+  }
+  // the size the rows (with extra, about to come; without drop, about to go) are drawn at in room g
+  function fitWith(w, extra, drop, g) {
+    g = g || w.g;
+    drop = drop || [];
+    const was = w.grid.style.fontSize;
+    w.grid.style.fontSize = BASE + "px";
+    if (extra) w.grid.appendChild(extra);
+    drop.forEach((r) => r.cells.forEach((c) => (c.style.display = "none")));
+    const W = w.grid.offsetWidth;
+    const H = w.grid.offsetHeight;
+    drop.forEach((r) => r.cells.forEach((c) => (c.style.display = "")));
+    if (extra) extra.remove();
+    w.grid.style.fontSize = was;
+    return !W || !H ? w.size : CQ.clamp(Math.floor(BASE * Math.min(g.w / W, g.h / H)), MIN, g.max);
+  }
+  function setSize(w, size) {
+    w.size = size;
+    w.grid.style.fontSize = size + "px";
+  }
+  // A new row under the others, written in by hand; the rows there glide to their new places and size
+  // first (the step being worked is teal, the ones before in the bright ink, as on the equations' board).
+  async function addRow(w, text, cls, options) {
+    CQ.lit.off();
+    const row = makeRow(text, cls, options);
+    const size = fitWith(w, row);
+    const k = w.size / size;
+    const glide = cellsOf(w).length && !CQ.ff.on ? 480 : 0;
+    CQ.flip(
+      cellsOf(w),
+      () => {
+        w.grid.querySelectorAll(".pr-row.p2-now").forEach((r) => r.classList.replace("p2-now", "p2-done"));
+        setSize(w, size);
+        w.grid.appendChild(row);
+      },
+      GLIDE,
+      { scale: Math.abs(k - 1) > 0.01 ? k : undefined }
+    );
+    if (!/p2-eq|final/.test(cls || "")) row.classList.add("p2-now");
+    const show = () => {
+      row.cells.forEach((c) => (c.style.opacity = ""));
+      CQ.audio.play("ui.pop", { volume: 0.5 });
+    };
+    if (glide) setTimeout(() => row.isConnected && show(), glide);
+    else show();
+    let at = glide;
+    row.cells.forEach((c) => (at = CQ.writeIn(c, at, TEMPO.write) + 120));
+    await wait(at);
+    return row;
+  }
+  // Rows go (fading out), what stays glides into their room at the size that fits it now.
+  async function dropRows(w, rows) {
+    rows = rows.filter((r) => r && r.isConnected);
+    if (!rows.length) return;
+    const size = fitWith(w, null, rows);
+    const cells = rows.reduce((a, r) => a.concat([...r.children]), []);
+    await when(Promise.all(cells.map((c) => CQ.anim(c, [{ opacity: 0 }], { duration: FADE, easing: CQ.EASE.in, essential: true }))));
+    const k = w.size / size;
+    CQ.flip(
+      cellsOf(w).filter((c) => !rows.includes(c.parentNode)),
+      () => {
+        rows.forEach((r) => r.remove());
+        setSize(w, size);
+      },
+      GLIDE,
+      { scale: Math.abs(k - 1) > 0.01 ? k : undefined }
+    );
+    await wait(GLIDE);
+  }
+  // The room moves to g, its rows gliding there and growing or shrinking to fit it.
+  async function moveRoom(w, g, ms) {
+    const size = fitWith(w, null, null, g);
+    CQ.flip(
+      cellsOf(w),
+      () => {
+        placeRoom(w, g);
+        setSize(w, size);
+      },
+      ms || TEMPO.move,
+      { scale: true }
+    );
+    await wait(ms || TEMPO.move);
+  }
+  // A row with a blank: written in, then the blank is a Choose box (js/part2.js, CQ.choose), its tiles
+  // dropping out under it, within its room. o.once: the first answer ends it (a first try); o.cls: the row's.
+  // Resolves with the box's control ({ promise, row }).
+  async function askRow(w, text, options, answer, o) {
+    o = o || {};
+    const row = await addRow(w, text, o.cls, options);
+    const slot = row.querySelector(".p2-slot");
+    const blank = CQ.chooseBlank();
+    if (slot) slot.replaceWith(blank);
+    CQ.fitBlank(blank, options); // (as wide as its answers)
+    CQ.anim(blank, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 420, easing: CQ.EASE.back, keep: false });
+    const ch = CQ.choose(blank, options, answer, { once: !!o.once, within: () => ({ l: w.g.x, r: w.g.x + w.g.w }) });
+    ch.row = row;
+    return ch;
+  }
+  // a row already on the board taken by one written as the equation (the Choose box's answer, one piece,
+  // becomes a row with its = under the others' =), at once
+  function asEquation(w, row, eq) {
+    const e = makeRow(eq, "p2-eq");
+    e.cells.forEach((c) => (c.style.opacity = ""));
+    w.grid.replaceChild(e, row);
+    return e;
+  }
+  // the parts of a row (or room) the voice names lit as it says them (CQ.lit; content.js: lit)
+  const lightAlong = (id, beats, rowOf) => (beats ? CQ.lit.along(T(id), beats, rowOf) : null);
+  async function litOff() {
+    if (CQ.lit.els.length) await wait(700); // (a light that came on the line's last words is seen a moment)
+    CQ.lit.off();
+  }
+
+  // ------------------------------------------------------------------ moves
+  // A cart rolls in from the left (from < 0) or the right to g, its picture bobbing over the flagstones,
+  // and stops with a little rock back (reduced motion: it fades in at g).
+  async function rollIn(cart, g, from) {
+    put(cart, g);
+    CQ.audio.play("ui.swoosh");
+    if (CQ.motion.reduced) return when(CQ.anim(cart, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, essential: true }));
+    const dx = from < 0 ? -(g.x + g.w + 80) : CQ.W - g.x + 80;
+    CQ.anim(cart.pic, [{ transform: "translateY(0px)" }, { transform: "translateY(-8px)" }, { transform: "translateY(0px)" }], {
+      duration: 270,
+      iterations: 4,
+      easing: "ease-in-out",
+      keep: false,
+    });
+    await when(CQ.anim(cart, [{ opacity: 1, transform: `translateX(${dx}px)` }, { opacity: 1, transform: "translateX(0px)" }], { duration: 1100, easing: CQ.EASE.out, essential: true }));
+    CQ.audio.play("bar.place", { volume: 0.6 });
+    await when(CQ.anim(cart, [{ transform: "rotate(0deg)" }, { transform: `rotate(${from < 0 ? -1.6 : 1.6}deg)` }, { transform: "rotate(0deg)" }], { duration: 380, easing: "ease-out", keep: false }));
+  }
+  // A treasure box drops onto the pile, with a soft thud.
+  function dropBox(b, i) {
+    CQ.audio.play("bar.place", { volume: 0.45 });
+    CQ.anim(
+      b,
+      CQ.motion.reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(-240px)" }, { opacity: 1, transform: "translateY(0px)" }],
+      { duration: 460, easing: CQ.EASE.back, essential: true }
+    );
+    if (i === 0) CQ.audio.play("ui.swoosh", { volume: 0.4 });
+  }
+  // Zippy pops up at g in a pose
+  function zippyIn(S, g, key) {
+    const z = S.zippy;
+    pose(S, key);
+    put(z, zAt(z, g));
+    return popIn(z, { dy: 80, from: 0.7, ms: 700 });
+  }
+  // A cart goes into its card (3): the card opens round it as it glides into its place under the card's
+  // name, its own name going; then the card's name, then its fixed charge and its charge per box, one by one.
+  async function intoCard(S, i) {
+    const cd = S.cards[i];
+    const cart = S.carts[i];
+    const parts = [cd.nameEl, cd.fixed, cd.per];
+    CQ.hideNow(parts);
+    CQ.audio.play("scroll.open", { volume: 0.7 });
+    const at = AT.card[i];
+    fadeOut(cart.name, 300);
+    await when(
+      Promise.all([
+        CQ.anim(cd, CQ.motion.reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(.92)" }, { opacity: 1, transform: "scale(1)" }], {
+          duration: 650,
+          easing: CQ.EASE.out,
+          essential: true,
+        }),
+        glideTo(cart, { x: at.x + AT.inCard.dx, y: at.y + AT.inCard.dy, w: AT.inCard.w }, 800),
+      ])
+    );
+    CQ.audio.play("ui.pop", { volume: 0.6 });
+    await when(popIn(cd.nameEl, { from: 0.5, ms: 520 }));
+    for (const [k, r] of [cd.fixed, cd.per].entries()) {
+      await wait(TEMPO.look);
+      CQ.audio.play("coin.clink", { index: k + 2, volume: 0.55 });
+      await when(
+        CQ.anim(r, CQ.motion.reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "translateY(0px)" }], {
+          duration: TEMPO.in,
+          easing: CQ.EASE.out,
+          essential: true,
+        })
+      );
+    }
+    await wait(TEMPO.look);
+  }
+  // Zippy's thought: two puffs from his head, one after the other, then the cloud; its = lit
+  async function thinkIn(S) {
+    const th = S.think;
+    th.style.opacity = "";
+    CQ.hideNow([...th.puffs, th.cloud]);
+    for (const p of th.puffs) {
+      CQ.audio.play("thought.pop", { volume: 0.5 });
+      popIn(p, { from: 0.2, ms: 360 });
+      await wait(300);
+    }
+    CQ.audio.play("thought.pop", { volume: 0.8 });
+    await when(popIn(th.cloud, { from: 0.3, ms: 620 }));
+  }
+  // An equation's steps worked through together, a row at a time, in room w (content.js: solve): each step's
+  // line said, what it names lit as it is said, then its row with a blank a Choose box; the last answer's
+  // confetti (Q6, Q7)
+  async function solveSteps(w, steps) {
+    for (const st of steps) {
+      await newStep();
+      if (st.say) {
+        say(st.say, { advance: "none" });
+        lightAlong(st.say, st.lit, () => rowsOf(w).slice(-1)[0]);
+        await untilEnd(st.say);
+        await litOff();
+      } else CQ.caption.hide();
+      const ch = await askRow(w, st.ask, st.options, st.answer);
+      await when(ch.promise);
+      if (st.final) {
+        ch.row.classList.replace("p2-now", "final");
+        const c = CQ.centerOf(ch.row.cells[2] || ch.row.cells[0]);
+        CQ.fx.confetti(CQ.ui.layer, c ? c.x : 960, c ? c.y : 420, 44);
+        CQ.audio.play("confetti");
+      }
+      await wait(500);
+    }
+  }
+  // The equation made of two things on the screen (Q6: the carts' totals; Q7: the two scores; Q8: the clues'
+  // fractions), one thing at a time, in the order it is read, so it can be followed (asked 2026-12-08: "show
+  // equations easily user can understand"; it used to come in one go, both sides flying at once): in room w,
+  // placed at g, its left side flies from from[0] into its place and is lit; when o.equals is said (a promise:
+  // the voice saying "="; and a moment to look in any case) its = comes, lit by itself; then its right side
+  // flies from from[1] and is lit. o.left and o.right run as each side lands (what it came from goes).
+  // Resolves with the equation's row once its right side has landed.
+  async function formEquation(w, g, eq, from, o) {
+    o = o || {};
+    placeRoom(w, g);
+    const row = makeRow(eq, "p2-eq");
+    setSize(w, fitWith(w, row));
+    w.grid.appendChild(row);
+    const [pl, pe, pr] = row.cells;
+    const fly = (cell, src) => {
+      const k = CQ.stage.scale || 1;
+      const a = src.getBoundingClientRect();
+      const b = cell.getBoundingClientRect();
+      const dx = (a.left + a.width / 2 - (b.left + b.width / 2)) / k;
+      const dy = (a.top + a.height / 2 - (b.top + b.height / 2)) / k;
+      src.style.visibility = "hidden";
+      cell.style.opacity = "";
+      CQ.audio.play("ui.swoosh");
+      return when(
+        CQ.anim(cell, [{ transform: `translate(${dx}px, ${dy}px) scale(${a.height / (b.height || 1)})` }, { transform: "translate(0px, 0px) scale(1)" }], {
+          duration: TEMPO.fly,
+          easing: CQ.EASE.inOut,
+          keep: false,
+          essential: true,
+        })
+      );
+    };
+    await fly(pl, from[0]);
+    CQ.lit.on([pl]);
+    if (o.left) o.left();
+    await Promise.all([o.equals || null, wait(TEMPO.look)]);
+    pe.style.opacity = "";
+    CQ.audio.play("ui.pop");
+    CQ.lit.on([pe]);
+    await when(
+      CQ.anim(pe, CQ.motion.reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1)" }], {
+        duration: 520,
+        easing: CQ.EASE.back,
+        keep: false,
+        essential: true,
+      })
+    );
+    await wait(TEMPO.beat);
+    await fly(pr, from[1]);
+    CQ.lit.on([pr]);
+    if (o.right) o.right();
+    return row;
+  }
+  // A word problem won (Q6, Q7): Next, then the screen after it (CQ.flow.after) is handed the castle, which
+  // it takes away as it comes (Q7: its own castle in its place; the finale: Zippy dancing)
+  async function handOn(S, id) {
+    CQ.caption.hide();
+    CQ.next.showNext(true);
+    if (!CQ.ff.on) {
+      const nudge = () => CQ.hand.tapAt(CQ.next.tapPoint());
+      CQ.idle.arm(nudge, 8000);
+      const next = CQ.next.listen();
+      try {
+        await when(next.promise);
+      } finally {
+        CQ.next.unlisten(next.id);
+        if (CQ.idle.fn === nudge) CQ.idle.disarm();
+      }
+    }
+    CQ.next.showNext(false);
+    CQ.hand.stop();
+    S.root.classList.add("handover");
+    // (the bands' castle fades as the next screen takes the castle away: no longer the run's to take at once)
+    const band = S.band;
+    S.band = null;
+    if (band) CQ.anim(band, [{ opacity: 0 }], { duration: 600, easing: CQ.EASE.in, essential: true }).then(() => band.remove());
+    const after = CQ.flow.after(id);
+    if (after === "finale") {
+      const W = CQ.world;
+      [W.balanceLayer, W.grumbleLayer, W.barLayer, W.zippyLayer].forEach((l) => (l.style.opacity = "0"));
+    }
+    CQ.flow.handOver = after;
+  }
+  // Q6's pieces, for the other word problem (js/targets.js, Q7)
+  CQ.wordKit = {
+    TEMPO, ZIPPY_TALL, pic, backdrop, oneByOne, put, zAt, thinkAt, glideTo, popIn, fadeOut, fadeIn, pose, zippyIn, thinkIn, castleBand, darkBehind,
+    room, placeRoom, rowsOf, cellsOf, makeRow, fitWith, setSize, addRow, dropRows, moveRoom, askRow, asEquation,
+    formEquation, lightAlong, litOff, solveSteps, handOn,
+  };
+
+  // ------------------------------------------------------------------ the story
+  CQ.activityCarts = async function () {
+    const Q = C().carts;
+    const on = Q.on;
+    CQ.next.showNext(false);
+    // the last equation's board, handed over (the child tapped Next on it): it goes as the castle comes
+    const handed = CQ.ui.overlay.querySelector(".activity.handover");
+    if (handed) handed.classList.remove("handover");
+    const S = build(Q);
+    const rooms = S.rooms;
+    // (the question bar's wider room, as on the equations' board: no Zippy on his vine at the top left)
+    CQ.soft.set("activity", [], 0);
+    CQ.zippy.setVisible(false);
+    // behind the castle the jungle, blurred, with no balance, Grumble or bars, as behind the equations'
+    // board (js/part2.js, newBoard): under the dark when the castle goes from behind the equation (8, 9:
+    // darkBehind)
+    CQ.world.root.classList.add("eq-only");
+    R().onCancel(() => S.band && S.band.remove()); // (a jump to another screen)
+    if (handed) fadeOut(handed, 500).then(() => handed.remove());
+    CQ.audio.play("ui.swoosh", { volume: 0.6 });
+    castleBand(S, true);
+    await when(CQ.anim(S.root, [{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: CQ.EASE.out, essential: true }));
+
+    // ---- 1. The mission: Zippy jumps in on "Zippy"; the treasure boxes drop onto their pile one by one
+    // on "treasure boxes"
+    {
+      const t = T("q6Mission");
+      const said = say("q6Mission", { advance: "auto", pause: 500 });
+      await untilSaid(t, on.zippy);
+      CQ.audio.play("zippy.whee", { volume: 0.7 });
+      zippyIn(S, AT.zippy, "zippyTalk");
+      await untilSaid(t, on.boxes);
+      await oneByOne(S.pile, dropBox, 420);
+      await said;
+    }
+
+    // ---- 2. Two delivery carts: Zippy and the boxes make way, and on "delivery carts" Cart A rolls in from
+    // the left, then Cart B from the right
+    await newStep();
+    {
+      const t = T("q6Carts");
+      const said = say("q6Carts", { advance: "auto", pause: 500 });
+      await untilSaid(t, on.carts);
+      [S.zippy, ...S.pile].forEach((e) => fadeOut(e, 380));
+      await rollIn(S.carts[0], AT.cartBig[0], -1);
+      await wait(TEMPO.side);
+      await rollIn(S.carts[1], AT.cartBig[1], 1);
+      await said;
+    }
+
+    // ---- 3. Their charges: on "charges" each cart goes into its card, and its charges come one by one.
+    // The screen stays a while after the line, to read them.
+    await newStep();
+    {
+      const t = T("q6Charges");
+      const said = say("q6Charges", { advance: "hold", hold: 2400 });
+      await untilSaid(t, on.charges);
+      for (const i of [0, 1]) {
+        if (i) await wait(TEMPO.side);
+        await intoCard(S, i);
+      }
+      await said;
+    }
+
+    // ---- 4. The question: Zippy wonders; both cards lit on "both carts", one after the other; his thought,
+    // Cart A = Cart B, on "cost the same", its = lit
+    await newStep();
+    {
+      const t = T("q6Question");
+      const said = say("q6Question", { advance: "auto", pause: 700 });
+      await untilSaid(t);
+      CQ.audio.play("zippy.hmm", { volume: 0.8 });
+      zippyIn(S, AT.zippySmall, "zippyThink");
+      await untilSaid(t, on.both);
+      await oneByOne([0, 1], (i) => lightCard(S, i, true), TEMPO.side);
+      await untilSaid(t, on.same);
+      [0, 1].forEach((i) => lightCard(S, i, false));
+      await thinkIn(S);
+      CQ.lit.on([S.think.eq]);
+      await said;
+      CQ.lit.off();
+    }
+
+    // ---- 5. The variable: his thought goes; the boxes on the cards lit on "number of boxes"; on "boxes x"
+    // the tag "Number of boxes = x" beside him, its x lit
+    await newStep();
+    {
+      const t = T("q6Variable");
+      const said = say("q6Variable", { advance: "auto", pause: 700 });
+      await untilSaid(t);
+      fadeOut(S.think, 300);
+      pose(S, "zippyPoint");
+      await untilSaid(t, on.number);
+      await oneByOne(S.cards, (cd) => cd.box.classList.add("q6-lit"), TEMPO.side);
+      await untilSaid(t, on.x);
+      S.cards.forEach((cd) => cd.box.classList.remove("q6-lit"));
+      CQ.audio.play("ui.pop");
+      placeTag(S.tag, AT.tagBig);
+      popIn(S.tag, { from: 0.4, ms: 650 });
+      CQ.lit.on(S.tag.querySelectorAll(".v"));
+      await said;
+      CQ.lit.off();
+    }
+
+    // ---- 6. Form the equation: Zippy makes way and the tag goes up under the cards as the line begins;
+    // the line said, its Choose box (the three equations), a first try
+    await newStep();
+    let eqRow = null; // (the equation's row, in the room C)
+    {
+      const t = T("q6Form");
+      say("q6Form", { advance: "none" });
+      await untilSaid(t);
+      fadeOut(S.zippy, 380);
+      glideTag(S.tag, AT.tagTop);
+      await untilEnd("q6Form");
+      const ch = await askRow(rooms.C, "□", Q.formChoices, Q.eq, { once: true, cls: "p2-eq" });
+      const res = await when(ch.promise);
+      if (res.ok) {
+        eqRow = ch.row;
+        await wait(700);
+      } else {
+        // ---- 7. Worked out together (as the storyboard, no words: the box went red and shook its head).
+        // 7A, 7B: each cart's total under its card, a row at a time, the other card faded back
+        CQ.track("hint_shown", { level: Q.id, tier: 1, step: "form" });
+        await wait(600);
+        await dropRows(rooms.C, [ch.row]);
+        const totals = [];
+        for (const i of [0, 1]) {
+          const c = Q.carts[i];
+          const w = i ? rooms.B : rooms.A;
+          const id = i ? "q6CartBHelp" : "q6CartAHelp";
+          await newStep();
+          const t2 = T(id);
+          const said = say(id, { advance: "auto", pause: 300 });
+          await untilSaid(t2, i ? on.cartB : on.cartA);
+          aside(S, 1 - i, true);
+          aside(S, i, false);
+          lightCard(S, i, true);
+          await said;
+          lightCard(S, i, false);
+          // "Charge per box: 2 coins", its charge on the card lit as it is written
+          await newStep();
+          CQ.caption.hide();
+          lightRow(S, S.cards[i].per);
+          await addRow(w, T("q6RowPerBox", { n: c.perBox }));
+          await wait(500);
+          // "x boxes: □ coins"
+          const ch2 = await askRow(w, T("q6RowXBoxes", { v: "□" }), c.boxesChoices, c.perBox + "x");
+          await when(ch2.promise);
+          lightRow(S, null);
+          await wait(400);
+          // "Add the fixed charge: 9 coins", that charge lit
+          await newStep();
+          lightRow(S, S.cards[i].fixed);
+          await addRow(w, T("q6RowFixed", { n: c.fixed }));
+          await wait(500);
+          // "Cart A: □": its total
+          const ch3 = await askRow(w, T("q6RowTotal", { name: T(c.name), v: "□" }), c.totalChoices, c.total);
+          await when(ch3.promise);
+          lightRow(S, null);
+          ch3.row.classList.replace("p2-now", "final");
+          await wait(700);
+          // the rows before it go; the total stays, at the top of its room
+          await dropRows(w, rowsOf(w).filter((r) => r !== ch3.row));
+          totals.push(ch3.row);
+        }
+        aside(S, 0, false);
+        aside(S, 1, false);
+        // 7C: "Both carts have the same charge. So, the equation is 2x + 9 = 5x + 3.": both cards lit on "Both
+        // carts"; on "equation is" the two totals fly together into the equation, and its = comes as it is said
+        await newStep();
+        const t3 = T("q6Same");
+        const said3 = say("q6Same", { advance: "auto", pause: 600 });
+        await untilSaid(t3, on.bothSame);
+        await oneByOne([0, 1], (i) => lightCard(S, i, true), TEMPO.side);
+        await untilSaid(t3, on.equation);
+        [0, 1].forEach((i) => lightCard(S, i, false));
+        // Cart A's total flies in, then the = as it is said, then Cart B's ("Cart A:" and "Cart B:" go as their
+        // totals leave them, what they named now in the equation)
+        const label = (j) => () => fadeOut(totals[j].cells[0], 300).then(() => totals[j].remove());
+        eqRow = await formEquation(rooms.C, AT.roomEq, Q.eq, totals.map((r) => r.querySelector(".p2-ans") || r.cells[0]), {
+          equals: untilSaid(t3, on.equals),
+          left: label(0),
+          right: label(1),
+        });
+        await said3;
+        await wait(TEMPO.look);
+        CQ.lit.off();
+      }
+    }
+
+    // ---- 8. Solve the equation: the cards, the tag and the castle go, leaving the dark fade (the equation
+    // by itself, as Q1 to Q5: asked 2026-12-04; the dark: 2026-12-09, darkBehind), and the
+    // equation glides into the middle and grows; x lit on "value of x"; the line said, the Choose box of the
+    // number of boxes, a first try
+    await newStep();
+    let solved = false;
+    {
+      const C6 = rooms.C;
+      if (eqRow && eqRow.cells.length === 1) eqRow = asEquation(C6, eqRow, Q.eq); // (chosen at 6: one piece until now)
+      eqRow.classList.remove("p2-now", "p2-done");
+      CQ.lit.off();
+      await when(Promise.all([...S.cards, ...S.carts, S.tag].map((e) => fadeOut(e, 550))));
+      darkBehind(S, true);
+      await when(Promise.all([fadeOut(S.bg, 700), castleBand(S, false)]));
+      await moveRoom(C6, AT.roomSolve);
+      await wait(TEMPO.beat);
+      const t = T("q6Solve");
+      say("q6Solve", { advance: "none" });
+      lightAlong("q6Solve", [{ on: on.valueX, what: "x" }], () => eqRow);
+      await untilEnd("q6Solve");
+      await litOff();
+      const xs = Q.xChoices.map((n) => T("q6Boxes", { n }));
+      const answer = T("q6Boxes", { n: Q.x });
+      const ch = await askRow(C6, "□", xs, answer, { once: true, cls: "p2-eq" });
+      const res = await when(ch.promise);
+      if (res.ok) {
+        // the number of boxes found, the last answer of the set: confetti
+        solved = true;
+        ch.row.classList.add("final");
+        const c = CQ.centerOf(ch.row.cells[0]);
+        CQ.fx.confetti(CQ.ui.layer, c ? c.x : 960, c ? c.y : 420, 44);
+        CQ.audio.play("confetti");
+        await wait(1000);
+      } else {
+        // ---- 9. Solved together, a row at a time, each row with a blank a Choose box
+        CQ.track("hint_shown", { level: Q.id, tier: 1, step: "solve" });
+        await wait(600);
+        await dropRows(C6, [ch.row]);
+        await newStep();
+        await say("q6Together", { advance: "auto", pause: 300 });
+        await solveSteps(C6, Q.solve);
+        solved = true;
+        await wait(700);
+      }
+    }
+
+    // ---- 10. The conclusion: the working goes and the castle comes back; on "Both carts" the carts roll back
+    // in, Cart A from the left, then Cart B, each with its charge for 2 boxes written under it; the 2s lit on
+    // "2 boxes"; the crown is won, and Zippy cheers
+    await newStep();
+    if (solved) {
+      CQ.caption.hide();
+      CQ.lit.off();
+      await when(Promise.all(cellsOf(rooms.C).map((c) => fadeOut(c, 400))));
+      darkBehind(S, false);
+      await when(Promise.all([fadeIn(S.bg, 600), castleBand(S, true)]));
+      rowsOf(rooms.C).forEach((r) => r.remove());
+      const t = T("q6Done");
+      const said = say("q6Done", { advance: "auto", pause: 900 });
+      await untilSaid(t, on.done);
+      for (const i of [0, 1]) {
+        if (i) await wait(TEMPO.side);
+        const cart = S.carts[i];
+        cart.name.style.opacity = "";
+        await rollIn(cart, AT.cartDone[i], i ? 1 : -1);
+        const ck = S.checks[i];
+        CQ.hideNow([ck.sum, ck.is]);
+        await when(popIn(ck, { from: 0.85, dy: 20, ms: 550, easing: CQ.EASE.out }));
+        ck.sum.style.opacity = "";
+        await wait(CQ.writeIn(ck.sum, 0, 70) + 300);
+        ck.is.style.opacity = "";
+        CQ.audio.play("coin.clink", { index: 4 + i, volume: 0.6 });
+        await when(popIn(ck.is, { from: 0.6, ms: 550 }));
+      }
+      await untilSaid(t, on.two);
+      CQ.lit.on(S.checks.reduce((a, ck) => a.concat(CQ.lit.find(ck.sum, "inBracket")), []));
+      await said;
+      CQ.lit.off();
+      // the crown is won: Zippy jumps in cheering, with a shower of confetti
+      CQ.audio.play("crown.sparkle");
+      CQ.audio.play("correct");
+      CQ.hud.crowns++;
+      zippyIn(S, AT.zippyCheer, "zippyCheer");
+      CQ.audio.play("zippy.giggle");
+      CQ.fx.confetti(CQ.ui.layer, 960, 420, 60);
+      CQ.audio.play("confetti");
+      await wait(1200);
+    }
+    CQ.track("level_complete", { level: Q.id });
+
+    // ---- Next: Q7, the target game, the castle handed over to it
+    await handOn(S, Q.id);
+  };
+})();

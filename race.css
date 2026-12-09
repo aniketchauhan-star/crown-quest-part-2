@@ -1,0 +1,349 @@
+/* ------------------------------------------------------------------ Q9, the castle race (js/race.js)
+   A word problem on the race track by the castle wall (storyboard "The Castle Race … Conclusion", 2026-12-09),
+   made of Q6's pieces: its root is .q6 too, so Zippy, his thought, the tag, the rooms of working, the lights
+   and the veils keep Q6's look (p2.css). Its own: the "Castle Race" banner, the two runners (four poses each,
+   one shown at a time; running, two strides in turn), their cards (head start and speed), the checks, the
+   start and finish lines on the lanes, the clock of the race and the finish flag. Placed in stage px by
+   js/race.js; it moves by transform and opacity only. Highlights are light (colour and a glow round the
+   letters, or a soft light behind a card or a runner), never a ring or a box. */
+
+.q9-banner,
+.q9-flag,
+.q9-runner > .q9-body {
+  filter: drop-shadow(0 10px 8px rgba(10, 4, 18, 0.4));
+}
+/* the banner on the wall (1): "Castle Race" written on its cloth, by the game (in the player's language) */
+.q9-banner {
+  transform-origin: 50% 100%;
+}
+.q9-banner-txt,
+.q9-flag-sign {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding-top: 0.08em;
+  box-sizing: border-box;
+  font-family: var(--font);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.q9-banner-txt {
+  color: #fff3c4;
+  text-shadow: 0 0.06em 0 #3d0a5c, 0 0 0.12em rgba(61, 10, 92, 0.6);
+}
+/* the finish flag (9): the distance on its wooden sign */
+.q9-flag {
+  transform-origin: 30.7% 100%;
+}
+.q9-flag-sign {
+  color: #fff6d8;
+  text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 0 0.06em 0 #4a2508;
+  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+.q9-flag-sign.said {
+  color: #ffe14d;
+  text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 0 0.06em 0 #4a2508, 0 0 14px rgba(255, 220, 80, 0.95), 0 0 30px rgba(255, 190, 40, 0.8);
+}
+
+/* a runner: four poses on one canvas, one shown at a time (data-pose); running, the two strides in turn, a
+   little bob with each (--stride: one stride and the next); its light behind it */
+.q9-runner {
+  isolation: isolate;
+}
+.q9-runner > .q9-glow {
+  inset: -4% -22%;
+}
+.q9-body {
+  position: relative;
+  transform-origin: 50% 100%;
+}
+.q9-body > img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.q6 .q9-body > img.p-ready {
+  position: relative;
+}
+.q9-runner[data-pose="ready"] .p-ready,
+.q9-runner[data-pose="cheer"] .p-cheer,
+.q9-runner[data-pose="run"] .p-run1 {
+  opacity: 1;
+}
+.q9-runner[data-pose="run"] .q9-body {
+  animation: q9Bob calc(var(--stride, 0.44s) / 2) ease-in-out infinite;
+}
+.q9-runner[data-pose="run"] :is(.p-run1, .p-run2) {
+  animation: q9Stride var(--stride, 0.44s) linear infinite;
+}
+.q9-runner[data-pose="run"] .p-run2 {
+  animation-delay: calc(var(--stride, 0.44s) / -2);
+}
+@keyframes q9Stride {
+  0%,
+  49.9% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes q9Bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+html.reduced-motion .q9-runner[data-pose="run"] :is(.q9-body, .p-run1, .p-run2) {
+  animation: none;
+}
+
+/* a runner's card (2: "Here are the two runners."): Q6's cream card with its gold rim, wider; its name on a
+   pill at the top left, the runner under it, and at its right its head start and its speed, each with its
+   picture (a start flag, a stopwatch) */
+.q6 > .q9-card {
+  width: 850px;
+  height: 370px;
+}
+.q9-card .q6-card-name {
+  width: 250px;
+}
+.q9-card-0 .q6-card-name {
+  background: linear-gradient(#4f86f0, #2449b8);
+}
+.q9-card-1 .q6-card-name {
+  background: linear-gradient(#f05a5a, #b8282c);
+}
+.q9-card-rows {
+  position: absolute;
+  left: 290px;
+  right: 22px;
+  top: 14px;
+  bottom: 14px;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+.q9-crow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.q9-crow + .q9-crow {
+  border-top: 4px solid rgba(122, 77, 0, 0.25);
+}
+.q9-ico {
+  position: relative;
+  flex: none;
+  width: 92px;
+  height: 92px;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25));
+  transition: scale 0.3s ease-out;
+}
+/* a green start flag on its pole */
+.q9-ico-start {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 92'%3E%3Cpath d='M22 8 V86' stroke='%237a4d00' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M26 12 C44 4 56 22 80 14 V50 C56 58 44 40 26 48 Z' fill='%2337b24a' stroke='%231d6b2a' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='8' r='6' fill='%23ffc23d' stroke='%237a4d00' stroke-width='3'/%3E%3C/svg%3E");
+}
+/* a stopwatch (the speed: so far in an hour; the tag and the clock: the time) */
+.q9-ico-speed,
+.q9-watch {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 92'%3E%3Crect x='38' y='3' width='16' height='12' rx='3' fill='%23ffc23d' stroke='%237a4d00' stroke-width='3'/%3E%3Cpath d='M70 20 L78 12' stroke='%237a4d00' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='52' r='35' fill='%23fffaf0' stroke='%237a4d00' stroke-width='7'/%3E%3Cpath d='M46 52 V28 M46 52 L62 60' stroke='%23d0342c' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='52' r='5' fill='%237a4d00'/%3E%3C/svg%3E");
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+/* its words: those before the number on a line of their own, the number and those after it on the next
+   ("Starts" / "1.2 km ahead") */
+.q9-txt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font: 700 40px/1.15 var(--font);
+  color: #7a5230;
+}
+.q9-amount {
+  white-space: nowrap;
+}
+/* its number: big, in the dark ink, in a gold pill */
+.q9-val {
+  display: inline-block;
+  margin: 0 0.12em 0 0;
+  padding: 0.1em 0.3em 0;
+  border-radius: 0.45em;
+  background: #ffe27a;
+  font: 800 60px/1.05 var(--font);
+  color: #3b2414;
+  white-space: nowrap;
+  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+/* a row the working is written from (6): its number in Q6's warm orange light, its picture a little bigger */
+.q9-crow.q9-lit .q9-val {
+  color: #d9750a;
+  text-shadow: 0 0 12px rgba(255, 200, 60, 0.95), 0 0 28px rgba(255, 180, 40, 0.65);
+}
+.q9-crow.q9-lit .q9-ico {
+  scale: 1.14;
+}
+/* a card's light, behind it round its rim (the cream is never tinted), and its veil (faded back) */
+.q6 > .q9-card-glow {
+  z-index: auto;
+  inset: auto;
+  border-radius: 110px;
+  background: radial-gradient(closest-side, rgba(255, 226, 120, 0.95), rgba(255, 196, 60, 0.5) 70%, rgba(255, 196, 60, 0) 100%);
+}
+.q6 > .q9-veil {
+  border-radius: 38px;
+}
+
+/* the tiles of the Choose box of the three equations (5): a little smaller than the others (58 px), so the
+   three long equations fit side by side under it */
+#stage:has(> #overlay > .q9-eqtiles) .p2-tiles .nt-tile {
+  font-size: 50px;
+}
+#stage:has(> #overlay > .q9-eqtiles) .p2-tiles {
+  gap: 26px;
+}
+
+/* "Time = x hours" (4): Q6's lilac tag, with a stopwatch */
+.q9-tag .q9-watch {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* Zippy's thought (3): Runner A = Runner B, each running */
+.q9 .q6-cloud img {
+  width: 118px;
+}
+/* (its ? inside the cloud, by Runner B's shoulder) */
+.q9 .q6-cloud .q6-qm {
+  right: 46px;
+  top: 24px;
+}
+
+/* a check (8: "Let's check… in 4 hours."): cream with a gold rim, the runner's name on a pill at its top,
+   and its working under it, each = under the one before */
+.q9-check {
+  width: 760px;
+  height: 480px;
+  border-radius: 34px;
+  background: linear-gradient(#fff8e6, #fbe9c4);
+  border: 8px solid #d9a441;
+  box-shadow: 0 0 0 4px #6b4a10, 0 14px 24px rgba(10, 4, 18, 0.45);
+  color: #3b2414;
+  box-sizing: border-box;
+}
+.q9-check-name {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  translate: -50% 0;
+  height: 74px;
+  padding: 6px 44px 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 37px;
+  border: 5px solid rgba(0, 0, 0, 0.25);
+  font: 800 46px/1 var(--font);
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+.q9-check-0 .q9-check-name {
+  background: linear-gradient(#4f86f0, #2449b8);
+}
+.q9-check-1 .q9-check-name {
+  background: linear-gradient(#f05a5a, #b8282c);
+}
+.q9-check-rows {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 104px;
+  bottom: 18px;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  justify-content: center;
+  column-gap: 0.25em;
+  font: 800 90px/1.2 var(--font);
+  white-space: nowrap;
+}
+.q9-check-rows > .q9-eqs {
+  text-align: right;
+}
+.q9-check-rows :is(.v, .cn, .op, .br) {
+  display: inline-block;
+  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+/* the answer, 3.2 km: in a gold pill, as Q6's checks */
+.q9-check-rows > .q9-is {
+  justify-self: start;
+  padding: 0.02em 0.3em 0;
+  border-radius: 0.45em;
+  background: #ffe27a;
+}
+
+/* the start and finish lines across both lanes (9): the start a white line, the finish a band of purple and
+   white checks, as the flag's */
+.q9-line {
+  height: 276px;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+}
+.q9-start {
+  width: 14px;
+  background: #fffaf0;
+  box-shadow: 0 0 0 2px rgba(120, 30, 30, 0.35);
+}
+.q9-finish {
+  width: 36px;
+  background: repeating-conic-gradient(#7a1fa2 0 25%, #fffaf0 0 50%) 0 0 / 36px 36px;
+  box-shadow: 0 0 0 3px rgba(60, 10, 80, 0.45);
+}
+
+/* the clock of the race (9): a cream pill with a stopwatch, the hours gone by */
+.q9-clock {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.12em 0.6em 0.08em 0.3em;
+  border-radius: 0.8em;
+  background: linear-gradient(#fff8e6, #fbe9c4);
+  border: 0.09em solid #d9a441;
+  box-shadow: 0 0 0 0.05em #6b4a10, 0 0.14em 0.3em rgba(10, 4, 18, 0.45);
+  color: #3b2414;
+  font: 800 66px/1.1 var(--font);
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+.q9-clock .q9-watch {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+.q9-clock-txt {
+  display: inline-block;
+  padding-top: 0.08em;
+  min-width: 4.6em;
+  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+
+/* what the voice names on the cream (the 4 of a check, the clock's hours): Q6's warm orange light */
+:is(.q9-check, .q9-clock) .said,
+.q9-clock-txt.said {
+  color: #d9750a;
+  text-shadow: 0 0 12px rgba(255, 200, 60, 0.95), 0 0 28px rgba(255, 180, 40, 0.7);
+}
+
+html.reduced-motion :is(.q9-ico, .q9-val, .q9-flag-sign, .q9-clock-txt, .q9-check-rows :is(.v, .cn, .op, .br)) {
+  transition: none;
+}

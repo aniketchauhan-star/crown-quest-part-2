@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <!-- Stand-in for the castle hall (Q6, js/carts.js) until the painted one comes: a calm stone wall, a
+       purple banner at each edge, a torch's warm light each side, the middle left empty. -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f3252"/>
+      <stop offset=".6" stop-color="#5f4f6e"/>
+      <stop offset="1" stop-color="#6d5b72"/>
+    </linearGradient>
+    <pattern id="stones" width="240" height="120" patternUnits="userSpaceOnUse">
+      <path d="M0 2H240M0 62H240M70 2V62M190 62V122" stroke="#241a30" stroke-opacity=".3" stroke-width="5" fill="none"/>
+      <path d="M8 10H62M78 10H232M8 70H182M198 70H232" stroke="#fff" stroke-opacity=".05" stroke-width="4" fill="none"/>
+    </pattern>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".62">
+      <stop offset="0" stop-color="#ffd9a3" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffd9a3" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="torch" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffc562" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffc562" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a4652"/>
+      <stop offset="1" stop-color="#3a2c38"/>
+    </linearGradient>
+    <linearGradient id="banner" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a2380"/>
+      <stop offset=".5" stop-color="#7b35a8"/>
+      <stop offset="1" stop-color="#5a2380"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#wall)"/>
+  <rect width="1920" height="870" fill="url(#stones)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <!-- the floor -->
+  <path d="M0 870H1920V1080H0Z" fill="url(#floor)"/>
+  <rect y="856" width="1920" height="22" fill="#2e2233" opacity=".8"/>
+  <path d="M960 878L-400 1080M960 878L300 1080M960 878L960 1080M960 878L1620 1080M960 878L2320 1080" stroke="#241a2c" stroke-opacity=".35" stroke-width="5"/>
+  <path d="M0 940H1920M0 1010H1920" stroke="#241a2c" stroke-opacity=".3" stroke-width="4"/>
+  <!-- the torches' light -->
+  <circle cx="330" cy="400" r="260" fill="url(#torch)"/>
+  <circle cx="1590" cy="400" r="260" fill="url(#torch)"/>
+  <!-- the torches -->
+  <g id="t">
+    <path d="M312 470h36l-8 70h-20z" fill="#3b2a1e" stroke="#1c120c" stroke-width="5"/>
+    <rect x="300" y="450" width="60" height="26" rx="8" fill="#6b4a2c" stroke="#1c120c" stroke-width="5"/>
+    <path d="M330 448c-34-22-30-58-4-92 4 18 14 24 22 34 10 14 12 42-18 58z" fill="#ff8a1f" stroke="#a33b00" stroke-width="4"/>
+    <path d="M331 444c-16-14-14-34 0-52 6 14 16 22 10 38-2 6-6 10-10 14z" fill="#ffe27a"/>
+  </g>
+  <use href="#t" x="1260"/>
+  <!-- the banners -->
+  <g id="b">
+    <rect x="86" y="0" width="190" height="22" fill="#d9a441" stroke="#6b4a10" stroke-width="5"/>
+    <path d="M100 22H262V370L181 320L100 370Z" fill="url(#banner)" stroke="#2c103f" stroke-width="6"/>
+    <path d="M114 22V340M248 22V340" stroke="#e8b84a" stroke-width="7"/>
+    <path d="M141 200l-8-62 26 22 22-36 22 36 26-22-8 62z" fill="#ffd24a" stroke="#8a5a00" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="139" y="198" width="84" height="16" rx="4" fill="#ffd24a" stroke="#8a5a00" stroke-width="5"/>
+  </g>
+  <use href="#b" x="1558"/>
+</svg>

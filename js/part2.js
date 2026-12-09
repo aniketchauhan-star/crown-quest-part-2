@@ -200,7 +200,8 @@
     // the balance goes from behind the board as its dark comes in, and stays gone while the board is handed
     // from one equation to the next (p2.css, #world.eq-only; js/flow.js, resetScene, brings it back for any
     // other screen): only the faded jungle is left behind the equations (asked 2026-12-04: "remove the
-    // balance from behind and fade the background and show equations")
+    // balance from behind and fade the background and show equations"; the dark back since 2026-12-09,
+    // after a day of a light, uncluttered scene there)
     CQ.world.root.classList.add("eq-only");
     const b = CQ.el("div", "board pr-board p2-board", wrap);
     const main = CQ.el("div", "p2-main", b);
@@ -783,11 +784,14 @@
     CQ.next.showNext(false);
     CQ.hand.stop();
     wrap.classList.add("handover");
-    if (i === E.length - 1) {
+    // (the next equation, or after the last one the delivery carts, js/carts.js, which take the board away
+    // as the castle comes)
+    const next = CQ.flow.after(p.id);
+    if (next === "finale") {
       // the scene behind the board becomes the finale's meanwhile (unseen): only the jungle and Zippy
       const W = CQ.world;
       [W.balanceLayer, W.grumbleLayer, W.barLayer, W.zippyLayer].forEach((l) => (l.style.opacity = "0"));
-      CQ.flow.handOver = "finale";
-    } else CQ.flow.handOver = E[i + 1].id;
+    }
+    CQ.flow.handOver = next;
   };
 })();

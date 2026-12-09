@@ -132,10 +132,12 @@
 /* (darker since the review of 2026-12-04, "Background is distracting": the tree and the sleeping Grumble
    still showed through round the equation; now the jungle is only a faint glow at the edges, and Grumble
    fades out with the balance) */
-.p2-eq-act > .nb-dim:not(.light) {
+.p2-eq-act > .nb-dim:not(.light),
+.q6 > .nb-dim:not(.light) {
   background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.95) 0%, rgba(5, 16, 24, 0.92) 62%, rgba(5, 16, 24, 0.86) 100%);
 }
-html.lite .p2-eq-act > .nb-dim:not(.light) {
+html.lite .p2-eq-act > .nb-dim:not(.light),
+html.lite .q6 > .nb-dim:not(.light) {
   background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.96) 0%, rgba(5, 16, 24, 0.94) 62%, rgba(5, 16, 24, 0.9) 100%);
 }
 #world.eq-only > :is(.grumble-layer, .bar-layer) {
@@ -209,9 +211,11 @@ html.lite .p2-eq-act > .nb-dim:not(.light) {
   color: #fffaf0;
   opacity: 1;
 }
-/* x, found: green, like Part 1's practice (over the teal of the step being worked) */
+/* x, found: green, like Part 1's practice (over the teal of the step being worked, and over the bright ink
+   of an x = □ asked as an equation, Q6's and Q7's first try, which stayed in the ink when right) */
 .pr-row.final.p2-now > *,
-.pr-row.final.p2-done > * {
+.pr-row.final.p2-done > *,
+.pr-row.final.p2-eq > * {
   color: var(--scene-ok);
   opacity: 1;
 }
@@ -229,7 +233,7 @@ html.lite .p2-eq-act > .nb-dim:not(.light) {
    to (review of 2026-12-04: "Slightly reduce the saturation of the background so that the crowns, coins and
    balance become the primary focus"). Only the scene's own pictures: the balance, Zippy, Grumble and the
    gold bars keep their colour, and so does Zippy as he peeks out from behind the tree (he is in the scene's
-   own layer, by the trunk). (A colour matrix on each picture, cheap to draw, also while the clouds drift.) */
+   own layer, by the trunk). (A colour matrix on each picture, cheap to draw, also while the cloud drifts.) */
 #world > .bg-scene :is(.bg-here, .bg-beyond) > :not(.bg-props),
 #world > .bg-scene .bg-props > :not(.zippy-peek) {
   filter: saturate(0.78);
@@ -454,4 +458,820 @@ html.ff *::after {
 .bal-side.p2-aside {
   opacity: 0.3;
   transition: opacity 0.4s ease-in;
+}
+
+/* ------------------------------------------------------------------ Q6, the delivery carts (js/carts.js)
+   A word problem in the castle (storyboard "Two Delivery Carts", 2026-12-08): the castle hall behind,
+   Zippy and the treasure boxes, the two carts, their charge cards, the "Number of boxes = x" tag, Zippy's
+   thought, the working (Part 1's practice rows, .pr-work, in their own rooms) and the checks. Everything is
+   placed in stage px by js/carts.js and moves by transform and opacity only. Highlights are light: colour
+   and a glow round the letters, or a soft light behind a card or a cart (its opacity), never a ring or a
+   box. On the cream cards the light is a warm orange, so it shows on the cream. */
+.q6 {
+  overflow: hidden;
+  pointer-events: auto;
+}
+.q6 img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.q6 > * {
+  position: absolute;
+  pointer-events: none; /* (only the Choose boxes in the working take taps: .q6-room .pr-work) */
+}
+.q6 > .q6-bg {
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+}
+.q6-bg > img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+}
+/* the torches burning (js/carts.js, backdrop; asked 2026-12-08: "the fire should burn"): over each painted
+   flame a flame of its own, in the game's cartoon line, its three layers flickering out of step round its
+   foot, the light it throws on the wall breathing, embers rising. CSS loops of transform and opacity only,
+   each torch out of step with the other (--d); with reduced motion they burn still. */
+.q6-torch {
+  position: absolute;
+  width: var(--w);
+  height: calc(var(--w) * 1.25);
+  translate: -50% -100%;
+}
+.q6-torch > * {
+  position: absolute;
+  animation-delay: var(--d, 0s);
+}
+.q6-tglow {
+  left: 50%;
+  top: 55%;
+  width: calc(var(--w) * 3.2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 130, 0.62), rgba(255, 170, 70, 0.3) 45%, rgba(255, 150, 50, 0) 100%);
+  animation: q6Glow 2.2s ease-in-out infinite;
+}
+/* (the treasure room's wall is golden already: its torches' light is softer there) */
+.q8 .q6-tglow {
+  opacity: 0.6;
+  animation-name: q6GlowSoft;
+}
+.q6-flame {
+  inset: 0;
+  transform-origin: 50% 98%;
+  animation: q6Sway 2.9s ease-in-out infinite;
+}
+.q6-flame > b {
+  position: absolute;
+  inset: 0;
+  background: center bottom / 100% 100% no-repeat;
+  transform-origin: 50% 98%;
+  animation-delay: inherit;
+}
+.q6-flame > .f1 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff4a10'/%3E%3Cstop offset='.55' stop-color='%23ff7a1c'/%3E%3Cstop offset='1' stop-color='%23ffa23a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M50 123C25 123 9 108 9 87C9 72 16 61 23 50C25 58 29 63 34 65C31 51 35 36 46 24C50 17 51 9 49 2C62 12 70 25 70 40C70 47 68 52 66 56C72 53 76 48 78 41C87 53 91 69 91 86C91 108 75 123 50 123Z' fill='url(%23g)' stroke='%23b8400c' stroke-opacity='.7' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+  animation: q6F1 1.3s ease-in-out infinite;
+}
+.q6-flame > .f2 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb020'/%3E%3Cstop offset='1' stop-color='%23ffdd55'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M50 120C33 120 22 109 22 94C22 82 29 73 35 64C37 71 41 75 46 76C44 64 48 53 56 44C58 55 64 63 68 70C74 78 78 87 78 96C78 110 66 120 50 120Z' fill='url(%23g)'/%3E%3C/svg%3E");
+  animation: q6F2 0.95s ease-in-out infinite;
+}
+.q6-flame > .f3 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125'%3E%3Cpath d='M50 118C40 118 33 111 33 102C33 93 39 86 45 79C46 86 49 90 53 90C53 85 55 81 57 77C63 86 67 94 67 103C67 112 60 118 50 118Z' fill='%23fff6cc'/%3E%3C/svg%3E");
+  animation: q6F3 0.7s ease-in-out infinite;
+}
+.q6-ember {
+  left: 50%;
+  top: 30%;
+  width: calc(var(--w) * 0.05);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe08a;
+  box-shadow: 0 0 6px 2px rgba(255, 170, 60, 0.8);
+  opacity: 0;
+  animation: q6Ember 2.2s ease-out infinite;
+}
+.q6-ember.e1 {
+  left: 38%;
+  animation-duration: 2.7s;
+  animation-delay: calc(var(--d, 0s) - 0.9s);
+}
+.q6-ember.e2 {
+  left: 62%;
+  animation-duration: 3.1s;
+  animation-delay: calc(var(--d, 0s) - 1.7s);
+}
+@keyframes q6Glow {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  23% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  41% {
+    opacity: 0.68;
+    transform: scale(0.97);
+  }
+  67% {
+    opacity: 0.92;
+    transform: scale(1.03);
+  }
+  84% {
+    opacity: 0.8;
+    transform: scale(0.99);
+  }
+}
+@keyframes q6GlowSoft {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  23% {
+    opacity: 0.6;
+    transform: scale(1.05);
+  }
+  41% {
+    opacity: 0.4;
+    transform: scale(0.97);
+  }
+  67% {
+    opacity: 0.55;
+    transform: scale(1.03);
+  }
+}
+@keyframes q6Sway {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  30% {
+    transform: skewX(-2.5deg);
+  }
+  70% {
+    transform: skewX(2deg);
+  }
+}
+@keyframes q6F1 {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: scale(1.04, 1.07) skewX(-2deg);
+  }
+  50% {
+    transform: scale(0.99, 0.98) skewX(1.5deg);
+  }
+  75% {
+    transform: scale(1.03, 1.1) skewX(-1deg);
+  }
+}
+@keyframes q6F2 {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(0.96, 1.1) skewX(3deg);
+  }
+  60% {
+    transform: scale(1.04, 0.94) skewX(-2deg);
+  }
+}
+@keyframes q6F3 {
+  0%,
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(0.92, 1.12) skewX(-3deg);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.05, 0.92) skewX(2deg);
+    opacity: 1;
+  }
+}
+@keyframes q6Ember {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--w) * 0.18), calc(var(--w) * -1.1)) scale(0.4);
+  }
+}
+html.reduced-motion .q6-torch * {
+  animation: none;
+}
+html.reduced-motion .q6-ember {
+  display: none;
+}
+/* the castle in the bands round the stage, on a screen of another shape (js/carts.js, castleBand), blurred
+   as the jungle is there (styles.css, #viewport::before) */
+.q6-band {
+  position: absolute;
+  inset: -60px;
+  background: center / cover no-repeat;
+  filter: blur(28px) brightness(0.82) saturate(0.95);
+  pointer-events: none;
+}
+/* (Zippy's next pose fades in over the one before: js/carts.js, pose) */
+.q6-zippy > .q6-zpose {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.q6-zippy,
+.q6-pbox,
+.q6-cart {
+  filter: drop-shadow(0 10px 8px rgba(10, 4, 18, 0.45));
+}
+/* a cart: its picture, its name on a pill over its body (written by the game, in the player's language) */
+.q6-cart {
+  font: 800 44px/1 var(--font);
+}
+.q6-cart > .q6-name {
+  position: absolute;
+  left: 50%;
+  top: 68%;
+  translate: -50% -50%;
+  padding: 0.18em 0.6em 0.08em;
+  border-radius: 0.6em;
+  border: 0.08em solid #7a4d00;
+  background: linear-gradient(#ffe27a, #f5b92e);
+  color: #3b2414;
+  white-space: nowrap;
+}
+/* the soft light behind a cart or a card the line names: only its opacity changes */
+.q6-glow {
+  position: absolute;
+  inset: -6% -5%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 226, 120, 0.95), rgba(255, 196, 60, 0.55) 55%, rgba(255, 196, 60, 0) 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+  pointer-events: none;
+}
+.q6-glow.q6-on {
+  opacity: 1;
+}
+.q6-cart {
+  isolation: isolate; /* (its light behind its picture) */
+}
+/* a cart's charge card (3: "Here are their charges."): cream, a gold rim, its cart at its left under its
+   name, and its two charges at its right, the fixed charge and the charge per box: a picture and its coins
+   only (no words under them, asked 2026-12-09), under the caption, clear of it */
+.q6-card {
+  width: 730px;
+  height: 340px;
+  top: 150px;
+  border-radius: 34px;
+  background: linear-gradient(#fff8e6, #fbe9c4);
+  border: 8px solid #d9a441;
+  box-shadow: 0 0 0 4px #6b4a10, 0 14px 24px rgba(10, 4, 18, 0.45);
+  color: #3b2414;
+}
+.q6-card-a {
+  left: 205px;
+}
+.q6-card-b {
+  left: 985px;
+}
+/* (a card's light is behind it, round its rim: the cream itself is never tinted) */
+.q6 > .q6-card-glow {
+  z-index: auto;
+  top: 90px;
+  width: 830px;
+  height: 460px;
+  border-radius: 90px;
+  background: radial-gradient(closest-side, rgba(255, 226, 120, 0.95), rgba(255, 196, 60, 0.5) 70%, rgba(255, 196, 60, 0) 100%);
+}
+.q6-card-glow.q6-glow-a {
+  left: 155px;
+}
+.q6-card-glow.q6-glow-b {
+  left: 935px;
+}
+.q6-card-name {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  width: 280px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  padding-top: 6px;
+  box-sizing: border-box;
+  border-radius: 37px;
+  font: 800 46px/1 var(--font);
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  border: 5px solid rgba(0, 0, 0, 0.25);
+}
+.q6-card-a .q6-card-name {
+  background: linear-gradient(#4f86f0, #2449b8);
+}
+.q6-card-b .q6-card-name {
+  background: linear-gradient(#f05a5a, #b8282c);
+}
+.q6-card-rows {
+  position: absolute;
+  left: 318px;
+  right: 16px;
+  top: 14px;
+  bottom: 14px;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+.q6-crow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.q6-crow + .q6-crow {
+  border-top: 4px solid rgba(122, 77, 0, 0.25);
+}
+.q6-ico {
+  position: relative;
+  flex: none;
+  width: 100px;
+  height: 100px;
+  transition: scale 0.3s ease-out;
+}
+.q6-ico img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+}
+/* a stack of three coins (the game's own coin) */
+.q6-coins i {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  background: url(assets/props/coin.webp) center / contain no-repeat;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.3));
+}
+.q6-coins i:nth-child(1) {
+  left: 3px;
+  top: 27px;
+}
+.q6-coins i:nth-child(2) {
+  left: 28px;
+  top: 27px;
+}
+.q6-coins i:nth-child(3) {
+  left: 15px;
+  top: 4px;
+}
+.q6-txt {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+.q6-val {
+  font: 800 76px/1 var(--font);
+  padding-top: 8px;
+  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+/* a charge the voice or a row of the working names: its number in a warm light, its picture a little bigger */
+.q6-crow.q6-lit .q6-val {
+  color: #d9750a;
+  text-shadow: 0 0 12px rgba(255, 200, 60, 0.95), 0 0 28px rgba(255, 180, 40, 0.65);
+}
+.q6-crow.q6-lit .q6-ico,
+.q6-ico.q6-lit {
+  scale: 1.14;
+}
+/* the other cart, while a line is about this one, fades back (as the other pan does: .bal-side.p2-aside) */
+/* a card faded back with its cart, while the other cart is being worked out (7A, 7B): a dusky veil over
+   both, so the card recedes but stays solid (the castle never shows through it); it comes easing out, and
+   goes easing in */
+.q6 > .q6-veil {
+  width: 738px;
+  height: 348px;
+  border-radius: 38px;
+  background: rgba(40, 30, 58, 0.6);
+  opacity: 0;
+  transition: opacity 0.4s ease-in;
+}
+.q6 > .q6-veil.q6-on {
+  opacity: 1;
+  transition: opacity 0.4s ease-out;
+}
+/* "Number of boxes = x" (5): a lilac tag with a treasure box */
+.q6-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.12em 0.7em 0.08em 0.3em;
+  border-radius: 0.8em;
+  background: linear-gradient(#f3ecff, #ddd0ff);
+  border: 0.08em solid #8f74e0;
+  box-shadow: 0 0.14em 0.3em rgba(10, 4, 18, 0.45);
+  color: #2a1f45;
+  font: 800 64px/1.1 var(--font);
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+.q6-tag img {
+  width: 1.5em;
+}
+.q6-tag-txt {
+  padding-top: 0.1em;
+}
+.q6-tag .v,
+.q6-tag .op {
+  display: inline-block;
+  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+/* Zippy's thought (4: "…will both carts cost the same?"): two little puffs from his head, then the cloud
+   with the two carts and = between them */
+.q6-think {
+  width: 640px;
+  height: 300px;
+}
+.q6-puff,
+.q6-cloud {
+  position: absolute;
+  background: #fffdf7;
+  border: 6px solid #3b2414;
+  box-shadow: 0 10px 18px rgba(10, 4, 18, 0.4);
+}
+.q6-puff {
+  border-radius: 50%;
+}
+.q6-puff.p1 {
+  left: 0;
+  top: 210px;
+  width: 34px;
+  height: 34px;
+}
+.q6-puff.p2 {
+  left: 38px;
+  top: 150px;
+  width: 54px;
+  height: 54px;
+}
+.q6-cloud {
+  left: 96px;
+  top: 0;
+  width: 540px;
+  height: 236px;
+  border-radius: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.q6-cloud img {
+  width: 170px;
+}
+.q6-cloud .q6-eqs {
+  font: 800 110px/1 var(--font);
+  color: #3b2414;
+  padding-top: 12px;
+}
+.q6-cloud .q6-eqs.said {
+  color: #d9750a;
+  text-shadow: 0 0 14px rgba(255, 200, 60, 0.95), 0 0 30px rgba(255, 180, 40, 0.7);
+}
+.q6-cloud .q6-qm {
+  position: absolute;
+  right: 26px;
+  top: 6px;
+  font: 800 64px/1 var(--font);
+  color: #8f74e0;
+}
+/* the working: a room (placed by js/carts.js) with Part 1's practice rows in it, in its middle (as on the
+   equations' board); a list of words (7A, 7B: "Charge per box: 2 coins"…) from the top, each row from the
+   left */
+.q6-room {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+.q6-room.q6-list {
+  align-items: flex-start;
+}
+.q6-room .pr-work {
+  font-size: 80px; /* (js/carts.js sizes it to fit its room) */
+  pointer-events: auto;
+}
+.q6-room.q6-list .pr-work {
+  grid-template-columns: auto;
+  justify-items: start;
+}
+.q6-room .pr-row > .pall {
+  grid-column: 1 / -1;
+  justify-self: center;
+  white-space: nowrap;
+}
+.q6-room.q6-list .pr-row > .pall {
+  justify-self: start;
+}
+/* The working's two looks. On the pale wall (the castle, the room, the track: while it is up) dark letters
+   in a thin cream rim, each state a deep colour, so they read on the pale stone. Once the wall has gone
+   (the solve: .q6-dark, js/carts.js, darkBehind) the dark fade is behind them, as behind the equations'
+   board (.nb-dim, under the wall all along), and they take the board's own look, bright on the dark
+   (styles.css, .pr-work; asked 2026-12-09: "Make like before, fade black"). Each rule here matches the
+   board's rule it stands in for (:where adds nothing to it), so the answer box's gold, green and red still
+   win over its dashes. */
+.q6 {
+  --calm-ink: #12303a;
+  --calm-now: #00788a;
+  --calm-ok: #0b7f40;
+  --calm-same: #1d58c8;
+  --calm-hot: #cf2f26;
+  --calm-gold: #d46f00;
+  --calm-edge: min(0.045em, 4.5px) 0 0 #fffaf0, max(-0.045em, -4.5px) 0 0 #fffaf0, 0 min(0.045em, 4.5px) 0 #fffaf0, 0 max(-0.045em, -4.5px) 0 #fffaf0, min(0.032em, 3.2px) min(0.032em, 3.2px) 0 #fffaf0, max(-0.032em, -3.2px) min(0.032em, 3.2px) 0 #fffaf0, min(0.032em, 3.2px) max(-0.032em, -3.2px) 0 #fffaf0, max(-0.032em, -3.2px) max(-0.032em, -3.2px) 0 #fffaf0;
+  --calm-line: var(--calm-edge), 0 0 min(0.14em, 14px) rgba(255, 250, 240, 0.9);
+}
+:where(.q6:not(.q6-dark)) .pr-work {
+  color: var(--calm-ink);
+}
+.activity:where(.q6:not(.q6-dark)) .pr-work {
+  text-shadow: var(--calm-line);
+}
+:where(.q6:not(.q6-dark)) .pr-row.p2-now > * {
+  color: var(--calm-now);
+}
+:where(.q6:not(.q6-dark)) .pr-row.p2-eq > *,
+:where(.q6:not(.q6-dark)) .pr-row.p2-check > * {
+  color: var(--calm-ink);
+}
+:where(.q6:not(.q6-dark)) .pr-row.final > * {
+  color: var(--calm-ok);
+  text-shadow: var(--calm-line), 0 0 20px rgba(80, 220, 140, 0.8);
+}
+:where(.q6:not(.q6-dark)) .pr-row.final.p2-now > *,
+:where(.q6:not(.q6-dark)) .pr-row.final.p2-done > *,
+:where(.q6:not(.q6-dark)) .pr-row.final.p2-eq > * {
+  color: var(--calm-ok);
+}
+:where(.q6:not(.q6-dark)) .pr-box {
+  border-color: rgba(13, 34, 41, 0.72);
+  background-color: rgba(255, 250, 240, 0.42);
+  color: var(--calm-ink);
+}
+.activity:where(.q6:not(.q6-dark)) .same {
+  color: var(--calm-same);
+  text-shadow: var(--calm-edge), 0 0 12px rgba(120, 170, 255, 0.85), 0 0 26px rgba(120, 170, 255, 0.55);
+}
+.activity:where(.q6:not(.q6-dark)) .hot {
+  color: var(--calm-hot);
+  text-shadow: var(--calm-edge), 0 0 12px rgba(255, 120, 105, 0.85), 0 0 26px rgba(255, 120, 105, 0.55);
+}
+.activity:where(.q6:not(.q6-dark)) .pr-work .mark-new:not(.unmark) {
+  color: var(--calm-gold);
+  text-shadow: var(--calm-edge), 0 0 10px rgba(255, 200, 50, 0.95), 0 0 24px rgba(255, 190, 40, 0.7);
+}
+.activity:where(.q6:not(.q6-dark)) .pr-work .said {
+  --x-ink: var(--calm-gold);
+  color: var(--calm-gold);
+  text-shadow: var(--calm-edge), 0 0 14px #ffe27a, 0 0 28px #ffc21a, 0 0 28px #ffc21a, 0 0 56px rgba(255, 170, 30, 0.95);
+}
+/* (the answer box's gold a deep amber there, and its arrow a thin dark edge: the light gold melts into the
+   pale stone) */
+:where(.q6:not(.q6-dark)) .nt-drop.nt-shut:focus-visible {
+  outline-color: #f2a300;
+}
+:where(.q6:not(.q6-dark)) .nt-drop::after {
+  filter: drop-shadow(0 0 1.5px #0d2229) drop-shadow(0 0 1.5px #0d2229);
+}
+:where(.q6:not(.q6-dark)) .nt-drop.nt-empty::before {
+  box-shadow: 0 0 0 10px rgba(242, 163, 0, 0.38), 0 0 22px 8px rgba(255, 190, 40, 0.6);
+}
+:where(.q6:not(.q6-dark)) .nt-drop.nt-hover {
+  border-color: #f2a300;
+}
+/* a check under its cart (10: "Both carts cost the same for 2 boxes."): 2(2) + 9, = 13 coins */
+.q6-check {
+  width: 500px;
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 30px;
+  background: linear-gradient(#fff8e6, #fbe9c4);
+  border: 7px solid #d9a441;
+  box-shadow: 0 0 0 4px #6b4a10, 0 14px 24px rgba(10, 4, 18, 0.45);
+  color: #3b2414;
+  font: 800 88px/1.1 var(--font);
+  white-space: nowrap;
+}
+.q6-check-is {
+  font-size: 76px;
+  padding: 0.04em 0.4em 0;
+  border-radius: 0.5em;
+  background: #ffe27a;
+}
+.q6-check :is(.v, .cn, .op, .br) {
+  display: inline-block;
+  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+/* what the voice names on the cream (the tag's x, the 2s of a check): a warm orange light */
+:is(.q6-check, .q6-tag) .said {
+  color: #d9750a;
+  text-shadow: 0 0 12px rgba(255, 200, 60, 0.95), 0 0 28px rgba(255, 180, 40, 0.7);
+}
+html.reduced-motion :is(.q6-glow, .q6-veil, .q6-ico, .q6-val) {
+  transition: none;
+}
+
+/* ------------------------------------------------------------------ Q7, Zippy's target game (js/targets.js)
+   A word problem in the castle (storyboard "Zippy's target game", 2026-12-08), made of Q6's pieces: the root
+   is .q6 too (the castle, Zippy, his thought, the rooms of working, the lights and the veils keep Q6's
+   look). Its own: the two score cards (the 3 rounds and the final score), the target, the arrow, the trophy
+   and its plate, the brace under the rounds' scores. Placed in stage px by js/targets.js; it moves by
+   transform and opacity only; highlights are light (colour and a glow, or a light behind), never a box. */
+/* a score card (2: "Here's how the scores are given."): cream with a gold rim, as Q6's; its name on a pill
+   at the top, its pictures in the middle, its words at the bottom */
+.q7-card {
+  width: 730px;
+  height: 470px;
+}
+.q7-card-name {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  translate: -50% 0;
+  height: 78px;
+  padding: 8px 44px 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 39px;
+  border: 5px solid rgba(0, 0, 0, 0.25);
+  font: 800 48px/1 var(--font);
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+.q7-card-0 .q7-card-name {
+  background: linear-gradient(#9b6cf0, #5b2fb8);
+}
+.q7-card-1 .q7-card-name {
+  background: linear-gradient(#4f86f0, #2449b8);
+}
+.q7-icons {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 116px;
+  height: 196px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 36px;
+}
+.q7-ico {
+  position: relative;
+  height: 100%;
+  isolation: isolate; /* (its light behind its picture) */
+  transition: scale 0.3s ease-out;
+}
+.q7 .q7-ico img {
+  width: auto;
+  height: 100%;
+}
+.q7-ico > .q6-glow {
+  inset: -14% -22%;
+}
+/* a round's target, as its score is written under the card (5): a little bigger, its light behind it */
+.q7-ico.q7-lit {
+  scale: 1.12;
+}
+.q7-ico.q7-lit > .q6-glow {
+  opacity: 1;
+}
+.q7-words {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 322px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.q7-note {
+  font: 700 38px/1.1 var(--font);
+  color: #7a5230;
+}
+.q7-val {
+  font: 800 76px/1.05 var(--font);
+  color: #3b2414;
+  white-space: nowrap;
+}
+.q7-val :is(.v, .cn, .op, .br),
+.q7-plate :is(.v, .cn, .op, .br) {
+  display: inline-block;
+  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+/* what the voice names on the cream (the cards' x, the plate): Q6's warm orange light */
+:is(.q7-card, .q7-cup) .said {
+  color: #d9750a;
+  text-shadow: 0 0 12px rgba(255, 200, 60, 0.95), 0 0 28px rgba(255, 180, 40, 0.7);
+}
+/* a card's light, behind it round its rim (the cream is never tinted) */
+.q7 > .q7-card-glow {
+  z-index: auto;
+  inset: auto;
+  top: 80px;
+  width: 850px;
+  height: 590px;
+  border-radius: 100px;
+  background: radial-gradient(closest-side, rgba(255, 226, 120, 0.95), rgba(255, 196, 60, 0.5) 70%, rgba(255, 196, 60, 0) 100%);
+}
+.q7-card-glow.q7-glow-0 {
+  left: 145px;
+}
+.q7-card-glow.q7-glow-1 {
+  left: 925px;
+}
+/* (the veil over a card faded back, a little bigger than the card, as Q6's) */
+.q7 > .q7-veil {
+  width: 738px;
+  height: 478px;
+  border-radius: 40px;
+}
+.q7-target,
+.q7-cup,
+.q7-arrow {
+  filter: drop-shadow(0 10px 8px rgba(10, 4, 18, 0.45));
+}
+/* (the arrow quivers round its tip, in the board) */
+.q7-arrow > img {
+  transform-origin: 97% 50%;
+}
+/* the trophy (6), x + 1 written on its plate, the plate part of its picture */
+.q7-plate {
+  position: absolute;
+  left: 27%;
+  top: 76%;
+  width: 44%;
+  height: 13.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0.08em;
+  box-sizing: border-box;
+  font: 800 1em/1 var(--font);
+  color: #3b2414;
+  white-space: nowrap;
+}
+/* Zippy's thought (3): the 3 rounds' targets = the trophy */
+.q7-three {
+  display: flex;
+  gap: 4px;
+}
+.q7 .q6-cloud .q7-three img {
+  width: 80px;
+}
+.q7 .q6-cloud img.q7-mini-cup {
+  width: 118px;
+}
+/* the rounds' scores (5), (x + 2) + (x + 2) + (x + 2), with a brace under them (js/targets.js draws it in
+   after they are written): in the working's own look, cream in a dark edge (a pale lilac one was lost on
+   the painted castle's lavender wall) */
+.q7-terms > .pall {
+  position: relative;
+  padding-bottom: 0.7em;
+}
+.q7-brace {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 0.05em;
+  height: 0.55em;
+  transform-origin: 50% 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'%3E%3Cpath id='b' d='M5 4 C5 12 10 12 22 12 L86 12 C95 12 100 15 100 20 C100 15 105 12 114 12 L178 12 C190 12 195 12 195 4' stroke='%2312303a' stroke-width='11' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M5 4 C5 12 10 12 22 12 L86 12 C95 12 100 15 100 20 C100 15 105 12 114 12 L178 12 C190 12 195 12 195 4' stroke='%23fffaf0' stroke-width='5' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+html.reduced-motion :is(.q7-ico, .q7-val :is(.v, .cn, .op, .br)) {
+  transition: none;
 }

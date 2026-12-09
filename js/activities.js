@@ -405,6 +405,7 @@
     CQ.audio.play("bar.merge");
     if (board) {
       CQ.soft.set("activity", false); // the jungle sharp again as the dark lifts
+      CQ.world.root.classList.remove("eq-only"); // (the equations' screen ends: p2.css)
       CQ.anim(board, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: CQ.EASE.in, essential: true }).then(() => board.remove());
     }
     CQ.fx.sparkle(front, DANCE.x, DANCE.y + DANCE.body, 18, 240);

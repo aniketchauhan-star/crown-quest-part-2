@@ -30,7 +30,9 @@ crowns, and he only allows fair swaps: Zippy the monkey may take a crown only by
 bar of exactly its mass. If the balance tips, an alarm wakes Grumble, the sleepy monster who
 guards the treasure. Now there are crowns on **both** pans, so the balance becomes an equation
 with x on both sides, solved by doing the same to both sides; then five more crowns are won with
-equations alone.
+equations alone, and more with word problems: two delivery carts that charge differently,
+Zippy's target game in the castle, a treasure chest locked with a secret number, and a race between
+two runners by the castle wall, each turned into an equation and solved.
 
 ## Highlights
 
@@ -47,8 +49,24 @@ equations alone.
 - **The same to both sides, by hand.** In the equations, a step done to both sides (− 2x, ÷ 3, 15 ×)
   is a golden tile: the child drags it into the left side, then into the right side, as the crowns
   and coins are dragged off the left pan, then the right one, on the balances
+- **A word problem.** In a castle, two delivery carts charge differently (Cart A: 9 coins and 2 a box;
+  Cart B: 3 coins and 5 a box). The child picks the equation that says both cost the same
+  (2x + 9 = 5x + 3), then how many boxes make it true, and each cart's charge for 2 boxes checks it
+- **Zippy's target game.** Three rounds of x + 2 points each score the same as a final score of
+  x + 1. The child picks the equation 3(x + 2) = x + 1, then x = −5/2, and Zippy's arrow flies into
+  the bullseye
+- **The locked treasure chest.** Two clues give the same result: subtract 1 from the number, then
+  divide by 3; add 3 to it, then divide by 5. The child picks the equation (x − 1)/3 = (x + 3)/5,
+  solves it a row at a time, and the 7 flies into the padlock: the chest opens
+- **The castle race.** Runner A starts 1.2 km ahead and runs 0.5 km an hour; Runner B starts 2.4 km
+  ahead and runs 0.2 km an hour. The child picks the equation 0.5x + 1.2 = 0.2x + 2.4, solves it a
+  row at a time, checks each runner's distance in 4 hours (3.2 km), and the race is run, a clock
+  counting the hours, until both reach the 3.2 km flag together
 - **Help when it is needed.** On an equation a wrong first answer is worked through together,
-  a row at a time
+  a row at a time; on the carts a wrong equation is built from each cart's total, one row at a time;
+  in the target game from the 3 rounds, (x + 2) + (x + 2) + (x + 2) = 3(x + 2), and the final score;
+  at the chest each clue is written as a fraction under it, and the two fractions make the equation;
+  in the race each runner's distance is written under its card, from its speed and its head start
 - **Teacher-friendly.** A screens list and a replay button sit at the top left, chapter links
   like `index.html#B2` jump straight in, and Esc pauses the game
 - **Runs anywhere.** Works offline from `index.html`, keeps a 16:9 stage on any screen, installs
@@ -63,7 +81,11 @@ equations alone.
 3. On Balance 3, give Zippy any bar and work out each side with it: if the balance stays level he
    swaps it; if it tips, try another value.
 4. Solve the five equations: choose x. Tap **Next** after each solved one.
-5. Watch Zippy dance in the finale.
+5. Help Zippy pick a delivery cart: choose the equation that says both carts cost the same, then the
+   number of boxes that makes it true. Tap **Next**.
+6. Play Zippy's target game: choose the equation that says the 3 rounds score as much as the final
+   score, then x. Tap **Next**.
+7. Watch Zippy dance in the finale.
 
 ## Tech stack
 
@@ -90,7 +112,7 @@ runs straight from the folder.
 
 | Shortcut | What it does |
 |---|---|
-| `index.html#B2` | Start at a chapter: `intro`, `B1`–`B3` (the balances), `Q1`–`Q5` (the equations), `Q1D` (Q1 dragged to both sides, step by step: never reached in the story), `finale` |
+| `index.html#B2` | Start at a chapter: `intro`, `B1`–`B3` (the balances), `Q1`–`Q5` (the equations), `Q6` (the delivery carts), `Q7` (the target game), `Q8` (the treasure chest), `Q9` (the castle race), `Q1D` (Q1 dragged to both sides, step by step: never reached in the story), `finale` |
 | `?qa=1` | Show **Next** on every screen for testing, and `Q1D` in the screens list and between ◀ ▶ |
 | `?sound=0` | No sound at all (for automated tests) |
 | `?lan=hi` | Play in that language, once `locales/locales.json` has it (English only so far) |
@@ -103,16 +125,24 @@ crown-quest/
 ├── index.html            # page shell and script order
 ├── styles.css            # all styling, with the fonts embedded
 ├── p2.css                # the styles of what Part 2 adds
+├── chest.css             # the treasure chest's own styles (Q8)
+├── race.css              # the castle race's own styles (Q9)
 ├── manifest.webmanifest  # full-screen, landscape install on phones and tablets
 ├── locales/
 │   ├── locales.json      # every word the game shows or says, by key (edit here)
 │   └── locales.js        # the same, for the game opened from disk (made by tools/gen_locales.py)
-├── tools/gen_locales.py  # locales.json → locales.js, and checks every language has English's keys
+├── tools/
+│   ├── gen_locales.py    # locales.json → locales.js, and checks every language has English's keys
+│   └── clear_background.py  # the scene behind the balance uncluttered: no mountains, no far trees, one cloud
 ├── js/
 │   ├── i18n.js           # T('key'), the language (?lan=) and each line's voice clip
 │   ├── content.js        # every balance, equation and answer, and which words each part shows
 │   ├── flow.js           # the story: intro, the three balances, the equations, finale
 │   ├── part2.js          # the equations' board and the Choose box of a blank
+│   ├── carts.js          # Q6, the delivery carts: a word problem made into an equation and solved
+│   ├── targets.js        # Q7, Zippy's target game: 3 rounds and a final score, 3(x + 2) = x + 1
+│   ├── chest.js          # Q8, the locked treasure chest: two clues, (x − 1)/3 = (x + 3)/5
+│   ├── race.js           # Q9, the castle race: two runners, 0.5x + 1.2 = 0.2x + 2.4, and the race run
 │   ├── engine.js         # stage scaling, tweens, camera, dragging, pause, save
 │   ├── world.js          # jungle layers, Zippy, Grumble, the balance, gold bars
 │   ├── ui.js             # captions, hints, menu, screens list, the balances' working
@@ -120,7 +150,8 @@ crown-quest/
 │   ├── tiles.js          # the answer tiles of a Choose box
 │   ├── audio.js / voice.js / vo_lines.js   # sound, voice playback and word timings
 │   └── main.js           # loading and the animated title screen
-└── assets/               # WebP art, sound effects (audio/) and voice clips (vo/<language>/)
+├── docs/                 # every voice line to record: VO_RECORD_ALL.txt, vo_batch.csv (the studio's batch), vo_map.csv (clip → line)
+└── assets/               # WebP art, sound effects (audio/), voice clips (vo/<language>/); carts/: Q6's castle, carts and treasure box; targets/: Q7's target, arrow and trophy; chest/: Q8's treasure room, chest, padlock, clue scrolls and Zippy's poses; race/: Q9's track, the two runners' poses, the banner and the finish flag; zippy/pose-*.webp: Zippy talking, thinking, pointing and cheering (Q6, Q7, Q9)
 ```
 
 Every word lives in `locales/locales.json` and every number in `js/content.js`, so they can be changed

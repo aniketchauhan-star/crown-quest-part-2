@@ -310,7 +310,8 @@ html[data-shade] .stage-edge::after {
    buildBackground). Two slow motions with different periods run together on the leaves (a sway and a
    flutter: the rotate and transform properties add up), so their movement never quite repeats. */
 
-/* the clouds glide across the sky, one screen width in 4 minutes, and come round again */
+/* the cloud glides across the sky, above the balance, one screen width in 4 minutes, and comes round again
+   (one cloud since 2026-12-08: js/world.js, buildBackground) */
 .bg-clouds {
   position: absolute;
   animation: bgClouds 240s linear infinite;

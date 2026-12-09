@@ -14,7 +14,8 @@
   CQ.world = {
     build(root) {
       this.root = root;
-      // the jungle lake, in layers (made from the pictures in art/background/ by tools/make_scene_art.py (in git: da54eb3^)), and,
+      // the jungle lake, in layers (made from the pictures in art/background/ by tools/make_scene_art.py (in git: da54eb3^),
+      // uncluttered by tools/clear_background.py), and,
       // only when a side view looks past its right edge (CQ.ASIDE.free), its mirror image there (see
       // mirrorBackground), in the same layer, so the two blur as one picture
       this.decor = CQ.el("div", "layer bg-scene", root);
@@ -55,8 +56,12 @@
   // idle motion, so the scene looks alive and natural (asked 2026-11-06). Since 2026-11-30 the scene is
   // the new art (art/background/, tools/make_scene_art.py (in git: da54eb3^)): the sky (with the hills' tops), the clouds,
   // the land (the rest of the landscape, its sky cut away, so the clouds pass behind the hills), the
-  // branch and the tree.
-  //  - "drift": the clouds glide slowly across the sky, and come round again (bgClouds);
+  // branch and the tree. Since 2026-12-08 the background of the balance is uncluttered (asked: "remove
+  // the mountains and 1 cloud only there and remove fars trees ... i need background unclutterd";
+  // tools/clear_background.py): no mountains and no forest across the lake, which meets the sky at a
+  // level horizon, and one cloud, which glides above the balance, never behind it. So now: the sky (down
+  // to the horizon), the cloud, the land (the lake, the paving and the lawns), the branch and the tree.
+  //  - "drift": the cloud glides slowly across the sky, and comes round again (bgClouds);
   //  - "shimmer": the light on the lake's ripples shifts all the time, and glints come and go (bgWater);
   //  - "crown": a tree's leafy top sways in the breeze, bending from the middle of the trunk, while the
   //    trunk and roots stay put (bgCrown): the big tree (from 2026-11-23 to 11-26 there was a second one
@@ -67,15 +72,17 @@
   // Birds fly across the sky now and then, behind the branch and the tree (bgBirds). (Since 2026-11-23
   // there is no stone arch at the right: crown quest/tools/make_background.py.)
   // It all rests while the scene is blurred, and stays still with Reduced motion and in light mode.
-  // The tree, the branch and the birds stand in front of the open landscape (sky, hills, forest, lake,
-  // paving), in a box of their own (.bg-props), which fades away under the dark of a side view (the
-  // formula screen, the check, Levels 8–9's working: #world.presenting in styles.css). There the right
-  // tree's trunk and a bush stood behind the maths (both gone since 2026-11-26), and past the scene's
-  // edge (its mirror, mirrorBackground) there was no tree, so the faint jungle under the dark was busy on
-  // one side and empty on the other (user, 2026-11-25, with the check screen: "the background… is like
-  // cluttered… make uncluttered, but the left and right should balance equal"). Now only the open
-  // landscape is there, the same from edge to edge, and the tree and the branch come back as the dark
-  // lifts.
+  // The tree, the branch and the birds stand in front of the open landscape (sky, lake, paving; until
+  // 2026-12-08 hills and a forest too), in a box of their own (.bg-props), which fades away under the
+  // dark of a side view (the formula screen, the check, Levels 8–9's working: #world.presenting in
+  // styles.css). There the right tree's trunk and a bush stood behind the maths (both gone since
+  // 2026-11-26), and past the scene's edge (its mirror, mirrorBackground) there was no tree, so the faint
+  // jungle under the dark was busy on one side and empty on the other (user, 2026-11-25, with the check
+  // screen: "the background… is like cluttered… make uncluttered, but the left and right should balance
+  // equal"). Now only the open landscape is there, the same from edge to edge, its lawns and all, and the
+  // tree and the branch come back as the dark lifts. (On 2026-12-08 and 12-09 the dark gave way to the
+  // scene itself, sharp and light, with no grass; the dark came back on 2026-12-09: "Make like before,
+  // fade black… the grass should there".)
   const PROPS = ["crown", "branch", "sway"];
   const swayDelay = (i) => (-(i * 1.37) % 6).toFixed(2) + "s"; // no two sway in step
   function buildBackground(layer) {
@@ -99,7 +106,7 @@
   // Past the scene's right edge, its mirror image, so it carries on there with no seam. It is only built
   // when a side view looks past the edge (CQ.ASIDE.free: the balance at the left of the screen, as from
   // 2026-11-07 to 11-08 and again since 11-13), and there it is blurred and dark, under the maths. The
-  // open landscape is mirrored (still copies, turned round with this box), and the clouds are nowhere
+  // open landscape is mirrored (still copies, turned round with this box), and the cloud is nowhere
   // near the edge. A prop is not mirrored, which would stand a second trunk against the tree there: a
   // prop that reaches past the edge (the branch at the top right; the right tree until 2026-11-26)
   // carries on past it instead, swaying in step, so it is never cut off in a straight line while a view
@@ -134,7 +141,7 @@
   function softMask(el, mask) {
     Object.assign(el.style, { maskImage: mask, webkitMaskImage: mask, maskRepeat: "no-repeat", webkitMaskRepeat: "no-repeat", maskSize: "100% 100%", webkitMaskSize: "100% 100%" });
   }
-  // The clouds: two copies of the cloud band, one screen width apart, glide right together; after one
+  // The cloud: two copies of the cloud band, one screen width apart, glide right together; after one
   // screen width the second copy is where the first began, so the band comes round without a jump.
   function bgClouds(layer, ly) {
     const strip = CQ.el("div", "bg-clouds", layer);
@@ -153,6 +160,8 @@
   // bgShore, the lake's strip of that picture with its open water cut out (the far bank, the bushes, the
   // grass and the paving; measured on the lake by tools/make_scene_art.py (in git: da54eb3^)), the next layer, in the water's
   // box. So the light is only on the water, never on the banks. The lake now runs from edge to edge.
+  // (Since 2026-12-08 there is no far bank: the lake meets the sky at a level horizon, stage y 627, 4 px
+  // under the top of this box, and the shore's strip is clear above it: tools/clear_background.py.)
   const WATER = () => IM().bgShore || { x: 610, y: 643, w: 1310, h: 106 }; // stage px (the shore's box; the old open water without it)
   const RIPPLES = [
     // sheet, streaks in 1310 px of water (more on wider water), seed (the same streaks every time)
@@ -224,8 +233,8 @@
   // few times and glides, at its own pace, and each flock rises and falls a little as it goes. A flight
   // is a CSS animation with a long wait after it (styles.css, .bird-flock), so the birds rest with the
   // rest of the scene while it is blurred, and stay away with Reduced motion and in light mode. They fly
-  // behind the branch and the tree (and Zippy), in front of the clouds and the hills. (Until 2026-11-26
-  // they slipped behind the corner of leaves of a tree at the right edge.)
+  // behind the branch and the tree (and Zippy), in front of the cloud (until 2026-12-08, the clouds and
+  // the hills). (Until 2026-11-26 they slipped behind the corner of leaves of a tree at the right edge.)
   const FLOCKS = [
     // flock, its birds: x, y from the leader, size, seconds to flap and glide, delay
     ["f1", [[0, 0, 1, 2.4, 0.3], [34, -13, 0.88, 2.7, 1.2], [62, 10, 0.8, 2.2, 0.7]]],

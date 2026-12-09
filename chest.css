@@ -1,0 +1,221 @@
+/* ------------------------------------------------------------------ Q8, the locked treasure chest (js/chest.js)
+   A word problem in the treasure room (storyboard "The Discovery … Unlock the Treasure", 2026-12-08), made of
+   Q6's pieces: its root is .q6 too, so Zippy, his thought, the tag, the rooms of working and the lights keep
+   Q6's look (p2.css). Its own: the chest and its padlock, the little scrolls on the lid, the two clue scrolls
+   (their names, their words, the light behind them and the veil over them), the arrows down to the
+   fractions, the light behind the open chest and the 7 that flies into the padlock. Placed in stage px by
+   js/chest.js; it moves by transform and opacity only. Highlights are light (colour and a glow round the
+   letters, or a soft light behind a scroll), never a ring or a box. */
+
+.q8-chest,
+.q8-lock,
+.q8-mini {
+  filter: drop-shadow(0 10px 8px rgba(10, 4, 18, 0.45));
+}
+/* the chest: its shut picture sets its size; the open one lies over it, on the same canvas, so the lid opens
+   where the chest stands; it lands with a squash at its foot */
+.q8-chest {
+  isolation: isolate; /* (the light behind it stays behind its pictures) */
+  transform-origin: 50% 97%;
+}
+.q8-chest > .q8-shut {
+  transform-origin: 50% 97%;
+}
+.q8-chest > .q8-open {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* the light behind the open chest: soft golden rays from the treasure, turning slowly (still with reduced
+   motion) */
+.q8-chest > .q8-rays {
+  position: absolute;
+  z-index: -1;
+  left: -30%;
+  top: -42%;
+  width: 160%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 236, 150, 0.9) 0deg 9deg, rgba(255, 236, 150, 0) 9deg 22.5deg);
+  -webkit-mask: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+  pointer-events: none;
+}
+.q8-rays.q8-spin {
+  animation: q8Spin 40s linear infinite;
+}
+@keyframes q8Spin {
+  to {
+    rotate: 360deg;
+  }
+}
+/* the padlock shakes and drops round the top of its shackle, where it hangs on the latch */
+.q8-lock {
+  transform-origin: 50% 6%;
+}
+
+/* a clue (2 on): the wide scroll, its name on a pill at its top, its words on the paper between the rods */
+.q8-card {
+  isolation: isolate;
+  color: #3b2414;
+}
+.q8-card > img {
+  filter: drop-shadow(0 12px 12px rgba(10, 4, 18, 0.4));
+}
+/* (its light, .q6-glow: behind it, round its edge, in the scroll's own shape, a pale warm light that shows
+   on the golden wall (Q6's round glow hid behind the wide scroll, and was gold on gold); the paper itself is
+   never tinted. Only its opacity changes: the blur stays.) */
+.q8-card > .q8-card-glow {
+  inset: -7% -4.5%;
+  border-radius: 0;
+  background: none;
+  filter: blur(20px);
+}
+.q8-card > .q8-card-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff7cf;
+  -webkit-mask: url(assets/chest/scroll-wide.webp) center / 100% 100% no-repeat;
+  mask: url(assets/chest/scroll-wide.webp) center / 100% 100% no-repeat;
+}
+.q8-card-name {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  translate: -50% 0;
+  height: 80px;
+  padding: 8px 46px 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 40px;
+  border: 5px solid rgba(0, 0, 0, 0.25);
+  font: 800 50px/1 var(--font);
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+.q8-card-0 .q8-card-name {
+  background: linear-gradient(#d4569f, #8e2266);
+}
+.q8-card-1 .q8-card-name {
+  background: linear-gradient(#4f86f0, #2449b8);
+}
+.q8-words {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 27%;
+  bottom: 11%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.q8-txt {
+  text-align: center;
+  text-wrap: balance;
+  font: 700 54px/1.2 var(--font);
+}
+/* the half of a clue being written as maths (5A, 5B): its words in a warm orange light, as Q6's charges */
+.q8-ph {
+  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+.q8-ph.q8-lit {
+  color: #d9750a;
+  text-shadow: 0 0 12px rgba(255, 200, 60, 0.95), 0 0 28px rgba(255, 180, 40, 0.7);
+}
+/* a clue faded back while the other one is worked out (5A, 5B): a dusky veil in the scroll's own shape, so
+   it recedes but stays solid (the room never shows through it); it comes easing out, and goes easing in */
+.q8-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(40, 30, 58, 0.6);
+  -webkit-mask: url(assets/chest/scroll-wide.webp) center / 100% 100% no-repeat;
+  mask: url(assets/chest/scroll-wide.webp) center / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 0.4s ease-in;
+  pointer-events: none;
+}
+.q8-veil.q6-on {
+  opacity: 1;
+  transition: opacity 0.4s ease-out;
+}
+
+/* the arrow from a clue down to its fraction (5A, 5B), gold as the tiles */
+.q8-arrow {
+  width: 70px;
+  height: 78px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 78'%3E%3Cpath d='M22 4 H48 V40 H64 L35 74 L6 40 H22 Z' fill='%23ffc23d' stroke='%237a4d00' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 4px 4px rgba(10, 4, 18, 0.4));
+}
+
+/* "Secret number = x" (4): Q6's lilac tag, with the padlock */
+.q8-tag img {
+  width: 1.05em;
+}
+
+/* Zippy's thought (3): Clue 1 = Clue 2, each a little scroll with its name across it. A fifth bigger than
+   Q6's, round its first puff (by his head), so it fills the room under the clues */
+.q8-think {
+  scale: 1.2;
+  transform-origin: 17px 227px;
+}
+.q8-tiny {
+  position: relative;
+  display: block;
+  width: 140px;
+}
+.q8 .q6-cloud .q8-tiny img {
+  width: 100%;
+}
+/* (its ? inside the cloud, by Clue 2's corner) */
+.q8 .q6-cloud .q6-qm {
+  right: 40px;
+  top: 24px;
+}
+.q8-tiny > b {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 6px 10px 3px;
+  border-radius: 14px;
+  font: 800 28px/1 var(--font);
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+.q8-tiny-0 > b {
+  background: linear-gradient(#d4569f, #8e2266);
+}
+.q8-tiny-1 > b {
+  background: linear-gradient(#4f86f0, #2449b8);
+}
+
+/* the tiles of a Choose box of fractions (4: the three equations; 5A, 5B: a clue as a fraction): taller
+   than Part 1's, their fractions bigger, so x − 1 over 3 and x − 1 over 5 are easily read and told apart */
+#stage:has(> #overlay > .q8) .p2-tiles:has(.frac) .nt-slot {
+  height: 150px;
+}
+#stage:has(> #overlay > .q8) .p2-tiles:has(.frac) .nt-tile .frac {
+  font-size: 0.76em;
+}
+
+/* the 7 flying from x = 7 into the padlock (7) */
+.q8-fly {
+  translate: -50% -50%;
+  font-family: var(--font);
+  font-weight: 800;
+  line-height: 1;
+  color: #ffd84d;
+  text-shadow: 0 0 3px #3b2414, 0 0 3px #3b2414, 0 4px 0 #3b2414, 0 0 22px rgba(255, 200, 60, 0.9);
+  white-space: nowrap;
+}
+
+html.reduced-motion :is(.q8-veil, .q8-ph) {
+  transition: none;
+}
+html.reduced-motion .q8-rays.q8-spin {
+  animation: none;
+}
