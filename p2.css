@@ -3,18 +3,21 @@
  * the balances in js/flow.js). Everything else is in styles.css. Motion is transform and opacity only.
  */
 
-/* ------------------------------------------------------------------ Balance 3: the equation above the balance */
-.p2-strip {
-  position: absolute;
-  left: 1085px; /* the balance's middle (CQ.L.BX) */
-  top: 222px;
-  translate: -50% -50%;
-  font: 800 78px/1.1 var(--font);
-  color: var(--scene-ink);
-  text-shadow: var(--scene-line);
+/* ------------------------------------------------------------------ the check's answer (x = 4)
+   It starts at the left, as the check's LHS and RHS over it do (review of 2026-12-10: "Correct the alignment",
+   the x = 4 stood centred on its = under them): one piece, as wide as the equation's columns (--tw: js/ui.js,
+   eqBoard.set, opts.lead), its letters from the left; still big and green, with its glow (styles.css,
+   .eb-row.final). */
+body.solving .eb-row.final.lead {
+  display: block;
+  left: 0;
+  width: var(--tw, auto);
+  padding: 0.02em 0 0;
+  text-align: left;
   white-space: nowrap;
-  z-index: 6;
-  pointer-events: none;
+}
+body.solving .eb-probe .eb-row.lead {
+  width: max-content;
 }
 
 /* ------------------------------------------------------------------ a label built with the voice (Balance 1)
@@ -119,9 +122,9 @@
   display: inline-block;
 }
 
-/* ------------------------------------------------------------------ just equations: behind the board
-   No balance: it fades out as the board's dark comes in (leaving: ease-in) and stays gone while the board
-   is handed from one equation to the next (js/part2.js, newBoard; js/flow.js, resetScene), and the jungle
+/* ------------------------------------------------------------------ the word problems: behind them
+   No balance: it fades out as a word problem's scene comes in (leaving: ease-in) and stays gone while one
+   word problem hands its screen to the next (js/carts.js, handOn; js/flow.js, resetScene), and the jungle
    left behind is faded further back than behind Part 1's activities, so only the equations stand out
    (asked 2026-12-04: "remove the balance from behind and fade the background and show equations"; the
    balance stood blurred right behind the working, its pans and coins showing through the rows). */
@@ -132,11 +135,9 @@
 /* (darker since the review of 2026-12-04, "Background is distracting": the tree and the sleeping Grumble
    still showed through round the equation; now the jungle is only a faint glow at the edges, and Grumble
    fades out with the balance) */
-.p2-eq-act > .nb-dim:not(.light),
 .q6 > .nb-dim:not(.light) {
   background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.95) 0%, rgba(5, 16, 24, 0.92) 62%, rgba(5, 16, 24, 0.86) 100%);
 }
-html.lite .p2-eq-act > .nb-dim:not(.light),
 html.lite .q6 > .nb-dim:not(.light) {
   background: radial-gradient(ellipse 64% 60% at 52% 52%, rgba(5, 16, 24, 0.96) 0%, rgba(5, 16, 24, 0.94) 62%, rgba(5, 16, 24, 0.9) 100%);
 }
@@ -145,51 +146,8 @@ html.lite .q6 > .nb-dim:not(.light) {
   transition: filter 0.5s ease, transform 0.5s ease, z-index 0s 0.9s, opacity 0.5s ease-in;
 }
 
-/* ------------------------------------------------------------------ just equations: the board
-   It has no panel (the working stands straight on the dimmed scene), so it takes the screen's width: x 100
-   to 1820, under the question bar, over the Next button (asked 2026-12-01: "the negative space no need.
-   Please utilize the negative space"; it was Part 1's practice board, x 268 to 1652, its working drawn at
-   most 118 px, an equation and its x small in the middle of it and a long working a thin strip). */
-.pr-board.p2-board {
-  left: 60px;
-  top: 140px;
-  width: 1800px;
-  height: 916px;
-}
-.p2-board .p2-main {
-  position: absolute;
-  inset: 24px 32px 104px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 34px;
-}
-.p2-work {
-  font-size: 80px; /* (js/part2.js sizes it to fit the rows) */
-}
-/* A long working in two columns side by side (js/part2.js, arrange): the rows go on at the top of the
-   right one; each column's = under one another (its own three tracks), a faint line in the gap between
-   them (track 4). */
-.p2-work.p2-two {
-  grid-template-columns: auto auto auto 1em auto auto auto;
-}
-.p2-rule {
-  grid-column: 4;
-  justify-self: center;
-  align-self: stretch;
-  width: 4px;
-  border-radius: 2px;
-  background: rgba(255, 250, 240, 0.32);
-  box-shadow: 0 0 0 2px rgba(3, 14, 20, 0.25);
-}
-/* the strip kept free under the rows for the tiles while a Choose box is open or a mark waits to be
-   dragged in (js/part2.js, ROOM: this and the column's gap over it; the tiles go on under it, into the
-   board's foot) */
-.p2-room {
-  flex: none;
-  height: 30px;
-}
+/* ------------------------------------------------------------------ the word problems' working
+   Part 1's practice rows (.pr-row) in a word problem's own rooms (js/carts.js and the others). */
 /* a blank in a row, before its Choose box takes its place: the box's own width, so the row is measured
    as wide as it will be */
 .p2-slot {
@@ -206,8 +164,7 @@ html.lite .q6 > .nb-dim:not(.light) {
 .pr-row.p2-done > * {
   opacity: 1;
 }
-.pr-row.p2-eq > *,
-.pr-row.p2-check > * {
+.pr-row.p2-eq > * {
   color: #fffaf0;
   opacity: 1;
 }
@@ -218,14 +175,6 @@ html.lite .q6 > .nb-dim:not(.light) {
 .pr-row.final.p2-eq > * {
   color: var(--scene-ok);
   opacity: 1;
-}
-.p2-note {
-  font: 800 44px/1.2 var(--font);
-  color: #fffaf0;
-  text-align: center;
-}
-.p2-note:empty {
-  display: none;
 }
 
 /* ------------------------------------------------------------------ the jungle a little less bright
@@ -263,11 +212,12 @@ html.lite .q6 > .nb-dim:not(.light) {
   background: rgba(255, 120, 184, 0.2);
 }
 
-/* ------------------------------------------------------------------ crowns and coins to drag off a pan
-   (js/flow.js, dragOff: "Remove one crown from the left side.", review of 2026-12-04) */
+/* ------------------------------------------------------------------ crowns and coins to tap off a pan
+   (js/flow.js, tapOff: "Tap a crown on the left-hand side to remove it.", review of 2026-12-10; a drag
+   still works) */
 .pan-item.p2-drag {
   pointer-events: auto;
-  cursor: grab;
+  cursor: pointer;
   touch-action: none;
 }
 .pan-item.p2-drag.dragging {
@@ -282,8 +232,8 @@ html.lite .q6 > .nb-dim:not(.light) {
 html.vo-on .pan-item.p2-drag {
   cursor: default;
 }
-/* What the line asks the child to take off pulses, from the words that name them ("Remove one crown…",
-   "Drag the two coins…") until they are off (asked 2026-12-04: "the coin and crown should highlight
+/* What the line asks the child to take off pulses, from the words that name them ("Tap a crown…",
+   "Tap 2 coins…") until they are off (asked 2026-12-04: "the coin and crown should highlight
    properly, with pulse effect, so they can understand what should be removed"; until then a soft glow
    like any lit crown's). Again and again they swell a little and shine brighter, then settle, in a
    white-gold light (light only: no ring or box). They grow up from where they stand on the pan, in front
@@ -311,10 +261,11 @@ html.reduced-motion .pan-item.p2-take {
 }
 
 /* ------------------------------------------------------------------ only the 4-unit bar can be given
-   (review of 2026-12-04: "Fade out the gold bars labelled 3 and 5. Highlight the gold bar labelled 4") */
+   (review of 2026-12-04: "Fade out the gold bars labelled 3 and 5. Highlight the gold bar labelled 4"; at
+   0.6 since the review of 2026-12-10, "Too much faded": they were at 0.3, hard to read) */
 .bar-slot.p2-faded,
 .pedestal.p2-faded {
-  opacity: 0.3 !important;
+  opacity: 0.6 !important;
   transition: opacity 0.5s ease-in !important;
   pointer-events: none !important;
 }
@@ -351,62 +302,6 @@ body.solving.eb-scene .eq-board {
 /* (the widest answer in a blank's slot, unseen: the row is measured with it) */
 .p2-slot .p2-wide {
   visibility: hidden;
-}
-
-/* ------------------------------------------------------------------ the same done to both sides, dragged in
-   (js/part2.js, dropBoth; review of 2026-12-04, "Drop in left side… Right side"): a step's two marks (− 2x,
-   ÷ 3) wait as empty dashed places, their room kept so nothing moves as they come; the one the tile goes to
-   now glows gold and breathes, and lights up while the tile is held over it. */
-.both.p2-hold {
-  position: relative;
-  visibility: hidden;
-}
-.both.p2-hold::before,
-.both.p2-hold::after {
-  content: "";
-  position: absolute;
-  inset: -0.04em -0.05em;
-  visibility: visible;
-  border-radius: 0.16em;
-  pointer-events: none;
-}
-.both.p2-hold::before {
-  border: 0.045em dashed rgba(255, 250, 240, 0.45);
-}
-.both.p2-hold.p2-target::before {
-  border-color: var(--focus);
-}
-/* the glow round the place to drop into: only its opacity breathes */
-.both.p2-hold::after {
-  opacity: 0;
-  background: rgba(255, 216, 77, 0.14);
-  box-shadow: 0 0 0.16em rgba(255, 216, 77, 0.75), inset 0 0 0.12em rgba(255, 216, 77, 0.5);
-}
-.both.p2-hold.p2-target::after {
-  animation: p2DropBreathe 1.1s ease-in-out infinite alternate;
-}
-.both.p2-hold.p2-hover::after {
-  animation: none;
-  opacity: 1;
-  background: rgba(255, 216, 77, 0.3);
-}
-@keyframes p2DropBreathe {
-  from {
-    opacity: 0.35;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .both.p2-hold.p2-target::after {
-    animation: none;
-    opacity: 0.8;
-  }
-}
-/* the step's golden tile, to drag */
-.p2-ops .nt-tile {
-  cursor: grab;
 }
 
 /* ------------------------------------------------------------------ the cancelling, struck through
@@ -451,7 +346,9 @@ html.ff *::after {
    side."), the other one, its plate, ropes and all on it, fades back, and comes back as the line is done
    (asked 2026-12-08: "when talking about another side then fade another side"; CQ.balance.onlySide).
    Only its opacity moves: out with ease-in, back with ease-out. The words under a pan stay as they are
-   (text is never dimmed). */
+   (text is never dimmed), but for Balance 1's 3x + 2, which fades with its pan while the line is about the
+   other one (review of 2026-12-10: "Fade the left side", the pan and its words ringed together; js/flow.js,
+   runB1). */
 .bal-side {
   transition: opacity 0.4s ease-out;
 }
@@ -1016,8 +913,7 @@ html.reduced-motion .q6-ember {
 :where(.q6:not(.q6-dark)) .pr-row.p2-now > * {
   color: var(--calm-now);
 }
-:where(.q6:not(.q6-dark)) .pr-row.p2-eq > *,
-:where(.q6:not(.q6-dark)) .pr-row.p2-check > * {
+:where(.q6:not(.q6-dark)) .pr-row.p2-eq > * {
   color: var(--calm-ink);
 }
 :where(.q6:not(.q6-dark)) .pr-row.final > * {

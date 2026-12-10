@@ -1,9 +1,8 @@
 /*
  * Zippy's Crown Quest: the shared pieces of the boards, and the finale.
  * CQ.ASIDE, the side view of the balance (the balance at the left, the working at the right: js/ui.js,
- * CQ.eqBoard); CQ.writeIn, a row written in letter by letter (the balances' working and the equations'
- * board, js/part2.js), and CQ.writeAlong, a row written as the voice reads it out; and the finale (Zippy
- * dancing).
+ * CQ.eqBoard); CQ.writeIn, a row written in letter by letter (the balances' working and the word problems'),
+ * and CQ.writeAlong, a row written as the voice reads it out; and the finale (Zippy dancing).
  */
 (function () {
   "use strict";
@@ -398,14 +397,14 @@
     if (strip.decode) await CQ.run.when(strip.decode().catch(() => {}));
 
     // The scene is only the jungle from the start (the balance, Grumble, the bars and the hanging
-    // Zippy are gone: js/flow.js, resetScene). Handed the last equation's board (the child tapped Next on it),
-    // its dark lifts as a burst of sparkles comes where he will stand...
+    // Zippy are gone: js/flow.js, resetScene). Handed the last word problem's screen (the child tapped Next
+    // on it), its dark lifts as a burst of sparkles comes where he will stand...
     const board = CQ.ui.overlay.querySelector(".activity.handover");
     CQ.audio.music("finale");
     CQ.audio.play("bar.merge");
     if (board) {
       CQ.soft.set("activity", false); // the jungle sharp again as the dark lifts
-      CQ.world.root.classList.remove("eq-only"); // (the equations' screen ends: p2.css)
+      CQ.world.root.classList.remove("eq-only"); // (the word problems' screen ends: p2.css)
       CQ.anim(board, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: CQ.EASE.in, essential: true }).then(() => board.remove());
     }
     CQ.fx.sparkle(front, DANCE.x, DANCE.y + DANCE.body, 18, 240);

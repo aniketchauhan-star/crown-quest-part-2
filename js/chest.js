@@ -405,11 +405,11 @@
     if (handed) handed.classList.remove("handover");
     const S = build(Q);
     const rooms = S.rooms;
-    // (the question bar's wider room, as on the equations' board: no Zippy on his vine at the top left)
+    // (the question bar's wider room: no Zippy on his vine at the top left)
     CQ.soft.set("activity", [], 0);
     CQ.zippy.setVisible(false);
-    // behind the room the jungle, blurred, with no balance, Grumble or bars, as behind the equations' board:
-    // under the dark when the room goes from behind the equation (6: js/carts.js, darkBehind)
+    // behind the room the jungle, blurred, with no balance, Grumble or bars (p2.css, #world.eq-only): under
+    // the dark when the room goes from behind the equation (6: js/carts.js, darkBehind)
     CQ.world.root.classList.add("eq-only");
     R().onCancel(() => S.band && S.band.remove()); // (a jump to another screen)
     if (handed) K.fadeOut(handed, 500).then(() => handed.remove());
@@ -568,7 +568,7 @@
     }
 
     // ---- 6. Solve for x: the clues, the tag and the room go, leaving the dark fade (the
-    // equation by itself, as Q1 to Q7), and the equation glides up and grows; Zippy beside it as "Let's solve
+    // equation by itself, as in Q6 and Q7), and the equation glides up and grows; Zippy beside it as "Let's solve
     // it together." begins; then it is solved together, a row at a time, each row with a blank a Choose box
     await newStep();
     const W = rooms.C;

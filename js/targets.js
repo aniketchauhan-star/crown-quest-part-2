@@ -231,7 +231,7 @@
     if (handed) handed.classList.remove("handover");
     const S = build(Q);
     const rooms = S.rooms;
-    // (the question bar's wider room, as on the equations' board: no Zippy on his vine at the top left)
+    // (the question bar's wider room: no Zippy on his vine at the top left)
     CQ.soft.set("activity", [], 0);
     CQ.zippy.setVisible(false);
     // behind the castle the jungle, blurred, with no balance, Grumble or bars, as behind the equations'
@@ -389,7 +389,7 @@
       }
     }
 
-    // ---- 7. Find x: the cards go and the castle fades (the equation by itself, as Q1 to Q5), the equation
+    // ---- 7. Find x: the cards go and the castle fades (the equation by itself, as in Q6), the equation
     // glides up and grows; x lit on "value of x"; the line said, a Choose box of x, a first try
     await newStep();
     let solved = false;

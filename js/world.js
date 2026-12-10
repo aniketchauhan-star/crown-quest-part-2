@@ -796,7 +796,9 @@
   // 7 ha ha! (the crown hops), 8 oops (pushing it back up)). Where it sits on his head, from the tip of
   // his tail (sheet pixels), for its sparkle:
   const CROWN_HEAD = { x: 21, y: 152 };
-  const CROWN_POSE = { crownLift: 1, crownOn: 2, wow: 3, proud: 4 };
+  // (joy: ha ha!, the crown hopping, as the crown goes on: review of 2026-12-10, "As he collects show him
+  // happy"; it was ooh!, cross-eyed at it, then royal)
+  const CROWN_POSE = { crownLift: 1, crownOn: 2, joy: 7 };
   // In frame 1 he hugs the crown to his cheek, and he holds the crown he has just won like that until he
   // puts it on. Its centre, width and tilt (degrees, clockwise) in the cut frame's pixels: the crown he
   // grabs from the pan flies there. (Measured by the crown's gold and the line of its three gems.)

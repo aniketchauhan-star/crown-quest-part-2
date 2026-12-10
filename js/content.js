@@ -1,5 +1,5 @@
 /*
- * Zippy's Crown Quest: the game's data (its balances, equations and sounds) and which words each part of
+ * Zippy's Crown Quest: the game's data (its balances, word problems and sounds) and which words each part of
  * it shows, by key. The words themselves are in locales/locales.json, English only, under "en" (?lan= in
  * the address picks a language: js/i18n.js): T("key") reads one, CQ.T("key", { v }) a line (js/engine.js).
  * Teachers can edit any word there, or any level number here, without touching the game logic. After
@@ -35,7 +35,9 @@ window.CONTENT = {
   // The narrator's lines (shown in the caption bar and spoken) are in locales/locales.json, by key: CQ.say("b1L5")
   // shows and says one, CQ.T("b1L5") reads it (js/engine.js). Part 2 ("The Balanced Treasure"), in the order of
   // the storyboard (Zippy_Crown_Quest_II, 2026-11-30): the intro, three balances (each solved on the balance,
-  // then checked, then swapped), then five equations with no balance. {v} = the bar's units. Notes on them:
+  // then checked, then swapped), then four word problems (Q6–Q9, below; review of 2026-12-10: "Add the word
+  // problems instead of simple equations": the five equations with no balance, Q1–Q5, were taken out). {v} =
+  // the bar's units. Notes on them:
   //   intro1–intro4: the storyboard's five opening screens (review of 2026-12-04, "Show start like this with
   //     these 5 screens"): Zippy peeks out from behind the tree and spots the treasure; the light on Grumble
   //     asleep beside the balance; on the level balance; Zippy takes a closer look and is surprised. The
@@ -44,21 +46,18 @@ window.CONTENT = {
   //   b1…: Balance 1, 3x + 2 = x + 10 (the review of 2026-12-04: "Each crown has mass x." taken out, "Both
   //     sides have equal mass." and "So, we write…" made one line, the crowns and coins taken off by the
   //     child). levelAgain, findLhs, findRhs, bothEqual, stillLevel, sol4: shared by the balances (the beam
-  //     level again once the same is off both pans, and the check).
-  //   b2…: Balance 2, 4x + 3 = 2x + 11. b3…: Balance 3, 3x + 2 = x + 12, the child tries a bar and checks it,
-  //     as in Part 1 (review of 2026-12-04: "The verification should not be automated"): each side worked
-  //     out, the crowns made coins, then level (the swap) or tipped (another value).
-  //   qIntro, q1…q5: the equations with no balance (slides 60–126; each equation's steps are in `equations`,
-  //     below). q1L2 is the storyboard's "Now, what can we subtract 3 from both sides?", its typo mended. Q1
-  //     has no closing line (the screen "Both sides equal 13. We've found the right value!" was taken out,
-  //     review of 2026-12-04); the storyboard has none for Q3 either: q3Done is written like the others.
-  //   qSteps, eqLeft, eqRight: the child does a step to both sides by dragging it in, the left side first, as
-  //     the balances' crowns and coins are dragged off the left pan, then the right one (review of
-  //     2026-12-04: "Drop in left side… Right side… Before we had add and now in this also add"); said on an
-  //     equation's first such step (qSteps: on the screen "Drag to both sides", where no x is chosen first).
+  //     level again once the same is off both pans, and the check). The review of 2026-12-10 gave the
+  //     taking off its words: what comes off each side first (b1L11, b1L12, b2L2), then "Tap …" for each
+  //     side (the child taps them off; "Drag … off the … pan" until then); b1L13, "2 crowns balance 8
+  //     coins.", is new, and Balance 1's crown is won with no line ("Text not required").
+  //   b2…: Balance 2, 4x + 3 = 2x + 11 ("2 crowns balance 8 units." and "But what is the mass of 1 crown?"
+  //     taken out: review of 2026-12-10). b3…: Balance 3, 3x + 2 = x + 12, the child tries a bar and checks
+  //     it, as in Part 1 (review of 2026-12-04: "The verification should not be automated"): b3Check, then
+  //     each side worked out, the crowns made coins, then level (the swap) or tipped (another value).
+  //   qIntro: from the balances to the word problems, over the balance as Q6 begins (js/carts.js).
   //   fin1: the finale, heard while Zippy dances (slide 127).
-  //   Numbers show in digits ("subtract 6", "2 coins": QA of 2026-12-08); the studio's script spells them
-  //   out for the voice.
+  //   Numbers show in digits ("subtract 6", "2 coins": QA of 2026-12-08, so "1 crown" and "2 crowns…" in the
+  //   lines of 2026-12-10 too); the studio's script spells them out for the voice.
 
   // Grumble's noises (comic text) and his one sleepy line.
   grumble: {
@@ -88,12 +87,9 @@ window.CONTENT = {
     // out of it; chooseLabel is what screen readers call it). (The pans' "Left side" and "Right side" names
     // and the "1 unit" tag were taken out: review of 2026-12-04.)
     chooseLabel: T("uiChooseLabel"),
-    // read by screen readers: a crown or coins waiting to be dragged off their pan (Enter takes them off)
-    dragCrown: T("uiDragCrown"),
-    dragCrowns: T("uiDragCrowns"),
-    dragCoins: T("uiDragCoins"),
-    // a step done to both sides, a golden tile to drag into the side that glows ({v}: the step, − 2x)
-    dragMark: T("uiDragMark"),
+    // read by screen readers: a crown or a coin waiting to be tapped off its pan (Enter takes it off)
+    tapCrown: T("uiTapCrown"),
+    tapCoin: T("uiTapCoin"),
     // read by screen readers only (not shown): the question bar's hear-it-again button, the gold bars ({v} = the
     // bar's number) and a Choose box's row of answers
     hearAgain: T("uiHearAgain"),
@@ -112,17 +108,10 @@ window.CONTENT = {
     { id: "B1", n: "1", title: T("screenB1") },
     { id: "B2", n: "2", title: T("screenB2") },
     { id: "B3", n: "3", title: T("screenB3") },
-    { id: "Q1", n: "4", title: T("screenQ1") },
-    // (only in this list: the story passes it by; js/flow.js, SHOW_ONLY)
-    { id: "Q1D", n: "↔", title: T("screenQ1D") },
-    { id: "Q2", n: "5", title: T("screenQ2") },
-    { id: "Q3", n: "6", title: T("screenQ3") },
-    { id: "Q4", n: "7", title: T("screenQ4") },
-    { id: "Q5", n: "8", title: T("screenQ5") },
-    { id: "Q6", n: "9", title: T("screenQ6") },
-    { id: "Q7", n: "10", title: T("screenQ7") },
-    { id: "Q8", n: "11", title: T("screenQ8") },
-    { id: "Q9", n: "12", title: T("screenQ9") },
+    { id: "Q6", n: "4", title: T("screenQ6") },
+    { id: "Q7", n: "5", title: T("screenQ7") },
+    { id: "Q8", n: "6", title: T("screenQ8") },
+    { id: "Q9", n: "7", title: T("screenQ9") },
     { id: "finale", n: "♛", title: T("screenFinale") },
   ],
 
@@ -131,9 +120,6 @@ window.CONTENT = {
     { id: "intro", title: T("chapterIntro"), sub: T("chapterIntroSub") },
     { id: "B1", title: T("chapterB1"), sub: T("chapterB1Sub") },
     { id: "B3", title: T("chapterB3"), sub: T("chapterB3Sub") },
-    { id: "Q1", title: T("chapterQ1"), sub: T("chapterQ1Sub") },
-    { id: "Q2", title: T("chapterQ2"), sub: T("chapterQ2Sub") },
-    { id: "Q4", title: T("chapterQ4"), sub: T("chapterQ4Sub") },
     { id: "Q6", title: T("chapterQ6"), sub: T("chapterQ6Sub") },
     { id: "Q7", title: T("chapterQ7"), sub: T("chapterQ7Sub") },
     { id: "Q8", title: T("chapterQ8"), sub: T("chapterQ8Sub") },
@@ -157,76 +143,87 @@ window.CONTENT = {
    *   in }]: on = the words, what = "x", "xterm" (3x, lit as one term), "=", a number…; in: "eq" for the
    *   equation's row, otherwise the newest row; js/engine.js, CQ.lit). beamOn: the level beam lights up on
    *   those words ("The balance is level again!").
-   *   drag: { side, crowns, coins } the child drags that many crowns or coins off that pan once the line is
-   *   said (the review of 2026-12-04: "User removes one crown. The balance tilts…"; a group of coins goes in
-   *   one drag). The left pan's first: the balance tips and the step's row is written, the − x on its left
-   *   side only; then the right pan's: its − x comes on the row's right side and the balance is level again.
+   *   take: { side, crowns, coins } the child takes that many crowns or coins off that pan once the line is
+   *   said, a tap each (the review of 2026-12-04: "User removes one crown. The balance tilts…"; of
+   *   2026-12-10: "Tap a crown on the left-hand side to remove it.", "Tap 2 coins on the left-hand side.").
+   *   The left pan's first: the balance tips and the step's row is written, its left side only, with its
+   *   − x; then the right pan's: the row's = and right side are written in, its − x too, as the balance is
+   *   level again (review of 2026-12-10: "Till we remove from the right side do not show = 11").
    *   takeOn: the words naming them, on which they start to glow and pulse until they are off.
-   *   about: the pan a line is about ("left", "right"; a drag step's is its drag's side), and aboutOn its words
-   *   ("left side", "right pan"): from them the other pan fades back until the step is done (asked
-   *   2026-12-08: "when talking about another side then fade another side"; CQ.balance.onlySide).
+   *   about: the pan a line is about ("left", "right"; a take step's is its take's side), and aboutOn its words
+   *   ("left-hand side"): from them the other pan fades back until the step is done (asked 2026-12-08: "when
+   *   talking about another side then fade another side"; CQ.balance.onlySide).
    *   A cue (…On) is an exact piece of the line's words.
    * check = x put back in (the review of 2026-12-04), each line its own screen: say (Balance 1, 2: the
-   * balance as it began comes back, and the equation), then "Find the value of the left-hand side." with the
-   * left pan lit and lhs written, its blank a Choose box; the same for the right-hand side; lhsIs, rhsIs:
-   * "The left-hand side is 14." with that row lit; "Both sides are equal!" both lit, every crown made coins
-   * at once ({v} of them); "The balance is still level." the beam lit; sol: "So, x = 4 is the solution!",
-   * x = 4 written and lit. options: for each value a bar can have, the Choose lists of the two blanks (in
-   * the order shown; the right answer is worked out from the row). Balance 3: the child's bar, whichever it
-   * is (equal / tipped: what is said once the crowns are coins; the balance tips on "tipped").
+   * balance as it began comes back, and the equation; Balance 3: the working opens beside the balance with the
+   * equation), then "Find the value of the left-hand side." with the left pan lit and lhs written, its blank
+   * a Choose box (the multiplying in brackets, (3 × 4) + 2: review of 2026-12-10, "Add brackets in the
+   * calculation like this"); the same for the right-hand side; lhsIs, rhsIs: "The left-hand side is 14."
+   * with that row lit; "Both sides are equal!" both lit, every crown made coins at once ({v} of them); "The
+   * balance is still level." the beam lit; sol: "So, x = 4 is the solution!", x = 4 written and lit, at the
+   * left like the rows over it. options: for each value a bar can have, the Choose lists of the two blanks
+   * (in the order shown; the right answer is worked out from the row). Balance 3: the child's bar, whichever
+   * it is (equal / tipped: what is said once the crowns are coins; the balance tips on "tipped").
    * give = the line asking for the 4-unit bar (the other two fade, only it can be given: review of
    * 2026-12-04), and Zippy swaps it for a crown by himself, as in Part 1. won = the line as he collects the
-   * crown: levelOn / crownOn = its words on which the balance chimes level, and on which he puts it on.
-   * Balance 3: intro, eqOn (its equation written over the balance as the line names the crown).
+   * crown: levelOn / crownOn = its words on which the balance chimes level, and on which he puts it on (none:
+   * he collects it with no line, Balance 1; review of 2026-12-10, "Text not required. As he collects show
+   * him happy").
+   * Balance 3: intro, introOn (its words naming the crown: the balance in view, the rest calm), barsOn (the
+   * gold bars come onto their stands). Its equation is not written over the balance (review of 2026-12-10:
+   * "Remove equation"); it comes with the check.
    */
   levels: {
     B1: {
       n: 1, crown: 4, itemScale: 0.8, bars: [3, 4, 5], eq: "3x + 2 = x + 10",
       pans: { left: { crowns: 3, coins: 2 }, right: { crowns: 1, coins: 10 } },
       solve: [
-        { say: "b1L10", glow: { crowns: [1, 1] }, glowOn: "crowns", lit: [{ on: "crowns", what: "x", in: "eq" }] },
-        { say: "b1L11", drag: { side: "left", crowns: 1 }, takeOn: "1 crown", aboutOn: "left side", row: "3x + 2 {{− x}} = x + 10 {{− x}}" },
-        { say: "b1L11r", drag: { side: "right", crowns: 1 }, takeOn: "1 crown", aboutOn: "right side" },
+        // (3x lit whole, its 3 with its x: review of 2026-12-10, "Highlight 3 as well")
+        { say: "b1L10", glow: { crowns: [1, 1] }, glowOn: "crowns", lit: [{ on: "crowns", what: "xterm", in: "eq" }] },
+        { say: "b1L11", glow: { crowns: [1, 1] }, glowOn: "1 crown" },
+        { say: "b1L11l", take: { side: "left", crowns: 1 }, takeOn: "a crown", aboutOn: "left-hand side", row: "3x + 2 {{− x}} = x + 10 {{− x}}" },
+        { say: "b1L11r", take: { side: "right", crowns: 1 }, takeOn: "a crown", aboutOn: "right-hand side" },
         { say: "levelAgain", beamOn: "level again" },
         { ask: "□ + 2 = 10", options: ["4x", "2x"], answer: "2x" },
-        { say: "b1L12", glow: { coins: [2, 0] }, glowOn: "2 coins", about: "left", aboutOn: "left side", lit: [{ on: "2 coins", what: "2" }] },
-        { say: "b1L12l", drag: { side: "left", coins: 2 }, takeOn: "2 coins", aboutOn: "left pan", row: "2x + 2 {{− 2}} = 10 {{− 2}}" },
-        { say: "b1L12r", drag: { side: "right", coins: 2 }, takeOn: "2 coins", aboutOn: "right pan" },
+        { say: "b1L12", glow: { coins: [2, 2] }, glowOn: "2 coins", lit: [{ on: "2 coins", what: "2" }] },
+        { say: "b1L12l", take: { side: "left", coins: 2 }, takeOn: "2 coins", aboutOn: "left-hand side", row: "2x + 2 {{− 2}} = 10 {{− 2}}" },
+        { say: "b1L12r", take: { side: "right", coins: 2 }, takeOn: "2 coins", aboutOn: "right-hand side" },
         { say: "levelAgain", beamOn: "level again" },
         { ask: "2x = □", options: ["12", "8"], answer: "8" },
+        { say: "b1L13", glow: { crowns: [2, 0] }, glowOn: "2 crowns", count: { coins: [0, 8] }, countOn: "8 coins", lit: [{ on: "2 crowns", what: "xterm" }, { on: "8 coins", what: "8" }] },
         { say: "b1L14", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "Divide both", groups: true, groupsOn: "2 equal", groupsRightOn: "equal groups" },
         { ask: "x = □", options: ["4", "8"], answer: "4", final: true, keepOne: true },
         { say: "b1L15", glow: { crowns: [1, 0] }, glowOn: "Each crown", count: { coins: [0, 4] }, countOn: "4 units", lit: [{ on: "x = 4", what: "4" }] },
       ],
       check: {
-        say: "b1L16", lhs: T("lhs") + " = 3 × {v} + 2 = □", rhs: T("rhs") + " = {v} + 10 = □",
+        say: "b1L16", lhs: T("lhs") + " = (3 × {v}) + 2 = □", rhs: T("rhs") + " = {v} + 10 = □",
         options: { 4: { lhs: ["14", "18"], rhs: ["40", "14"] } },
         lhsIs: "b1Lhs", rhsIs: "b1Rhs", sol: "sol4",
       },
-      give: "b1L18", won: "b1Won", levelOn: "stays level", crownOn: "Zippy collects",
+      give: "b1L18", won: null, // (he collects it with no line: review of 2026-12-10)
     },
     B2: {
       n: 2, crown: 4, itemScale: 0.62, bars: [3, 4, 5], eq: "4x + 3 = 2x + 11", intro: "b2L1",
       pans: { left: { crowns: 4, coins: 3 }, right: { crowns: 2, coins: 11 } },
       solve: [
         { say: "b2L2", glow: { crowns: [2, 2] }, glowOn: "2 crowns", lit: [{ on: "2 crowns", what: "xterm", in: "eq" }] },
-        { say: "b2L2l", drag: { side: "left", crowns: 2 }, takeOn: "2 crowns", aboutOn: "left pan", row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}" },
-        { say: "b2L2r", drag: { side: "right", crowns: 2 }, takeOn: "2 crowns", aboutOn: "right pan" },
+        { say: "b2L2l", take: { side: "left", crowns: 2 }, takeOn: "2 crowns", aboutOn: "left-hand side", row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}" },
+        { say: "b2L2r", take: { side: "right", crowns: 2 }, takeOn: "2 crowns", aboutOn: "right-hand side" },
         { say: "levelAgain", beamOn: "level again" },
         { ask: "□ + 3 = 11", options: ["6x", "2x"], answer: "2x" },
         { say: "b2L3", glow: { coins: [3, 3] }, glowOn: "3 extra coins", lit: [{ on: "3 extra coins", what: "3" }] },
-        { say: "b2L3l", drag: { side: "left", coins: 3 }, takeOn: "3 coins", aboutOn: "left pan", row: "2x + 3 {{− 3}} = 11 {{− 3}}" },
-        { say: "b2L3r", drag: { side: "right", coins: 3 }, takeOn: "3 coins", aboutOn: "right pan" },
+        { say: "b2L3l", take: { side: "left", coins: 3 }, takeOn: "3 coins", aboutOn: "left-hand side", row: "2x + 3 {{− 3}} = 11 {{− 3}}" },
+        { say: "b2L3r", take: { side: "right", coins: 3 }, takeOn: "3 coins", aboutOn: "right-hand side" },
         { say: "levelAgain", beamOn: "level again" },
         { ask: "2x = □", options: ["14", "8"], answer: "8" },
-        { say: "b2L4", glow: { crowns: [2, 0] }, glowOn: "2 crowns", count: { coins: [0, 8] }, countOn: "8 units", lit: [{ on: "2 crowns", what: "xterm" }, { on: "8 units", what: "8" }] },
-        { say: "b2L4b", glow: { crowns: [1, 0] }, glowOn: "1 crown", lit: [{ on: "1 crown", what: "x" }] },
+        // ("2 crowns balance 8 units." and "But what is the mass of 1 crown?" were here: review of 2026-12-10,
+        // "Remove the two screens")
         { say: "b2L4c", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "Divide both", groups: true, groupsOn: "2 equal", groupsRightOn: "equal groups" },
         { ask: "x = □", options: ["4", "8"], answer: "4", final: true, keepOne: true },
         { say: "b2L5", onlyX: true, glow: { crowns: [1, 0] }, glowOn: "Each crown", count: { coins: [0, 4] }, countOn: "4 units", lit: [{ on: "x = 4", what: "4" }] },
       ],
       check: {
-        say: "b2L6", lhs: T("lhs") + " = 4 × {v} + 3 = □", rhs: T("rhs") + " = 2 × {v} + 11 = □",
+        say: "b2L6", lhs: T("lhs") + " = (4 × {v}) + 3 = □", rhs: T("rhs") + " = (2 × {v}) + 11 = □",
         options: { 4: { lhs: ["28", "19"], rhs: ["19", "30"] } },
         lhsIs: "b2Lhs", rhsIs: "b2Rhs", sol: "sol4",
       },
@@ -234,10 +231,10 @@ window.CONTENT = {
     },
     // the child chooses a bar, and it is checked: equal, the swap; tipped, another value
     B3: {
-      n: 3, crown: 5, itemScale: 0.78, bars: [4, 5, 7], eq: "3x + 2 = x + 12", intro: "b3L1", eqOn: "1 more crown",
+      n: 3, crown: 5, itemScale: 0.78, bars: [4, 5, 7], eq: "3x + 2 = x + 12", intro: "b3L1", introOn: "Another crown", barsOn: "gold bar",
       pans: { left: { crowns: 3, coins: 2 }, right: { crowns: 1, coins: 12 } },
       check: {
-        lhs: T("lhs") + " = 3 × {v} + 2 = □", rhs: T("rhs") + " = {v} + 12 = □",
+        say: "b3Check", lhs: T("lhs") + " = (3 × {v}) + 2 = □", rhs: T("rhs") + " = {v} + 12 = □",
         options: {
           4: { lhs: ["14", "18"], rhs: ["48", "16"] },
           5: { lhs: ["21", "17"], rhs: ["17", "60"] },
@@ -245,113 +242,16 @@ window.CONTENT = {
         },
         equal: "b3Equal", tipped: "b3Tipped", tipOn: "tipped",
       },
-      won: "b3Won", levelOn: "Yes", crownOn: "Another crown",
+      won: "b3Won", levelOn: "Yay", crownOn: "Another crown",
     },
   },
 
   /*
-   * Equations with no balance (js/part2.js, CQ.activityEquation): each crown is an equation. The child
-   * chooses x (ask: the line, choices); a wrong value works through it together (wrong: the line, then
-   * steps). A step: say (its line), row (written under the rows before, one column: review of 2026-12-04,
-   * "Do not split the screen. Show below."; rowOn: as the voice says those words of the line, otherwise as
-   * the line begins), ask (a row with a blank, □, and its Choose list: options, answer). Every row that
-   * simplifies is an ask (review of 2026-12-04: "the dropdown should be for every step we are simplifying");
-   * the rows that do the same to both sides are written with their two marks ({{− 2x}}) left empty, and the
-   * child drags the mark into the left side, then into the right one (js/part2.js, dropBoth). The first step may say the wrong line
-   * itself (say: the same key as wrong). done: the line as the crown is won (the crown comes on its second
-   * sentence); none (Q1): the crown is won as x is found, and Next comes. checkRow: x put back into both
-   * sides, written under the equation and x as the done line begins, so its "Both sides equal 15" is there
-   * to see (QA of 2026-12-08). intro: a line before the board's
-   * first equation (introOn: the words on which the board comes). eqOn: the words of `ask` on which the
-   * equation is written; an exact piece of the line. askLit / a step's lit / doneLit: what the ask line, the
-   * step's line and the done line name on the board, lit as it is said (x on "x", the brackets on
-   * "brackets", the check row's = on "Both sides equal…"; in: "eq", the equation, else the newest row).
-   * (The wrong answers in a step's Choose list are the slips a learner makes there: adding instead of
-   * subtracting, the bracket's second term left unmultiplied, a sign kept.)
-   */
-  equations: [
-    {
-      id: "Q1", intro: "qIntro", introOn: "just equations", eq: "2x + 9 = 5x + 3", ask: "q1Ask", eqOn: "Find the value", choices: ["−2", "2", "4"], x: "2", wrong: "q1Wrong",
-      askLit: [{ on: "of x", what: "x" }],
-      steps: [
-        { say: "q1L1", lit: [{ on: "x on both", what: "x" }], row: "2x + 9 {{− 2x}} = 5x + 3 {{− 2x}}", rowOn: "subtract 2x" },
-        { ask: "9 = □", options: ["7x + 3", "3x + 3"], answer: "3x + 3" },
-        { say: "q1L2", row: "9 {{− 3}} = 3x + 3 {{− 3}}", rowOn: "subtract 3" },
-        { ask: "□ = 3x", options: ["12", "6"], answer: "6" },
-        { say: "q1L3", lit: [{ on: "3x", what: "xterm" }], row: "6 {{÷ 3}} = 3x {{÷ 3}}", rowOn: "divide both" },
-        { ask: "x = □", options: ["3", "2"], answer: "2" },
-      ],
-    },
-    {
-      id: "Q2", eq: "3(x + 2) = x + 12", ask: "q2Ask", eqOn: "brackets", choices: ["−3", "3", "6"], x: "3", wrong: "q2Wrong",
-      askLit: [{ on: "brackets", what: "brackets" }, { on: "find x", what: "x" }],
-      checkRow: "3(3 + 2) = 15 = 3 + 12", doneLit: [{ on: "equal", what: "=" }, { on: "15", what: "15" }],
-      steps: [
-        { say: "q2L1", lit: [{ on: "both terms", what: "inBracket" }], ask: "□ = x + 12", options: ["3x + 2", "3x + 6"], answer: "3x + 6" },
-        { say: "q2L2", lit: [{ on: "x on both", what: "x" }], row: "3x + 6 {{− x}} = x + 12 {{− x}}", rowOn: "subtract x" },
-        { ask: "□ = 12", options: ["2x + 6", "4x + 6"], answer: "2x + 6" },
-        { say: "q2L3", row: "2x + 6 {{− 6}} = 12 {{− 6}}", rowOn: "subtract 6" },
-        { ask: "2x = □", options: ["18", "6"], answer: "6" },
-        { say: "q2L4", lit: [{ on: "2x", what: "xterm" }], row: "2x {{÷ 2}} = 6 {{÷ 2}}", rowOn: "Divide both" },
-        { ask: "x = □", options: ["6", "3"], answer: "3" },
-      ],
-      done: "q2Done",
-    },
-    {
-      id: "Q3", eq: "5x − 2(x − 3) = x + 10", ask: "q3Ask", eqOn: "minus sign", choices: ["−2", "2", "4"], x: "2", wrong: "q3Wrong",
-      askLit: [{ on: "minus sign", what: "minusBracket" }, { on: "the bracket", what: "brackets" }],
-      checkRow: "5 × 2 − 2(2 − 3) = 12 = 2 + 10", doneLit: [{ on: "equal", what: "=" }, { on: "12", what: "12" }],
-      steps: [
-        { say: "q3Wrong", lit: [{ on: "both terms", what: "inBracket" }], ask: "5x □ = x + 10", options: ["− 2x − 6", "− 2x + 6"], answer: "− 2x + 6" },
-        { ask: "□ = x + 10", options: ["3x − 6", "3x + 6"], answer: "3x + 6" },
-        { say: "q3L1", row: "3x + 6 {{− x}} = x + 10 {{− x}}", rowOn: "subtract x" },
-        { ask: "□ = 10", options: ["2x + 6", "4x + 6"], answer: "2x + 6" },
-        { say: "q3L2", row: "2x + 6 {{− 6}} = 10 {{− 6}}", rowOn: "Remove 6" },
-        { ask: "2x = □", options: ["16", "4"], answer: "4" },
-        { say: "q3L3", lit: [{ on: "2x", what: "xterm" }], row: "2x {{÷ 2}} = 4 {{÷ 2}}", rowOn: "Divide both" },
-        { ask: "x = □", options: ["4", "2"], answer: "2" },
-      ],
-      done: "q3Done",
-    },
-    {
-      id: "Q4", eq: "[[x − 1|3]] = [[x + 3|5]]", ask: "q4Ask", eqOn: "fractions", choices: ["3", "7", "−7"], x: "7", wrong: "q4Wrong",
-      askLit: [{ on: "fractions", what: "fractions" }],
-      checkRow: "[[7 − 1|3]] = 2 = [[7 + 3|5]]", doneLit: [{ on: "equal", what: "=" }, { on: "2", what: "2" }],
-      steps: [
-        { say: "q4L1", lit: [{ on: "denominators", what: "denominators" }], row: "{{15 × }}[[x − 1|3]] = {{15 × }}[[x + 3|5]]", rowOn: "Multiply both" },
-        { ask: "□(x − 1) = 3(x + 3)", options: ["3", "5"], answer: "5" },
-        { ask: "5x − 5 = □", options: ["3x + 9", "3x + 3"], answer: "3x + 9" },
-        { say: "q4L2", row: "5x − 5 {{− 3x}} = 3x + 9 {{− 3x}}", rowOn: "subtract 3x" },
-        { ask: "□ = 9", options: ["2x − 5", "8x − 5"], answer: "2x − 5" },
-        { say: "q4L3", row: "2x − 5 {{+ 5}} = 9 {{+ 5}}", rowOn: "Add 5" },
-        { ask: "2x = □", options: ["4", "14"], answer: "14" },
-        { say: "q4L4", row: "2x {{÷ 2}} = 14 {{÷ 2}}", rowOn: "Divide both" },
-        { ask: "x = □", options: ["7", "28"], answer: "7" },
-      ],
-      done: "q4Done",
-    },
-    {
-      id: "Q5", eq: "0.5x + 1.2 = 0.2x + 2.4", ask: "q5Ask", eqOn: "Decimals", choices: ["−4", "4", "2"], x: "4", wrong: "q5Wrong",
-      askLit: [{ on: "Decimals", what: "decimals" }],
-      checkRow: "0.5 × 4 + 1.2 = 3.2 = 0.2 × 4 + 2.4", doneLit: [{ on: "equal", what: "=" }, { on: "3.2", what: "3.2" }],
-      steps: [
-        { say: "q5L1", row: "{{10 × }}(0.5x + 1.2) = {{10 × }}(0.2x + 2.4)", rowOn: "Multiply both" },
-        { say: "q5L2", ask: "5x + 12 = □", options: ["0.2x + 24", "2x + 24"], answer: "2x + 24" },
-        { say: "q5L3", row: "5x + 12 {{− 2x}} = 2x + 24 {{− 2x}}", rowOn: "subtract 2x" },
-        { say: "q5L4", lit: [{ on: "x terms", what: "xterm" }], ask: "□ = 24", options: ["3x + 12", "7x + 12"], answer: "3x + 12" },
-        { say: "q5L5", row: "3x + 12 {{− 12}} = 24 {{− 12}}", rowOn: "subtract 12" },
-        { ask: "3x = □", options: ["36", "12"], answer: "12" },
-        { say: "q5L6", lit: [{ on: "3x", what: "xterm" }], row: "3x {{÷ 3}} = 12 {{÷ 3}}", rowOn: "Divide both" },
-        { say: "q5L7", ask: "x = □", options: ["3", "4"], answer: "4" },
-      ],
-      done: "q5Done",
-    },
-  ],
-
-  /*
-   * Q6, the delivery carts: a word problem with the same equation as Q1, 2x + 9 = 5x + 3 (storyboard "Two
-   * Delivery Carts", 2026-12-08: "this is the 6th question"; js/carts.js). Its screens, in the
-   * storyboard's order, each thing on the words that name it (…On: an exact piece of the English line):
+   * Q6, the delivery carts: a word problem, 2x + 9 = 5x + 3 (storyboard "Two Delivery Carts", 2026-12-08:
+   * "this is the 6th question"; js/carts.js), the first after the balances (review of 2026-12-10: "Add the
+   * word problems instead of simple equations"). As it begins, qIntro, the balance in view, both pans lit on
+   * "the balance"; then the castle. Its screens, in the storyboard's order, each thing on the words that name
+   * it (…On: an exact piece of the English line):
    *   1 q6Mission: Zippy jumps in on "Zippy"; the treasure boxes, one by one, on "treasure boxes"
    *   2 q6Carts: Cart A rolls in from the left on "delivery carts", then Cart B from the right
    *   3 q6Charges: on "charges" each cart goes into its card, its fixed charge and its charge per box one by
@@ -366,8 +266,10 @@ window.CONTENT = {
    *     same for Cart B; 7C q6Same, the two totals come together as the equation, its = on "2x + 9 ="
    *   8 q6Solve: the cards go, the equation by itself, x lit on "value of x"; a Choose box of the number of
    *     boxes (xChoices, shown as "2 boxes"), a first try. Right: on to 10. Wrong: 9 q6Together, worked
-   *     through a row at a time (solve: as an equation's steps, content.js equations, each row with a
-   *     blank a Choose box; q6S1 and q6S2 are not on the storyboard: they say what each step does)
+   *     through a row at a time (solve: its steps, each its line, say, if it has one, with what the line
+   *     names lit as it is said, lit: on, its words; what, the piece; in: "eq", the equation, else the
+   *     newest row; then its row, ask, with its blank, □, a Choose box: options, answer; final: x found, its
+   *     confetti. q6S1 and q6S2 are not on the storyboard: they say what each step does)
    *  10 q6Done: the carts come back, each with its charge for 2 boxes (check, = value coins), written one
    *     after the other on "Both carts"; the 2s lit on "2 boxes"; the crown is won, and Next comes
    * art: the pictures, each with its size in px (w, h). The castle, the carts and the box are painted (2026-12-08,
@@ -476,7 +378,7 @@ window.CONTENT = {
   },
 
   /*
-   * Q8, the locked treasure chest: a word problem, (x − 1)/3 = (x + 3)/5 (Q4's equation), x = 7 (storyboard
+   * Q8, the locked treasure chest: a word problem, (x − 1)/3 = (x + 3)/5, x = 7 (storyboard
    * "The Discovery … Unlock the Treasure", 7 panels, 2026-12-08; js/chest.js, chest.css). Its screens, in the
    * storyboard's order, each thing on the words that name it (on: an exact piece of the English line):
    *   1 q8Discovery: Zippy jumps in, pointing, on "Zippy"; the chest drops onto the flagstones on "locked
@@ -494,11 +396,11 @@ window.CONTENT = {
    *     fraction: the wrong one the other clue's divisor, the slip in the second equation of formChoices)
    *   5B q8Clue2Help: the same for Clue 2. 5C q8Same: both clues lit on "Both clues"; on "equation is" the
    *     two fractions fly together into the equation, and its = comes
-   *   6 q8Solve: the clues and the room go (the equation by itself, as Q1 to Q7), the equation glides up and
+   *   6 q8Solve: the clues and the room go (the equation by itself, as in Q6 and Q7), the equation glides up and
    *     grows, Zippy beside it as the line begins; then it is solved together, a row at a time, as the
-   *     storyboard's working (solve, as an equation's steps, content.js equations, each row with a blank a
-   *     Choose box; the lines are not on the storyboard: they say what each step does, q4L1 and q4L4 Q4's
-   *     own for the same steps; what "3x" is: that term alone, js/chest.js)
+   *     storyboard's working (solve, its steps as Q6's, each row with a blank a Choose box; the lines are
+   *     not on the storyboard: they say what each step does, q8S1 to q8S3; what "3x" is: that term alone,
+   *     js/chest.js)
    *   7 q8Done: the working goes but x = 7, which glides up, and the room comes back; as the line begins Zippy
    *     jumps in pointing and the chest drops back in; the 7 lit on "is 7"; then the 7 flies into the padlock,
    *     which clicks open and drops away, and the lid opens in a burst of light and gold coins: the crown is
@@ -519,11 +421,11 @@ window.CONTENT = {
     ],
     x: "7",
     solve: [
-      { say: "q4L1", lit: [{ on: "denominators", what: "denominators", in: "eq" }], ask: "□(x − 1) = 3(x + 3)", options: ["3", "5"], answer: "5" },
+      { say: "q8S1", lit: [{ on: "denominators", what: "denominators", in: "eq" }], ask: "□(x − 1) = 3(x + 3)", options: ["3", "5"], answer: "5" },
       { ask: "5x − 5 = □", options: ["3x + 9", "3x + 3"], answer: "3x + 9" },
       { say: "q8S2", lit: [{ on: "3x", what: "3x" }, { on: "add 5", what: "5" }], ask: "5x − 3x = □", options: ["9 + 5", "9 − 5"], answer: "9 + 5" },
       { ask: "2x = □", options: ["14", "4"], answer: "14" },
-      { say: "q4L4", lit: [{ on: "by 2", what: "xterm" }], ask: "x = □", options: ["7", "28"], answer: "7", final: true },
+      { say: "q8S3", lit: [{ on: "by 2", what: "xterm" }], ask: "x = □", options: ["7", "28"], answer: "7", final: true },
     ],
     on: {
       zippy: "Zippy", chest: "locked treasure chest", clues: "two clues", cards: "two clues", both: "Both clues",
@@ -547,7 +449,7 @@ window.CONTENT = {
   },
 
   /*
-   * Q9, the castle race: a word problem, 0.5x + 1.2 = 0.2x + 2.4 (Q5's equation), x = 4 (storyboard "The
+   * Q9, the castle race: a word problem, 0.5x + 1.2 = 0.2x + 2.4, x = 4 (storyboard "The
    * Castle Race … Conclusion", 9 panels, 2026-12-09; js/race.js, race.css). Its screens, in the storyboard's
    * order, each thing on the words that name it (on: an exact piece of the English line):
    *   1 q9Race: Zippy pops up on the castle wall on "Zippy"; the "Castle Race" banner rises on the wall on
@@ -564,9 +466,9 @@ window.CONTENT = {
    *     "Distance = □" (distanceChoices), each blank a Choose box; q9Same (not on the storyboard: it says
    *     where the equation comes from, as Q6's q6Same): both cards lit on "distances are equal", and on
    *     "equation is" the two distances fly together into the equation, its = on "0.5x + 1.2 ="
-   *   7 q9Solve: the cards and the track go (the equation by itself, as Q1 to Q8), the equation glides up
+   *   7 q9Solve: the cards and the track go (the equation by itself, as in Q6 to Q8), the equation glides up
    *     and grows, Zippy beside it as the line begins; then it is solved together, a row at a time (solve,
-   *     as an equation's steps, content.js equations, each row with a blank a Choose box; q9S1 and q9S3 are
+   *     its steps as Q6's, each row with a blank a Choose box; q9S1 and q9S3 are
    *     not on the storyboard: they say what each step does)
    *   8 q9Check: the working goes but x = 4, which glides up, and the track comes back; a check card for
    *     each runner on "each runner"; the 4 lit on "4 hours"; then each card's working written in, a row at

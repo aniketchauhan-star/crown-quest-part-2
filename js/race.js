@@ -2,7 +2,7 @@
  * Zippy's Crown Quest, Part 2: Q9, the castle race. A word problem after the treasure chest (storyboard "The
  * Castle Race … Conclusion", 9 panels, 2026-12-09): Zippy watches two runners, Runner A 1.2 km ahead at the
  * start and running 0.5 km an hour, Runner B 2.4 km ahead and running 0.2 km an hour. The child picks the
- * equation that says when they have covered the same distance, 0.5x + 1.2 = 0.2x + 2.4 (Q5's equation), it is
+ * equation that says when they have covered the same distance, 0.5x + 1.2 = 0.2x + 2.4, it is
  * solved together, x = 4 is checked, and the race is run: after 4 hours both are 3.2 km along. Its screens and
  * numbers are in js/content.js (race, with notes on each screen), its words in locales/locales.json (q9…), its
  * place in the story in js/flow.js, its look in race.css.
@@ -436,7 +436,7 @@
     if (handed) handed.classList.remove("handover");
     const S = build(Q);
     const rooms = S.rooms;
-    // (the question bar's wider room, as on the equations' board: no Zippy on his vine at the top left)
+    // (the question bar's wider room: no Zippy on his vine at the top left)
     CQ.soft.set("activity", [], 0);
     CQ.zippy.setVisible(false);
     // behind the track the jungle, blurred, with no balance, Grumble or bars, as behind the equations'
@@ -604,7 +604,7 @@
     }
 
     // ---- 7. Solve: the cards, the runners, the tag and the track go, leaving the dark fade (the
-    // equation by itself, as Q1 to Q8), and the equation glides up and grows; Zippy beside it as
+    // equation by itself, as in Q6 to Q8), and the equation glides up and grows; Zippy beside it as
     // "Now, let's solve it together." begins; then it is solved together, a row at a time, each row with a
     // blank a Choose box
     await newStep();

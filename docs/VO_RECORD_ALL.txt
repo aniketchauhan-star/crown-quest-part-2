@@ -1,5 +1,5 @@
-ZIPPY'S SNEAKY SWAP (CROWN QUEST PART 2): EVERY VOICE LINE, 134 CLIPS
-======================================================================
+ZIPPY'S SNEAKY SWAP (CROWN QUEST PART 2): EVERY VOICE LINE, 99 CLIPS
+====================================================================
 Make each line in the studio Ai Wala Human By Aamir
 (https://ai-wala-human-by-aamir-809572708022.asia-southeast1.run.app/):
   Language: Hindi     Voice: Female Teacher (Standard)     Format: .MP3
@@ -10,6 +10,15 @@ Text Column: text) and Download All (.zip).
 Paste only the words after the file name. They are written the way to SAY them:
 numbers and maths in English words, and Zippy as ज़िप्पी (so the voice never says "Jippy").
 The game shows its own text on screen; these are only for the voice.
+
+Updated 2026-12-10, after the review of that day: the five equations without a balance are gone
+(the word problems come straight after the balances), the balances' crowns and coins are tapped
+off now, and some lines are new. A line kept as it was keeps its number; the new and changed
+ones are vo135 to vo150, so the numbers below are in story order but not in number order.
+Numbers no longer used: vo013, vo014, vo016–vo018, vo030, vo032–vo034, vo036–vo039, vo044,
+vo047–vo070, vo072, vo073, vo075–vo085.
+In the game each clip is assets/vo/en/<key>.mp3, by its key in locales/locales.json (vo_map.csv
+gives each number's line; its b1-11l is b1L11l there), so check a line there before recording it.
 
 INTRO
 -----
@@ -28,12 +37,14 @@ vo009   On this side, one crown and ten coins make x plus ten.
 vo010   Since the balance is level, three x plus two equals x plus ten.
 vo011   Let's find x to help ज़िप्पी swap!
 vo012   There are crowns on both sides.
-vo013   Remove one crown from the left side.
-vo014   Now remove one crown from the right side.
+vo135   Let's remove one crown from each side.
+vo136   Tap a crown on the left-hand side to remove it.
+vo137   Tap a crown on the right-hand side to remove it.
 vo015   The balance is level again!
-vo016   There are still two coins on the left side.
-vo017   Drag the two coins off the left pan.
-vo018   Now drag two coins off the right pan.
+vo138   Now, let's remove two coins from each side.
+vo139   Tap two coins on the left-hand side.
+vo140   Now tap two coins on the right-hand side.
+vo141   Two crowns balance eight coins.
 vo019   Divide both sides into two equal groups.
 vo020   Each crown has a mass of four units. So, x equals four!
 vo021   Let's check if x equals four is correct.
@@ -45,19 +56,19 @@ vo026   Both sides are equal!
 vo027   The balance is still level.
 vo028   So, x equals four is the solution!
 vo029   Give ज़िप्पी the four-unit bar.
-vo030   The balance stays level! ज़िप्पी collects a crown!
 
 BALANCE 2  (4x + 3 = 2x + 11)
 -----------------------------
+(Three of its lines are clips already made, from Balance 1: "Divide both sides into two equal
+groups." is vo019, "Each crown has a mass of four units. So, x equals four!" is vo020 and "Give
+ज़िप्पी the four-unit bar." is vo029.)
 vo031   Another balance! Can we find this crown's mass?
-vo032   We can drag two crowns off each side.
-vo033   Drag two crowns off the left pan.
-vo034   Now drag two crowns off the right pan.
+vo142   Let's remove two crowns from each side.
+vo143   Tap two crowns on the left-hand side.
+vo144   Now tap two crowns on the right-hand side.
 vo035   Now remove the three extra coins beside the crowns.
-vo036   Drag three coins off the left pan.
-vo037   Now drag three coins off the right pan.
-vo038   Two crowns balance eight units.
-vo039   But what is the mass of one crown?
+vo145   Tap three coins on the left-hand side.
+vo146   Now tap three coins on the right-hand side.
 vo040   Let's return to the original equation and check our answer.
 vo041   The left-hand side is nineteen.
 vo042   The right-hand side is nineteen.
@@ -65,72 +76,16 @@ vo043   Another fair swap! ज़िप्पी collects the crown!
 
 BALANCE 3  (3x + 2 = x + 12)
 ----------------------------
-vo044   One more crown to collect! Ready to try?
+vo147   Another crown! Choose a gold bar to swap for it.
+vo148   Let's check if your chosen value balances both sides.
 vo045   Both sides are equal. The balance is level!
 vo046   Oops! The balance tipped. Try another value.
-vo047   Yes! Another crown for ज़िप्पी!
-
-EQUATION 1  (2x + 9 = 5x + 3)
------------------------------
-vo048   We've used balances to find the mass. Can we do it with just equations?
-vo049   Find the value of x.
-vo050   Not quite! Let's work through this one together.
-vo051   Let's solve it step by step.
-vo052   We have x on both sides. What if we subtract two x?
-vo053   Drag it to the left side.
-vo054   Now drag it to the right side.
-vo055   Now, let's subtract three from both sides.
-vo056   Three x remain. Let's divide both sides by three.
-
-EQUATION 2  (brackets)
-----------------------
-vo057   This crown comes with brackets! Can we still find x?
-vo058   Not quite! Let's work through the brackets together.
-vo059   Multiply both terms inside the bracket by three.
-vo060   There's x on both sides. Let's subtract x.
-vo061   Now subtract six from both sides.
-vo062   Two x remain. Divide both sides by two.
-vo063   Both sides match. The guardian approves the swap!
-
-EQUATION 3  (minus before a bracket)
-------------------------------------
-vo064   A minus sign before the bracket! Look carefully.
-vo065   Not quite! Multiply both terms in the bracket by minus two.
-vo066   Now subtract x from both sides.
-vo067   Remove six from both sides.
-vo068   Both sides equal twelve. The guardian approves!
-
-EQUATION 4  (fractions)
------------------------
-vo069   This crown has fractions. Can we find its mass?
-vo070   Not quite! Let's simplify the fractions together.
-vo071   The denominators are three and five. Multiply both sides by fifteen.
-vo072   Now subtract three x from both sides.
-vo073   Add five to both sides.
-vo074   Divide both sides by two.
-vo075   Both sides equal two. The guardian approves!
-
-EQUATION 5  (decimals)
-----------------------
-vo076   Decimals this time! Can we find the crown's mass?
-vo077   Not quite! Let's make these numbers easier to work with.
-vo078   Multiply both sides by ten to get whole-number coefficients.
-vo079   Multiply each term on both sides by ten.
-vo080   Now subtract two x from both sides.
-vo081   Combine the x terms. What do we get?
-vo082   Next, subtract twelve from both sides.
-vo083   Three x remain. Divide both sides by three.
-vo084   One last step! Choose the value of x.
-vo085   Both sides equal three point two. The swap is fair!
-
-FINALE
-------
-vo086   We did it! ज़िप्पी has collected every crown!
+vo149   Yay! Another crown for ज़िप्पी!
 
 QUESTION 6  (two delivery carts: 2x + 9 = 5x + 3)
 -------------------------------------------------
-(In the game it comes after Equation 5, before the finale; its clips are numbered after the
-finale's because it was added later.)
+(It comes straight after Balance 3; its first line, vo150, leads into it.)
+vo150   We've used the balance to find x. Now, let's use equations to solve real-life problems.
 vo087   ज़िप्पी needs to move some treasure boxes across the castle!
 vo088   There are two delivery carts, but they charge differently.
 vo089   Here are their charges.
@@ -148,8 +103,8 @@ vo100   Both carts cost the same for two boxes.
 
 QUESTION 7  (the target game: 3(x + 2) = x + 1)
 -----------------------------------------------
-(In the game it comes after Question 6, before the finale. Two of its lines are clips already made:
-"Let's solve it together." is vo097 and "Divide both sides by two." is vo074.)
+(Two of its lines are clips already made: "Let's solve it together." is vo097 and "Divide both
+sides by two." is vo074, in Question 8.)
 vo101   ज़िप्पी is playing a new target game in the castle!
 vo102   Here's how the scores are given.
 vo103   The total score from three rounds is the same as the final score. What is the value of x?
@@ -163,9 +118,7 @@ vo110   The value of x is minus five divided by two.
 
 QUESTION 8  (the locked treasure chest: (x − 1)/3 = (x + 3)/5)
 --------------------------------------------------------------
-(In the game it comes after Question 7, before the finale. Three of its lines are clips already made:
-"Let's solve it together." is vo097, "The denominators are 3 and 5. Multiply both sides by 15." is
-vo071 and "Divide both sides by 2." is vo074.)
+(One of its lines is a clip already made: "Let's solve it together." is vo097.)
 vo111   ज़िप्पी found a locked treasure chest with two clues!
 vo112   Here are the two clues.
 vo113   Both clues give the same result! Can you find the secret number?
@@ -174,12 +127,13 @@ vo115   Which equation matches the two clues?
 vo116   Let's write the first clue as a fraction.
 vo117   Now, write the second clue as a fraction.
 vo118   Both clues give the same result. So, the equation is:
+vo071   The denominators are three and five. Multiply both sides by fifteen.
 vo119   Subtract three x and add five to both sides.
+vo074   Divide both sides by two.
 vo120   The secret number is seven!
 
 QUESTION 9  (the castle race: 0.5x + 1.2 = 0.2x + 2.4)
 ------------------------------------------------------
-(In the game it comes after Question 8, before the finale.)
 vo121   ज़िप्पी is watching a race between two runners!
 vo122   Here are the two runners.
 vo123   After how many hours will both runners have covered the same distance?
@@ -194,3 +148,7 @@ vo131   Let's check by finding the distance covered by each runner in four hours
 vo132   Let's watch the race!
 vo133   Both runners cover the same distance of three point two kilometres!
 vo134   After four hours, both runners will be at the same distance.
+
+FINALE
+------
+vo086   We did it! ज़िप्पी has collected every crown!

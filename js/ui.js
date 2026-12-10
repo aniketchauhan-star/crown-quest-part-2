@@ -1407,8 +1407,8 @@
       this.nextBtn = button("btn-wood nav-btn nav-step", ICON.next, C().ui.next, this.steps, () => this.step(1));
       this.list = CQ.el("div", "panel nav-list hidden", ui);
       this.list.setAttribute("role", "menu");
-      // the screens the list shows, and Back and Next step through: a screen the story passes by (Q1D, "Drag
-      // to both sides": js/flow.js, SHOW_ONLY) only in a test build (?qa=1)
+      // the screens the list shows, and Back and Next step through: a screen the story passes by (js/flow.js,
+      // SHOW_ONLY; none now) only in a test build (?qa=1)
       const passedBy = (CQ.flow && CQ.flow.SHOW_ONLY) || [];
       this.screens = C().screens.filter((s) => CQ.qa || !passedBy.includes(s.id));
       this.items = this.screens.map((s) => {
@@ -1903,7 +1903,8 @@
       this.isOpen = false;
     },
     // a row's parts: its left side, =, its right side; every row's = stands under the one above (review,
-    // 2026-11-08: "Keep the equal signs vertically aligned"). A check's side (LHS = …, RHS = …) is one piece.
+    // 2026-11-08: "Keep the equal signs vertically aligned"). A check's side (LHS = …, RHS = …) is one piece,
+    // and so is a row that starts at the left like them (lead: the check's x = 4).
     rowHTML(text, side) {
       const i = text.indexOf(" = ");
       // (each sign, bracket, x and number in a span of its own, so the one the voice names can be lit: CQ.lit)
@@ -1911,19 +1912,19 @@
         ? `<span class="eb-all">${CQ.richEq(text)}</span>`
         : `<span class="eb-l">${CQ.richEq(text.slice(0, i))}</span><span class="eb-eq"><span class="op">=</span></span><span class="eb-r">${CQ.richEq(text.slice(i + 3))}</span>`;
     },
-    // The biggest size (px) at which these rows, [text, final, side], fit the board, and the widths of its
-    // two columns at that size: { size, lw (the longest left side), rw (the longest right side), tw (both
+    // The biggest size (px) at which these rows, [text, final, side, lead], fit the board, and the widths of
+    // its two columns at that size: { size, lw (the longest left side), rw (the longest right side), tw (both
     // columns and the = between them) }. Measured in the unseen copy at BASE, and scaled. The answer row
     // (final) is a box of its own round its = (its two sides as wide as each other: CSS), moved over so its
     // = stands under the others: it needs its width and that move. A check's side (LHS, RHS: smaller) starts
-    // where the columns do, so they are made at least as wide as it.
+    // where the columns do, so they are made at least as wide as it; so does a lead row (the check's x = 4).
     fit(rows) {
       const p = this.probe;
       p.style.fontSize = this.BASE + "px";
       p.replaceChildren(
-        ...rows.map(([text, final, side]) => {
-          const r = CQ.el("div", "eb-row" + (final ? " final" : "") + (side ? " side " + side : ""));
-          r.innerHTML = this.rowHTML(text, side);
+        ...rows.map(([text, final, side, lead]) => {
+          const r = CQ.el("div", "eb-row" + (final ? " final" : "") + (side ? " side " + side : "") + (lead ? " lead" : ""));
+          r.innerHTML = this.rowHTML(text, side || lead);
           return r;
         })
       );
@@ -1936,7 +1937,7 @@
       let fin = 0;
       let sides = 0; // (a check's LHS and RHS)
       [...p.children].forEach((r) => {
-        if (r.classList.contains("side")) return (sides = Math.max(sides, wd(r)));
+        if (r.classList.contains("side") || r.classList.contains("lead")) return (sides = Math.max(sides, wd(r)));
         if (r.classList.contains("final")) return (fin = Math.max(fin, wd(r)));
         const l = r.querySelector(".eb-l");
         if (!l) return (all = Math.max(all, wd(r)));
@@ -2048,8 +2049,14 @@
     // "3x + 2", "=" with "equals", "x + 10" with "x + 10" (CQ.writeAlong; asked 2026-12-01, "the audio will
     // say X, then X come"), not at the pen's own pace, which had the whole row written while the voice
     // was still saying "3x + 2".
+    // opts.hold: only its left side is written; its = and right side wait unseen in their places, for
+    // writeHeld (the balances' taps: the left pan's things off first, then the right pan's; review of
+    // 2026-12-10, "Till we remove from the right side do not show = 11"). opts.lead (with final): the
+    // answer starting at the left, as the check's LHS and RHS over it do (review of 2026-12-10: "Correct
+    // the alignment", the check's x = 4 stood centred on its = under them).
     set(text, opts) {
       const side = (opts && opts.side) || null;
+      const lead = !!(opts && opts.lead);
       if (this.isOpen) this.el.classList.remove("hidden");
       // the rows already there, where they stand now (each by its =, which stays under the others): the
       // board keeps its rows in the middle of its room (asked 2026-11-09: "utilise the negative space"),
@@ -2058,7 +2065,7 @@
       const before = Array.from(this.el.children).map((r) => [r, anchor(r).getBoundingClientRect()]);
       const was = this.size;
       const final = !!(opts && opts.final); // (the answer, x = 4: green, in its outline)
-      const f = this.fit(before.map(([r]) => [r.eqText || "", r.classList.contains("final"), r.side]).concat([[text, final, side]]));
+      const f = this.fit(before.map(([r]) => [r.eqText || "", r.classList.contains("final"), r.side, r.lead]).concat([[text, final, side, lead]]));
       this.size = f.size;
       this.cols(f);
       if (side)
@@ -2069,10 +2076,17 @@
       else this.el.querySelectorAll(".eb-row").forEach((r) => r.classList.add("done"));
       this.unmark(); // the step before is done: its − x / ÷ 2 marks go back to plain
       CQ.lit.off(); // (and what the voice named in the rows before: the new row is what is talked about now)
-      const row = CQ.el("div", "eb-row" + (side ? " side lit " + side : "") + (final ? " final" : ""), this.el);
+      const row = CQ.el("div", "eb-row" + (side ? " side lit " + side : "") + (final ? " final" : "") + (lead ? " lead" : ""), this.el);
       row.eqText = text;
       row.side = side;
-      row.innerHTML = this.rowHTML(text, side);
+      row.lead = lead;
+      row.innerHTML = this.rowHTML(text, side || lead);
+      // (held: unseen, but in their places, so nothing moves as they are written in)
+      const hold = !!(opts && opts.hold) && !!row.querySelector(".eb-l");
+      if (hold) {
+        row.held = [...row.querySelectorAll(".eb-eq, .eb-r")];
+        row.held.forEach((e) => (e.style.visibility = "hidden"));
+      }
       // (while the rows before glide to their new places, the new row waits unseen: it is written once they
       // have made room for it, so a big row gliding up never runs over it)
       let glide = 0;
@@ -2107,7 +2121,27 @@
       // (read out word for word: each part lit as the voice says it, "3x", then "+", "2", "=" on "equals"…:
       // asked 2026-12-04, "X should highlight where we're talking about X… plus sign… equal sign")
       if (along) return CQ.writeAlong(row, text, along, glide, pop, true); // (its pop as its first letter comes)
-      return CQ.sleep(CQ.writeIn(row, glide, 55));
+      return CQ.sleep(CQ.writeIn(hold ? row.querySelector(".eb-l") : row, glide, 55));
+    },
+    // the last row has parts held back (set, opts.hold)
+    held() {
+      const row = this.el.lastElementChild;
+      return !!(row && row.held && row.held.length);
+    },
+    // The parts of the last row held back (set, opts.hold) are written in, one after another, letter by
+    // letter (the =, then the right side with its mark). Resolves when they are.
+    writeHeld() {
+      const row = this.el.lastElementChild;
+      const parts = (row && row.held) || [];
+      if (row) row.held = null;
+      if (!parts.length) return Promise.resolve();
+      CQ.audio.play("ui.pop", { volume: 0.6 });
+      let at = 0;
+      parts.forEach((e) => {
+        e.style.visibility = "";
+        at = CQ.writeIn(e, at, 55);
+      });
+      return CQ.sleep(at);
     },
     // Only `keepRows` stay (Balance 2's x = 4, review of 2026-12-04: "Retain only x = 4 on the right. Fade out
     // the previous calculation steps."): the others fade away together, and what stays glides to the
@@ -2118,7 +2152,7 @@
       if (!gone.length) return;
       await Promise.all(gone.map((r) => CQ.anim(r, [{ opacity: 0 }], { duration: 380, easing: CQ.EASE.in, essential: true })));
       const was = this.size;
-      const f = this.fit(keepRows.map((r) => [r.eqText || "", r.classList.contains("final"), r.side]));
+      const f = this.fit(keepRows.map((r) => [r.eqText || "", r.classList.contains("final"), r.side, r.lead]));
       CQ.flip(
         keepRows,
         () => {
@@ -2149,24 +2183,6 @@
     cancel(side) {
       const row = this.el.lastElementChild;
       return CQ.strikeCancel(row && row.querySelector(side === "left" ? ".eb-l" : ".eb-r"), "eb-strike");
-    },
-    // Parts of the last row left out until now (display none: a side's mark, held back until its pan's
-    // things come off) come in, gently, as Part 1's did: what stands beside them glides over to make room
-    // (the left side grows to the left, its = staying under the others) and they fade in.
-    reveal(sel) {
-      const row = this.el.lastElementChild;
-      const els = row ? [...row.querySelectorAll(sel)].filter((e) => e.style.display === "none") : [];
-      if (!els.length) return Promise.resolve();
-      const parts = [...row.children];
-      const was = parts.map((e) => e.getBoundingClientRect().left);
-      els.forEach((e) => (e.style.display = ""));
-      parts.forEach((e, i) => {
-        const dx = (was[i] - e.getBoundingClientRect().left) / (CQ.stage.scale || 1);
-        if (Math.abs(dx) > 0.5) CQ.anim(e, [{ transform: `translateX(${dx}px)` }, { transform: "translateX(0px)" }], { duration: 520, easing: CQ.EASE.out, keep: false });
-      });
-      els.forEach((e) => CQ.anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: CQ.EASE.out, keep: false }));
-      CQ.audio.play("ui.pop", { volume: 0.6 });
-      return CQ.sleep(520);
     },
     hide(now) {
       // (a chapter jump: the scene, the blur and the camera are put back by the reset)

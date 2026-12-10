@@ -4,7 +4,7 @@
 
 *Zippy's Crown Quest, Part 2*
 
-**Class 8 linear equations with the variable on both sides, on a balance scale and then with equations alone.**
+**Class 8 linear equations with the variable on both sides, on a balance scale and then in word problems.**
 
 [![Live demo](https://img.shields.io/badge/▶_Play-live_demo-00C7B7?style=for-the-badge)](https://crown-quest-ten.vercel.app)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
@@ -29,26 +29,24 @@ variable** to Class 8 learners (ages 12–14). In Part 2 the guardian's treasure
 crowns, and he only allows fair swaps: Zippy the monkey may take a crown only by giving a gold
 bar of exactly its mass. If the balance tips, an alarm wakes Grumble, the sleepy monster who
 guards the treasure. Now there are crowns on **both** pans, so the balance becomes an equation
-with x on both sides, solved by doing the same to both sides; then five more crowns are won with
-equations alone, and more with word problems: two delivery carts that charge differently,
-Zippy's target game in the castle, a treasure chest locked with a secret number, and a race between
-two runners by the castle wall, each turned into an equation and solved.
+with x on both sides, solved by doing the same to both sides; then more crowns are won with word
+problems: two delivery carts that charge differently, Zippy's target game in the castle, a treasure
+chest locked with a secret number, and a race between two runners by the castle wall, each turned
+into an equation and solved.
 
 ## Highlights
 
-- **Three balances, then five equations.** Balance 1 (3x + 2 = x + 10) and Balance 2
+- **Three balances, then four word problems.** Balance 1 (3x + 2 = x + 10) and Balance 2
   (4x + 3 = 2x + 11) are worked through on the balance, step by step, and checked by putting x back
   in; in Balance 3 (3x + 2 = x + 12) the child tries any bar and checks it. Then x on both sides,
-  brackets, a minus before a bracket, fractions and decimals, with no balance at all
-- **A balance that really weighs things.** Pans tip by the mass on them. The child drags the same
+  brackets, fractions and decimals, each in a word problem
+- **A balance that really weighs things.** Pans tip by the mass on them. The child taps the same
   crowns or coins off one pan (the balance tips) and then the other (it is level again), and each step
-  is written beside the balance as it happens; the crowns and coins stand in neat rows, easy to count
+  is written beside the balance as it happens, its right side once the right pan's are off; the
+  crowns and coins stand in neat rows, easy to count
 - **Choose boxes.** A blank in the working is a box: tapped, its answers drop out under it as
   golden tiles, and the child drags (or taps) one in. Wrong answers shake and are struck out; after
   two misses the right one glows
-- **The same to both sides, by hand.** In the equations, a step done to both sides (− 2x, ÷ 3, 15 ×)
-  is a golden tile: the child drags it into the left side, then into the right side, as the crowns
-  and coins are dragged off the left pan, then the right one, on the balances
 - **A word problem.** In a castle, two delivery carts charge differently (Cart A: 9 coins and 2 a box;
   Cart B: 3 coins and 5 a box). The child picks the equation that says both cost the same
   (2x + 9 = 5x + 3), then how many boxes make it true, and each cart's charge for 2 boxes checks it
@@ -62,8 +60,8 @@ two runners by the castle wall, each turned into an equation and solved.
   ahead and runs 0.2 km an hour. The child picks the equation 0.5x + 1.2 = 0.2x + 2.4, solves it a
   row at a time, checks each runner's distance in 4 hours (3.2 km), and the race is run, a clock
   counting the hours, until both reach the 3.2 km flag together
-- **Help when it is needed.** On an equation a wrong first answer is worked through together,
-  a row at a time; on the carts a wrong equation is built from each cart's total, one row at a time;
+- **Help when it is needed.** A wrong first answer is worked through together, a row at a time;
+  on the carts a wrong equation is built from each cart's total, one row at a time;
   in the target game from the 3 rounds, (x + 2) + (x + 2) + (x + 2) = 3(x + 2), and the final score;
   at the chest each clue is written as a fraction under it, and the two fractions make the equation;
   in the race each runner's distance is written under its card, from its speed and its head start
@@ -76,16 +74,18 @@ two runners by the castle wall, each turned into an equation and solved.
 
 1. Press **Play** on the title screen and meet the crowns, Zippy and Grumble. (On the title screen, tap Zippy,
    Grumble or the crown to hear them.)
-2. Solve the first two balances step by step: drag the crowns and coins off the pans, choose what
+2. Solve the first two balances step by step: tap the crowns and coins off the pans, choose what
    goes in each blank, check the answer, then give Zippy the 4-unit bar and he swaps it for a crown.
 3. On Balance 3, give Zippy any bar and work out each side with it: if the balance stays level he
    swaps it; if it tips, try another value.
-4. Solve the five equations: choose x. Tap **Next** after each solved one.
-5. Help Zippy pick a delivery cart: choose the equation that says both carts cost the same, then the
+4. Help Zippy pick a delivery cart: choose the equation that says both carts cost the same, then the
    number of boxes that makes it true. Tap **Next**.
-6. Play Zippy's target game: choose the equation that says the 3 rounds score as much as the final
+5. Play Zippy's target game: choose the equation that says the 3 rounds score as much as the final
    score, then x. Tap **Next**.
-7. Watch Zippy dance in the finale.
+6. Open the treasure chest: choose the equation the two clues make, then solve it. Tap **Next**.
+7. Watch the castle race: choose the equation for when both runners have gone as far, solve it and
+   check it. Tap **Next**.
+8. Watch Zippy dance in the finale.
 
 ## Tech stack
 
@@ -112,8 +112,8 @@ runs straight from the folder.
 
 | Shortcut | What it does |
 |---|---|
-| `index.html#B2` | Start at a chapter: `intro`, `B1`–`B3` (the balances), `Q1`–`Q5` (the equations), `Q6` (the delivery carts), `Q7` (the target game), `Q8` (the treasure chest), `Q9` (the castle race), `Q1D` (Q1 dragged to both sides, step by step: never reached in the story), `finale` |
-| `?qa=1` | Show **Next** on every screen for testing, and `Q1D` in the screens list and between ◀ ▶ |
+| `index.html#B2` | Start at a chapter: `intro`, `B1`–`B3` (the balances), `Q6` (the delivery carts), `Q7` (the target game), `Q8` (the treasure chest), `Q9` (the castle race), `finale` |
+| `?qa=1` | Show **Next** on every screen for testing |
 | `?sound=0` | No sound at all (for automated tests) |
 | `?lan=hi` | Play in that language, once `locales/locales.json` has it (English only so far) |
 | Esc | Pause, with Music, Sound effects, Voice and Reduced motion switches (the voice holds mid-line and goes on from there) |
@@ -136,9 +136,9 @@ crown-quest/
 │   └── clear_background.py  # the scene behind the balance uncluttered: no mountains, no far trees, one cloud
 ├── js/
 │   ├── i18n.js           # T('key'), the language (?lan=) and each line's voice clip
-│   ├── content.js        # every balance, equation and answer, and which words each part shows
-│   ├── flow.js           # the story: intro, the three balances, the equations, finale
-│   ├── part2.js          # the equations' board and the Choose box of a blank
+│   ├── content.js        # every balance, word problem and answer, and which words each part shows
+│   ├── flow.js           # the story: intro, the three balances, finale
+│   ├── part2.js          # the Choose box of a blank
 │   ├── carts.js          # Q6, the delivery carts: a word problem made into an equation and solved
 │   ├── targets.js        # Q7, Zippy's target game: 3 rounds and a final score, 3(x + 2) = x + 1
 │   ├── chest.js          # Q8, the locked treasure chest: two clues, (x − 1)/3 = (x + 3)/5

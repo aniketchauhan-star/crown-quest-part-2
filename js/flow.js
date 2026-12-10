@@ -1,7 +1,8 @@
 /*
  * Zippy's Crown Quest: the story.
- * Checkpoints, save/continue, chapter jumps, and the script for the intro, the three balances, the
- * equations (js/part2.js) and the finale. The words are in js/content.js.
+ * Checkpoints, save/continue, chapter jumps, and the script for the intro, the three balances and the
+ * finale (the word problems: js/carts.js, js/targets.js, js/chest.js, js/race.js). The words are in
+ * js/content.js.
  */
 (function () {
   "use strict";
@@ -12,22 +13,21 @@
   const say = (id, o) => CQ.say(id, o);
 
   // Part 2 ("The Balanced Treasure", storyboard of 2026-11-30): the intro, three balances with crowns on
-  // both pans (B1–B3), then five crowns won with equations alone (Q1–Q5), three word problems: the delivery
-  // carts (Q6: js/carts.js; storyboard "Two Delivery Carts", 2026-12-08), Zippy's target game (Q7:
-  // js/targets.js; storyboard "Zippy's target game", 2026-12-08), the locked treasure chest (Q8:
-  // js/chest.js; storyboard "The Discovery … Unlock the Treasure", 2026-12-08) and the castle race (Q9:
-  // js/race.js; storyboard "The Castle Race … Conclusion", 2026-12-09), and the finale.
-  // (Q1D, "Drag to both sides": Q1 solved step by step from the start, its both-sides steps dragged in; a
-  // screen of the screens list only, never reached in the story: asked 2026-12-04, "Make another screen of
-  // this so that I can see". SHOW_ONLY: screens the story passes by.)
-  const ORDER = ["intro", "B1", "B2", "B3", "Q1", "Q1D", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "finale"];
-  const SHOW_ONLY = ["Q1D"];
-  const CROWNS_AT = { intro: 0, B1: 0, B2: 1, B3: 2, Q1: 3, Q1D: 3, Q2: 4, Q3: 5, Q4: 6, Q5: 7, Q6: 8, Q7: 9, Q8: 10, Q9: 11, finale: 12 };
-  const LEVEL_OF = { intro: 1, B1: 1, B2: 2, B3: 3, Q1: 4, Q1D: 4, Q2: 5, Q3: 6, Q4: 7, Q5: 8, Q6: 9, Q7: 10, Q8: 11, Q9: 12, finale: 12 };
-  const SCENE_OF = { intro: "B1", B1: "B1", B2: "B2", B3: "B3", Q1: "B3", Q1D: "B3", Q2: "B3", Q3: "B3", Q4: "B3", Q5: "B3", Q6: "B3", Q7: "B3", Q8: "B3", Q9: "B3", finale: "B3" };
-  const isEq = (cp) => /^Q\d/.test(cp); // an equation with no balance (js/part2.js), or a word problem (js/carts.js, js/targets.js, js/chest.js, js/race.js): no balance in sight
-  // The gold bars wait off screen until a question asks for them ("Which bar…", "Ready to try?")
-  const BARS_HIDDEN = ["intro", "B1", "B2", "B3", "Q1", "Q1D", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "finale"];
+  // both pans (B1–B3), then four word problems: the delivery carts (Q6: js/carts.js; storyboard "Two
+  // Delivery Carts", 2026-12-08), Zippy's target game (Q7: js/targets.js; storyboard "Zippy's target game",
+  // 2026-12-08), the locked treasure chest (Q8: js/chest.js; storyboard "The Discovery … Unlock the
+  // Treasure", 2026-12-08) and the castle race (Q9: js/race.js; storyboard "The Castle Race … Conclusion",
+  // 2026-12-09), and the finale. (Five equations with no balance, Q1–Q5, stood between the balances and the
+  // word problems until the review of 2026-12-10: "Add the word problems instead of simple equations".)
+  // SHOW_ONLY: screens of the screens list the story passes by (none now).
+  const ORDER = ["intro", "B1", "B2", "B3", "Q6", "Q7", "Q8", "Q9", "finale"];
+  const SHOW_ONLY = [];
+  const CROWNS_AT = { intro: 0, B1: 0, B2: 1, B3: 2, Q6: 3, Q7: 4, Q8: 5, Q9: 6, finale: 7 };
+  const LEVEL_OF = { intro: 1, B1: 1, B2: 2, B3: 3, Q6: 4, Q7: 5, Q8: 6, Q9: 7, finale: 7 };
+  const SCENE_OF = { intro: "B1", B1: "B1", B2: "B2", B3: "B3", Q6: "B3", Q7: "B3", Q8: "B3", Q9: "B3", finale: "B3" };
+  const isEq = (cp) => /^Q\d/.test(cp); // a word problem (js/carts.js, js/targets.js, js/chest.js, js/race.js): no balance in sight
+  // The gold bars wait off screen until a question asks for them ("Which bar…", "Choose a gold bar…")
+  const BARS_HIDDEN = ["intro", "B1", "B2", "B3", "Q6", "Q7", "Q8", "Q9", "finale"];
   // Where a level begins when a chapter is opened straight away (Grumble snores there; a level
   // reached in the story gets its snores as Zippy peeks at him, see sneakBack)
   const SNORE_AT = ["B1", "B2", "B3"];
@@ -37,17 +37,18 @@
   // ------------------------------------------------------------------ steps of the story (Back and Next)
   // Each screen's story is a run of steps: a line said, with what comes with it, or a turn of the child's.
   // A screen begins at its step 0; each step after it begins at a mark in the script (newStep(), below,
-  // and in js/part2.js), before its line or the child's turn. Back and Next (top right; js/ui.js, CQ.nav)
+  // and in the word problems' scripts), before its line or the child's turn. Back and Next (top right; js/ui.js, CQ.nav)
   // go one step back or on (asked 2026-12-08: "next and back button work like the 1-1 interaction back and
   // forward no need to next full screen and backscreen"): the screen is set up afresh and its story runs
   // on, unseen and unheard, to the step asked for (CQ.ff, js/engine.js), which then plays as ever. On from
   // a screen's last step is the next screen's first; back from a screen's first step is the last step of
   // the screen before.
-  // The child's answers that change what comes after them (the gold bar given, an equation's first x)
-  // are kept (took) and given again, in order, as the story runs on past them (given), so Back and then
-  // Next come back to where the child was. An answer given anew (after Back) takes the place of the ones
-  // from there on. One the child has never given (Next pressed while it waits) is the right gold bar, or
-  // no x (the equation is worked through together, step by step). A screen begun afresh (the screens
+  // The child's answers that change what comes after them (the gold bar given, a word problem's first try
+  // at its equation or its x: js/part2.js, CQ.choose, opts.once) are kept (took) and given again, in
+  // order, as the story runs on past them (given), so Back and then Next come back to where the child was.
+  // An answer given anew (after Back) takes the place of the ones from there on. One the child has never
+  // given (Next pressed while it waits) is the right gold bar, or no first try (it is worked through
+  // together, step by step). A screen begun afresh (the screens
   // list, Replay, a restart, the story going on into it) forgets its answers.
   // To add to a script: `await newStep();` before each line, or turn of the child's, that is to be a step
   // of its own; and every wait in it through CQ.run, so the story can run on through it.
@@ -120,7 +121,7 @@
     },
   };
   const newStep = () => CQ.beats.mark();
-  // the screen before id in the story (one the story passes by, Q1D, is passed by)
+  // the screen before id in the story (one the story passes by, SHOW_ONLY, is passed by)
   function before(id) {
     let i = ORDER.indexOf(id) - 1;
     while (i >= 0 && SHOW_ONLY.includes(ORDER[i])) i--;
@@ -235,7 +236,7 @@
     CQ.audio.stopSpeech();
     CQ.ui.reset({ keepSpot: opts.keepSpot, keepSoft: carry ? "activity" : null });
     // (a Choose box's row of tiles left out, Part 2: js/part2.js; and its tap-here hand)
-    document.querySelectorAll(".p2-tiles, .p2-strip").forEach((e) => e.remove());
+    document.querySelectorAll(".p2-tiles").forEach((e) => e.remove());
     CQ.idle.disarm();
     document.querySelectorAll(carry ? ".activity:not(.handover)" : ".activity").forEach((e) => e.remove());
     CQ.world.drag.querySelectorAll(".wlabel, .ledge, .ledge-bar, .flyer").forEach((e) => e.remove());
@@ -252,8 +253,8 @@
       [CQ.world.barLayer, "0"],
       [CQ.world.zippyLayer, "0"],
     ].forEach(([l, op]) => (l.style.opacity = finale ? op : ""));
-    // (the balance, gone from behind the equations' board (js/part2.js, newBoard), stays gone while the
-    // board is handed over; any other screen has it back)
+    // (the balance, gone from behind a word problem (#world.eq-only), stays gone while its screen is handed
+    // to the next; any other screen has it back)
     if (!carry) CQ.world.root.classList.remove("eq-only");
     CQ.world.root.classList.remove("slow-dark");
     CQ.world.dark.style.opacity = 0;
@@ -288,7 +289,7 @@
     CQ.beats.orders[SCENE_OF[cp]] = CQ.bars.order;
     CQ.bars.setVisible(!BARS_HIDDEN.includes(cp));
     if (!carry && (isEq(cp) || finale)) {
-      // Balance 3 won (behind the equations' board): a 5 bar where Zippy's crown was
+      // Balance 3 won (behind the word problems): a 5 bar where Zippy's crown was
       const p = lv.pans.left;
       CQ.balance.setPan("left", [{ type: "bar", value: lv.crown, slot: "main" }].concat(CQ.panSpecs({ crowns: p.crowns - 1, coins: p.coins })));
       CQ.balance.evaluate({ instant: true });
@@ -640,24 +641,28 @@
   }
   // The crown Zippy holds is collected, on the words of the level's line that name it (L.won, asked
   // 2026-12-01: "the audio will say X, then X come"; the line used to come only after all of it): on
-  // levelOn ("The balance stays level!", "Another fair swap!", "Yes!") the balance wobbles, chimes and its
-  // hub flashes, Zippy "ooh!"; on crownOn ("Zippy collects a crown!", "Another crown for Zippy!") he lifts
-  // the crown up and puts it on his own head, and wears it while he celebrates and swings away. Resolves
-  // with { said }, the line's promise (the line may still be being said).
+  // levelOn ("Another fair swap!", "Yay!") the balance wobbles, chimes and its hub flashes, Zippy hugs the
+  // crown; on crownOn ("Another crown for Zippy!") he lifts the crown up and puts it on his own head, and
+  // laughs, the crown hopping, happy (review of 2026-12-10: "As he collects show him happy"; he was
+  // cross-eyed at it, then royal); he wears it while he celebrates and swings away. A level with no line
+  // (Balance 1: review of 2026-12-10, "Text not required"): the same, a moment apart. Resolves with
+  // { said }, the line's promise (the line may still be being said).
   async function collectCrown(L) {
     const z = CQ.zippy;
     const b = CQ.balance;
-    const text = CQ.T(L.won);
-    const said = say(L.won, { advance: "auto", pause: 300 });
+    const text = L.won ? CQ.T(L.won) : null;
+    let said = Promise.resolve();
+    if (L.won) said = say(L.won, { advance: "auto", pause: 300 });
+    else CQ.caption.hide();
     // the balance and Zippy, what the line is about, bright; Grumble and the jungle calm behind them till
     // he has celebrated (asked 2026-12-08: "when talking about another side then fade another side")
     look(() => [z.rig], { quiet: true });
-    await R.when(untilSaid(text, L.levelOn));
+    await R.when(text ? untilSaid(text, L.levelOn) : R.wait(400));
     b.wobble();
     CQ.audio.play("balance.level");
     b.flashEmblem();
     z.pose("ooh");
-    await R.when(untilSaid(text, L.crownOn));
+    await R.when(text ? untilSaid(text, L.crownOn) : R.wait(700));
     z.setHeld(null); // from here on, the crown is drawn in his crown sheet
     z.pose("crownLift");
     CQ.audio.play("ui.swoosh");
@@ -666,14 +671,14 @@
     CQ.audio.play("crown.plonk");
     await R.wait(320);
     z.wear(true);
-    z.pose("wow");
+    z.pose("joy"); // ha ha! the crown hops
     const hp = z.headPoint();
     CQ.fx.sparkle(CQ.world.fx, hp.x, hp.y, 16, 100);
     CQ.audio.play("crown.sparkle");
     CQ.audio.play("correct");
     CQ.hud.crowns++;
     await R.wait(700);
-    z.pose("proud");
+    z.pose("laugh");
     return { said };
   }
   // Equal masses: celebration. The level's own line is said as he puts the crown on (collectCrown), and
@@ -707,7 +712,7 @@
     CQ.fx.confetti(CQ.world.fx, 700, 420, o.firstTry ? 70 : 44);
     CQ.audio.play("confetti");
     await Promise.all([said, R.wait(laugh)]);
-    z.pose("idle");
+    z.pose("yes"); // (a cheeky thumbs-up, the crown on: happy till he swings away)
     look(null); // (the scene back, as he swings away and the light closes in on Grumble)
     CQ.track("level_complete", { level: CQ.hud.crowns });
   }
@@ -885,105 +890,147 @@
     CQ.audio.play("balance.level");
     await R.wait(560);
   }
-  // The child takes `things` off their pan (review of 2026-12-04: "Remove one crown from the left side. /
-  // User removes one crown. The balance tilts towards the right"; "group the three coins so they can be
-  // dragged together in a single action"): they glow and pulse (.p2-take, p2.css; still lit as they rise
-  // away), and a drag on any of them takes all of them along.
-  // Let go well away from where they stood, they rise and fade and what stays on the pan closes up; let go
-  // near it, they glide back. A tap, or Enter (keyboards, screen readers), takes them off too. After a while
-  // with nothing done, the hand shows the drag. Resolves once they are off (the balance is the caller's).
-  function dragOff(things) {
+  // The child taps things of one type off one pan, a tap each (review of 2026-12-10: "Tap a crown on the
+  // left-hand side to remove it.", "Tap 2 coins on the left-hand side."; until then they were dragged off,
+  // a group in one drag: review of 2026-12-04). `lit`, as many as are to come off, glow and pulse (.p2-take,
+  // p2.css), but any of that pan's crowns (or coins) will do: each one tapped rises and fades, still lit,
+  // and if it was not one of the lit ones, one of those stops pulsing, so as many pulse as are still to come
+  // off. A drag works too: one dragged well away goes, a lit one taking the others still lit along (the
+  // review of 2026-12-04: "group the three coins so they can be dragged together in a single action"); let
+  // go near where it stood, it glides back. Enter or Space (keyboards, screen readers) takes one off. After
+  // a while with nothing done, the hand taps the ones still lit. Once all are off, what stays on the pan
+  // closes up and it resolves (the balance is the caller's).
+  function tapOff(side, type, lit) {
     const b = CQ.balance;
     const S = CQ.BAL.S;
-    const els = things.map((it) => it.el);
-    const name = things[0].type === "crown" ? (things.length > 1 ? C().ui.dragCrowns : C().ui.dragCrown) : C().ui.dragCoins;
-    const FAR = 100; // balance units: let go this far away, they are off
+    const FAR = 100; // balance units: let go this far away, it is off
+    const need = lit.length;
+    const pool = onPan(side, type); // (what may be taken: every one of that type on the pan)
+    lit = lit.slice(); // (those still pulsing)
+    const gone = [];
+    const name = type === "crown" ? C().ui.tapCrown : C().ui.tapCoin;
     return R.when(
       new Promise((res) => {
+        if (!need) return res();
         let alive = true;
         let from = null;
+        let group = []; // (what a drag moves)
         let now = { dx: 0, dy: 0 }; // where they have been dragged to (balance units)
         const at = (dx, dy) => {
           now = { dx, dy };
-          els.forEach((e) => (e.style.translate = `${dx}px ${dy}px`));
+          group.forEach((it) => (it.el.style.translate = `${dx}px ${dy}px`));
         };
         // let go near where they stood (or the pointer taken away): they glide back onto the pan
         const back = (dx, dy) => {
-          els.forEach((e) => e.classList.remove("dragging"));
           CQ.audio.play("bar.return", { volume: 0.5 });
-          els.forEach((e) => {
-            e.style.translate = "";
-            CQ.anim(e, [{ translate: `${dx}px ${dy}px` }, { translate: "0px 0px" }], { duration: 300, easing: CQ.EASE.out, keep: false });
+          group.forEach((it) => {
+            it.el.classList.remove("dragging");
+            it.el.style.translate = "";
+            CQ.anim(it.el, [{ translate: `${dx}px ${dy}px` }, { translate: "0px 0px" }], { duration: 300, easing: CQ.EASE.out, keep: false });
           });
+          group = [];
           now = { dx: 0, dy: 0 };
         };
-        const done = (going) => {
-          els.forEach((e) => {
-            e.classList.remove("p2-drag", "dragging");
-            if (!going) e.classList.remove("p2-take"); // (going: lit as they rise and fade, then gone)
-            e.removeAttribute("role");
-            e.removeAttribute("aria-label");
-            e.tabIndex = -1;
-          });
+        // (going: lit as it rises and fades, then gone)
+        const plain = (it, going) => {
+          const e = it.el;
+          e.classList.remove("p2-drag", "dragging");
+          if (!going) e.classList.remove("p2-take");
+          e.removeAttribute("role");
+          e.removeAttribute("aria-label");
+          e.tabIndex = -1;
+        };
+        const done = () => {
+          alive = false;
+          pool.forEach((it) => plain(it, gone.includes(it)));
           CQ.idle.disarm();
           CQ.hand.stop();
         };
-        CQ.run.onCancel(() => {
-          alive = false;
-          done();
-        });
-        const off = async (dx, dy) => {
-          if (!alive) return;
-          alive = false;
-          done(true);
-          things.forEach((it) => (it.leaving = true));
+        CQ.run.onCancel(() => alive && done());
+        // these go (as many as are still to come off), rising and fading from where they are (dx, dy)
+        const off = (list, dx, dy) => {
+          list = list.filter((it) => pool.includes(it) && !gone.includes(it)).slice(0, need - gone.length);
+          if (!alive || !list.length) return;
+          CQ.hand.stop();
+          list.forEach((it) => {
+            gone.push(it);
+            it.leaving = true;
+            const k = lit.indexOf(it);
+            if (k >= 0) lit.splice(k, 1);
+            else {
+              // (not a lit one: the last lit one stops pulsing)
+              const o = lit.pop();
+              if (o) {
+                o.el.classList.remove("p2-take");
+                o.el.tabIndex = -1;
+              }
+            }
+            plain(it, true);
+            it.el.classList.add("p2-take");
+          });
           CQ.audio.play("ui.swoosh");
-          await Promise.all(
-            els.map((e, i) =>
-              CQ.anim(e, [{ translate: `${dx}px ${dy}px`, opacity: 1 }, { translate: `${dx}px ${dy - 90}px`, opacity: 0 }], { duration: 380, delay: i * 40, easing: CQ.EASE.in, essential: true })
-            )
+          const flights = list.map((it, i) =>
+            CQ.anim(it.el, [{ translate: `${dx}px ${dy}px`, opacity: 1 }, { translate: `${dx}px ${dy - 90}px`, opacity: 0 }], { duration: 380, delay: i * 40, easing: CQ.EASE.in, essential: true })
           );
-          glidePans(() => things.forEach((it) => b.removeItem(it)));
-          res();
+          if (gone.length < need) return;
+          // all of them off: what stays closes up
+          done();
+          Promise.all(flights).then(() => {
+            glidePans(() => gone.forEach((it) => b.removeItem(it)));
+            res();
+          });
         };
-        if (CQ.ff.on) return void off(0, 0); // (taken off at once while the story runs on to a step: CQ.ff)
-        els.forEach((el, i) => {
-          el.classList.add("p2-take", "p2-drag");
+        if (CQ.ff.on) return void off(lit, 0, 0); // (taken off at once while the story runs on to a step: CQ.ff)
+        pool.forEach((it) => {
+          const el = it.el;
+          el.classList.add("p2-drag");
           el.setAttribute("role", "button");
           el.setAttribute("aria-label", name);
-          el.tabIndex = i ? -1 : 0;
+          el.tabIndex = lit.includes(it) ? 0 : -1;
+          // a tap (or a press let go where it began, however long): this one off
+          const tapped = () => {
+            group.forEach((o) => o.el.classList.remove("dragging"));
+            group = [];
+            off([it], 0, 0);
+          };
           CQ.drag(el, {
-            enabled: () => alive,
+            enabled: () => alive && !gone.includes(it),
             start: (pt) => {
               from = CQ.camera.toWorld(pt);
-              els.forEach((e) => e.classList.add("dragging"));
-              CQ.audio.play(things[0].type === "coin" ? "coin.clink" : "ui.tap", { volume: 0.6 });
+              group = lit.includes(it) ? lit.filter((o) => !gone.includes(o)) : [it];
+              group.forEach((o) => o.el.classList.add("dragging"));
+              CQ.audio.play(type === "coin" ? "coin.clink" : "ui.tap", { volume: 0.6 });
               CQ.hand.stop();
             },
             move: (pt) => {
               const w = CQ.camera.toWorld(pt);
               at((w.x - from.x) / S, (w.y - from.y) / S);
             },
-            end: (pt) => {
+            end: (pt, moved) => {
+              if (!moved) return tapped();
               const w = CQ.camera.toWorld(pt);
               const dx = (w.x - from.x) / S;
               const dy = (w.y - from.y) / S;
-              els.forEach((e) => e.classList.remove("dragging"));
-              if (Math.hypot(dx, dy) > FAR) return off(dx, dy);
+              if (Math.hypot(dx, dy) > FAR) {
+                const g = group;
+                group = [];
+                g.forEach((o) => o.el.classList.remove("dragging"));
+                return off(g, dx, dy);
+              }
               back(dx, dy);
             },
-            tap: () => off(0, 0),
-            key: () => off(0, 0),
+            tap: tapped,
+            key: () => off([it], 0, 0),
             // the pointer taken away mid-drag: back onto the pan, not taken off
             cancel: () => alive && back(now.dx, now.dy),
           });
         });
-        // the hand shows it: from the things, up and away from the balance's middle
+        // the lit ones pulse from now on (they may have been lit already, from the words naming them)
+        lit.forEach((it) => it.el.classList.add("p2-take"));
+        // the hand shows it: a tap on each one still lit
         CQ.idle.arm(() => {
           if (!alive) return;
-          const c = b.itemCenter(things[0]);
-          const out = b.sideOf(things[0]) === "left" ? -1 : 1;
-          CQ.hand.drag(CQ.camera.toScreen(c), CQ.camera.toScreen({ x: c.x + out * 110, y: c.y - 190 }), 2);
+          CQ.hand.tapEach(lit.filter((it) => !gone.includes(it)).map((it) => CQ.camera.toScreen(b.itemCenter(it))));
         }, 6000);
       })
     );
@@ -1042,7 +1089,7 @@
     const row = eb.el.lastElementChild;
     // (the row as wide as it will be with its widest answer, so its = stays under the others)
     row.eqText = st.ask.replace("□", widest(st.options));
-    const f = eb.fit([...eb.el.children].map((r) => [r.eqText || "", r.classList.contains("final"), r.side]));
+    const f = eb.fit([...eb.el.children].map((r) => [r.eqText || "", r.classList.contains("final"), r.side, r.lead]));
     eb.size = f.size;
     eb.cols(f);
     const at = [...row.querySelectorAll(".wch")].find((c) => c.textContent === "□");
@@ -1050,7 +1097,7 @@
     if (at) at.replaceWith(blank);
     else row.appendChild(blank);
     CQ.fitBlank(blank, st.options);
-    // (its tiles drop out right under it, as on the equations' board (asked 2026-12-07: "down of the dotted
+    // (its tiles drop out right under it, as in the word problems' working (asked 2026-12-07: "down of the dotted
     // rectangle"; the working's rows stand in the middle of y 140–940, so there is room under the lowest
     // box: Balance 1's x = □ ends at y 878), and never over the balance: within the working's room)
     const room = () => {
@@ -1071,55 +1118,46 @@
     await R.wait(500);
     return row;
   }
-  // A step's drag (st.drag: { side, crowns | coins }): the line asks for it ("Remove one crown from the left
-  // side.", "Drag the two coins off the left pan."), those things glow and pulse, and once it has been said the child
-  // drags them off. The left pan first: the balance tips towards the right as they go, and the step's row
-  // is written with its left side's mark (− x, − 2) only, the right side's held back; then the right pan's:
-  // the held mark comes in on the row's right side, and the balance is level again. As in Part 1's Levels
-  // 8–9 (asked 2026-12-04: "which type of animation and transition you are using in part 1. Same use in
-  // this game"), each side's mark, once it is in, strikes through what it cancels and they fade back
-  // (+ 2 − 2; x + and − x: CQ.eqBoard.cancel), and the held mark comes in as Part 1's did, fading in with
-  // what stands beside it gliding over to make room (CQ.eqBoard.reveal).
-  async function dragStep(st) {
+  // A step's taps (st.take: { side, crowns | coins }): the line asks for them ("Tap a crown on the left-hand
+  // side to remove it.", "Tap 2 coins on the left-hand side."), those things glow and pulse, and once it has
+  // been said the child taps them off (tapOff). The left pan first: the balance tips towards the right as
+  // they go, and the step's row is written, its left side only, with its mark (− x, − 2); the = and the
+  // right side wait unseen in their places (review of 2026-12-10: "Till we remove from the right side do not
+  // show = 11"). Then the right pan's: the balance is level again, and the row's = and right side, with its
+  // mark, are written in. As in Part 1's Levels 8–9 (asked 2026-12-04: "which type of animation and
+  // transition you are using in part 1. Same use in this game"), each side's mark, once it is in, strikes
+  // through what it cancels and they fade back (+ 2 − 2; x + and − x: CQ.eqBoard.cancel).
+  async function tapStep(st) {
     const b = CQ.balance;
     const eb = CQ.eqBoard;
-    const side = st.drag.side;
-    const things = lastOf(side, st.drag.crowns ? "crown" : "coin", st.drag.crowns || st.drag.coins);
+    const side = st.take.side;
+    const type = st.take.crowns ? "crown" : "coin";
+    const things = lastOf(side, type, st.take.crowns || st.take.coins);
     b.clearGlow();
     CQ.lit.off();
-    // they glow and pulse from the words that name them ("one crown", "two coins": st.takeOn) till they
-    // are off (asked 2026-12-04: "highlight it properly and with pulse effect… so they can understand what
-    // should be removed"; until then they glowed softly from before the line, like any lit crown)
+    // they glow and pulse from the words that name them ("a crown", "2 coins": st.takeOn) till they are off
+    // (asked 2026-12-04: "highlight it properly and with pulse effect… so they can understand what should be
+    // removed"; until then they glowed softly from before the line, like any lit crown)
     const text = CQ.T(st.say);
     const said = say(st.say, { advance: "auto", pause: 150 });
-    // the other pan fades back on the words naming this one ("the left side", "the right pan": aboutOn)
-    // till they are off (asked 2026-12-08: "when talking about another side then fade another side"); both
-    // are back as the balance tips, or comes level again, so that is seen in full
+    // the other pan fades back on the words naming this one ("the left-hand side": aboutOn) till they are
+    // off (asked 2026-12-08: "when talking about another side then fade another side"); both are back as the
+    // balance tips, or comes level again, so that is seen in full
     const aside = R.when(untilSaid(text, st.aboutOn)).then(() => b.onlySide(side));
     await R.when(untilSaid(text, st.takeOn));
     things.forEach((it) => it.el.classList.add("p2-take"));
     await Promise.all([said, aside]);
-    await dragOff(things);
+    await tapOff(side, type, things);
     b.onlySide(null);
     b.evaluate(); // (it tips, or comes level again)
     if (side === "left" && st.row) {
-      const writing = eb.set(st.row);
-      const row = eb.el.lastElementChild;
-      const held = row.querySelector(".eb-r .both");
-      if (held) {
-        held.style.display = "none"; // (taking no room until it comes: reveal)
-        row.held = held;
-      }
-      await R.when(writing);
+      await R.when(eb.set(st.row, { hold: true }));
       await R.when(eb.cancel("left"));
       await R.wait(500);
       return;
     }
-    const row = eb.el.lastElementChild;
-    const held = row && row.held;
-    if (held) {
-      row.held = null;
-      await R.when(eb.reveal(".eb-r .both"));
+    if (eb.held()) {
+      await R.when(eb.writeHeld());
       await R.when(eb.cancel("right"));
     }
     await R.wait(700); // (the beam swings back to level meanwhile)
@@ -1129,7 +1167,7 @@
   // thing at a time"): what the line is about lights up (glowOn), things are counted (countOn), its row of
   // working is written (rowOn), both sides are shared into two groups (groupsOn, the right pan on
   // groupsRightOn), the level beam lights up (beamOn). Each beat waits for its own words and nothing else.
-  // What a step lights goes off as the step ends. A drag step (dragStep) waits for the child.
+  // What a step lights goes off as the step ends. A tap step (tapStep) waits for the child.
   async function solveOnBalance(steps) {
     const eb = CQ.eqBoard;
     const b = CQ.balance;
@@ -1140,8 +1178,8 @@
         if (st.keepOne) await keepOneGroup();
         continue;
       }
-      if (st.drag) {
-        await dragStep(st);
+      if (st.take) {
+        await tapStep(st);
         continue;
       }
       const text = CQ.T(st.say);
@@ -1242,14 +1280,16 @@
     }
   }
   // The check, x put back in (review of 2026-12-04), each line its own screen, each mark on its words:
-  // "Let's check if x = 4 is correct." (k.say): the balance as it began comes back, and the equation by
-  // itself; "Find the value of the left-hand side.": the left pan lit, LHS = 3 × 4 + 2 = □ written, its
-  // blank a Choose box (Part 1's check, the side's own colour); the same for the right-hand side. Balances 1
-  // and 2 then go on: "The left-hand side is 14.", that row and its pan lit; "The right-hand side is 14.";
-  // "Both sides are equal!": both lit, and every crown made four coins at once; "The balance is still
-  // level.": the beam lit; "So, x = 4 is the solution!": x = 4 written in green and lit. Balance 3 (the
-  // child's bar, v): the crowns made v coins once both sides are worked out, then equal (the balance stays
-  // level) or tipped (it tips, on "tipped"). Resolves with true when both sides are equal.
+  // "Let's check if x = 4 is correct." (k.say; Balance 3: "Let's check if your chosen value balances both
+  // sides.", review of 2026-12-10): the balance as it began comes back, and the equation by itself (Balance
+  // 3: the working opens beside the balance for it); "Find the value of the left-hand side.": the left pan
+  // lit, LHS = (3 × 4) + 2 = □ written, its blank a Choose box (Part 1's check, the side's own colour); the
+  // same for the right-hand side. Balances 1 and 2 then go on: "The left-hand side is 14.", that row and its
+  // pan lit; "The right-hand side is 14."; "Both sides are equal!": both lit, and every crown made four coins
+  // at once; "The balance is still level.": the beam lit; "So, x = 4 is the solution!": x = 4 written in
+  // green and lit, at the left like the rows over it. Balance 3 (the child's bar, v): the crowns made v
+  // coins once both sides are worked out, then equal (the balance stays level) or tipped (it tips, on
+  // "tipped"). Resolves with true when both sides are equal.
   async function checkOnBalance(L, v) {
     const b = CQ.balance;
     const eb = CQ.eqBoard;
@@ -1257,13 +1297,12 @@
     const fill = (s) => CQ.fmt(s, { v });
     if (k.say) {
       await newStep();
-      const t = CQ.T(k.say);
       const said = say(k.say, { advance: "auto", pause: 300 });
-      // the balance as it began (its crowns and coins back), then the working done with fades away and
-      // the equation is written by itself
+      // the balance as it began (its crowns and coins back), then the working done with fades away (or the
+      // working opens beside the balance) and the equation is written by itself
       const asBegan = SIDES.every((s) => onPan(s, "crown").length === L.pans[s].crowns && onPan(s, "coin").length === L.pans[s].coins);
       if (!asBegan) await swapPans(() => setPans(L));
-      await R.when(eb.clear());
+      await R.when(eb.isOpen ? eb.clear() : eb.open());
       await R.when(eb.show(L.eq));
       await said;
     } else {
@@ -1332,15 +1371,18 @@
       beamLit();
       await said2;
       b.beam.classList.remove("eq-lit");
-      // "So, x = 4 is the solution!": x = 4, in green, lit as it is said
+      // "So, x = 4 is the solution!": x = 4, in green, lit as it is said, starting at the left as the LHS
+      // and RHS over it do (review of 2026-12-10: "Correct the alignment")
       await newStep();
       const t3 = CQ.T(k.sol);
       const said3 = say(k.sol, { advance: "auto", pause: 600 });
       await R.when(untilSaid(t3, "x ="));
-      const solving = eb.set(`x = ${v}`, { final: true });
-      CQ.lit.on([eb.el.lastElementChild]);
+      const solving = eb.set(`x = ${v}`, { final: true, lead: true });
+      const solRow = eb.el.lastElementChild;
+      CQ.lit.on([solRow]);
       await R.when(solving);
-      CQ.fx.confetti(CQ.ui.layer, CQ.centerOf(eb.el.lastElementChild).x, CQ.centerOf(eb.el.lastElementChild).y, 30);
+      const sc = CQ.centerOf(solRow.firstElementChild || solRow); // (from the answer itself, not its row's width)
+      CQ.fx.confetti(CQ.ui.layer, sc.x, sc.y, 30);
       CQ.audio.play("correct");
       await said3;
       CQ.lit.off();
@@ -1540,13 +1582,16 @@
     await said5;
     CQ.lit.off();
     b.onlySide(null);
-    // "On this side, 1 crown and 10 coins make x + 10.": the right pan lit on "this side"; its crown and
-    // x on "1 crown", its ten coins counted and + 10 on "10 coins"; all of it lit on "x + 10"
+    // "On this side, 1 crown and 10 coins make x + 10.": the right pan lit on "this side", the left one
+    // and its 3x + 2 faded back (review of 2026-12-10: "Fade the left side", the pan and its words ringed
+    // together); its crown and x on "1 crown", its ten coins counted and + 10 on "10 coins"; all of it lit
+    // on "x + 10"
     await newStep();
     const t6 = CQ.T("b1L6");
     const said6 = say("b1L6");
     await R.when(untilSaid(t6, "this side"));
     b.onlySide("right"); // (and now the left one, while the right one is)
+    CQ.anim(names[0], [{ opacity: 0.3 }], { duration: 400, easing: CQ.EASE.in });
     b.glowSides(true, "right");
     await R.when(untilSaid(t6, "1 crown"));
     b.glowSides(false);
@@ -1564,6 +1609,7 @@
     await said6;
     CQ.lit.off();
     b.onlySide(null);
+    CQ.anim(names[0], [{ opacity: 1 }], { duration: 400, easing: CQ.EASE.out });
     // "Since the balance is level, 3x + 2 = x + 10." (one line since the review of 2026-12-04): the level
     // beam lit on "level"; both sides lit on "3x + 2"; then the balance glides to the left and the two come
     // together at the right, the = between them as it is said
@@ -1624,23 +1670,17 @@
     await giveAndSwap(L);
   }
   // Balance 3: the child tries a bar, and checks it as in Part 1 (review of 2026-12-04: "The verification
-  // should not be automated"): the equation over the balance as the line names the crown, the bars on
-  // "Ready to try?"; the child gives Zippy any bar; beside the balance each side is worked out with that
-  // value (checkOnBalance), the crowns kept until both are, then made coins. Equal: the balance is level, and
-  // Zippy swaps the bar for a crown. Tipped: "Try another value.", he hands the bar back (Tried) and the
-  // child chooses again.
+  // should not be automated"). "Another crown! Choose a gold bar to swap for it." (review of 2026-12-10;
+  // its equation is no longer written over the balance: "Remove equation"): the balance in view, the rest of
+  // the scene calm behind it, on "Another crown"; the bars come onto their stands on "gold bar"; the child
+  // gives Zippy any bar; beside the balance each side is worked out with that value (checkOnBalance), the
+  // crowns kept until both are, then made coins. Equal: the balance is level, and Zippy swaps the bar for a
+  // crown. Tipped: "Try another value.", he hands the bar back (Tried) and the child chooses again.
   async function runB3() {
     const L = LV().B3;
     const t = CQ.T(L.intro);
-    const strip = CQ.el("div", "p2-strip", CQ.ui.layer, CQ.rich(L.eq));
-    CQ.hideNow(strip);
-    onSaid(t, L.eqOn, () => {
-      look(() => []); // (the crown to collect: the balance, the rest of the scene calm behind it)
-      strip.style.opacity = "";
-      CQ.audio.play("ui.pop", { volume: 0.6 });
-      CQ.writeIn(strip, 0, 45);
-    });
-    onSaid(t, "Ready", () => {
+    onSaid(t, L.introOn, () => look(() => []));
+    onSaid(t, L.barsOn, () => {
       showBars();
       askBars();
     });
@@ -1650,7 +1690,6 @@
       const v = await giveBar(L.bars.filter((x) => CQ.bars.get(x).state !== "tried"), L.crown);
       CQ.focus.off();
       CQ.track("answer", { level: L.n, bar: v, try: misses + 1 });
-      if (strip.isConnected) CQ.anim(strip, [{ opacity: 0 }], { duration: 300, essential: true }).then(() => strip.remove()); // (from however it is now)
       await R.wait(400);
       const equal = await checkOnBalance(L, v);
       await backToScene(L);
@@ -1661,12 +1700,6 @@
       await newStep(); // (the next try: a step of its own)
       askBars();
     }
-  }
-
-  // ------------------------------------------------------------------ PART 2: just equations (slides 60–126)
-  // Each crown is an equation, on a board of its own (js/part2.js); the board of one is handed to the next.
-  async function runEquation(i) {
-    await CQ.activityEquation(i);
   }
 
   // ------------------------------------------------------------------ FINALE
@@ -1681,12 +1714,6 @@
     B1: runB1,
     B2: runB2,
     B3: runB3,
-    Q1: () => runEquation(0),
-    Q1D: () => CQ.activityEquation(0, { worked: true }),
-    Q2: () => runEquation(1),
-    Q3: () => runEquation(2),
-    Q4: () => runEquation(3),
-    Q5: () => runEquation(4),
     Q6: () => CQ.activityCarts(),
     Q7: () => CQ.activityTargets(),
     Q8: () => CQ.activityChest(),
@@ -1694,8 +1721,8 @@
     finale: runFinale,
   };
   CQ.flow.ORDER = ORDER;
-  // the screen the story goes on to after id (one it passes by, Q1D, passed by): an equation hands its board
-  // to it (js/part2.js)
+  // the screen the story goes on to after id (one it passes by, SHOW_ONLY, passed by): a word problem hands
+  // its screen to it (js/carts.js, handOn)
   CQ.flow.after = (id) => {
     let i = ORDER.indexOf(id) + 1;
     while (i < ORDER.length - 1 && SHOW_ONLY.includes(ORDER[i])) i++;

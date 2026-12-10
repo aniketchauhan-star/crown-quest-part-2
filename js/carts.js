@@ -1,8 +1,8 @@
 /*
- * Zippy's Crown Quest, Part 2: Q6, the delivery carts. A word problem after the five equations (storyboard
- * "Two Delivery Carts", 2026-12-08: "this is the 6th question"): Zippy has treasure boxes to move across
- * the castle, two carts charge differently, and the child picks the equation that says both cost the same,
- * then solves it. Its screens and numbers are in js/content.js (carts, with notes on each screen), its words
+ * Zippy's Crown Quest, Part 2: Q6, the delivery carts. The first word problem, straight after the balances
+ * (storyboard "Two Delivery Carts", 2026-12-08: "this is the 6th question"; review of 2026-12-10: "Add the
+ * word problems instead of simple equations"): Zippy has treasure boxes to move across the castle, two
+ * carts charge differently, and the child picks the equation that says both cost the same, then solves it. Its screens and numbers are in js/content.js (carts, with notes on each screen), its words
  * in locales/locales.json (q6…), its place in the story in js/flow.js.
  * It is made of the game's own pieces: the question bar and the voice (CQ.say), the Choose box and its
  * tiles (js/part2.js, CQ.choose), Part 1's rows of working written in by hand (CQ.writeIn), what the voice
@@ -62,13 +62,13 @@
     roomB: { x: 985, y: 590, w: 730, h: 320, max: 70 }, // 7B: Cart B's
     roomAsk: { x: 205, y: 610, w: 1510, h: 150, max: 104 }, // 6: the Choose box of the three equations
     roomEq: { x: 205, y: 640, w: 1510, h: 280, max: 150 }, // 7C: the equation, made of the two totals (under them)
-    // 8, 9: the equation by itself, and its working, in the middle of the screen and as big as on the
-    // equations' board (js/part2.js: up to 150 px); its lowest Choose box's tiles end by y 1056
+    // 8, 9: the equation by itself, and its working, in the middle of the screen and big (up to 150 px, as
+    // Part 1's practice); its lowest Choose box's tiles end by y 1056
     roomSolve: { x: 60, y: 130, w: 1800, h: 740, max: 150 },
   };
   const BASE = 80; // px: the working is measured at this size, then drawn as big as its room lets it
   const MIN = 34;
-  const GLIDE = 650; // ms: rows glide to their new places (as on the equations' board, js/part2.js)
+  const GLIDE = 650; // ms: rows glide to their new places
   const FADE = 420; // ms: what goes fades out first
   // The word problems' tempo (Q6, Q7, Q8; asked 2026-12-08: "the things should come slow and show equations
   // easily user can understand"): one thing at a time, each coming in no faster than a concept reveal
@@ -334,7 +334,7 @@
   }
 
   // Behind the solve, once the castle has gone from behind the equation, the dark fade over the blurred
-  // jungle, as behind the equations' board (js/part2.js, newBoard; asked 2026-12-09: "Make like before,
+  // jungle, as behind the balances' working (asked 2026-12-09: "Make like before,
   // fade black… implement this on all game"): its dark (.nb-dim) lies under the castle all along and shows
   // as the castle fades; the bands round the stage go dark with it (CQ.soft's shade: 2, nearly black; 0
   // while the castle is up, its own picture in the bands); and the working turns from dark letters on the
@@ -394,7 +394,7 @@
     w.grid.style.fontSize = size + "px";
   }
   // A new row under the others, written in by hand; the rows there glide to their new places and size
-  // first (the step being worked is teal, the ones before in the bright ink, as on the equations' board).
+  // first (the step being worked is teal, the ones before in the bright ink).
   async function addRow(w, text, cls, options) {
     CQ.lit.off();
     const row = makeRow(text, cls, options);
@@ -687,26 +687,37 @@
     const Q = C().carts;
     const on = Q.on;
     CQ.next.showNext(false);
-    // the last equation's board, handed over (the child tapped Next on it): it goes as the castle comes
+    // "We've used the balance to find x. Now, let's use equations to solve real-life problems." (review of
+    // 2026-12-10), the balance just won still in view: both its pans lit on "the balance"; the castle comes
+    // as the line ends, on "real-life problems" (the line's own step)
+    const t0 = T("qIntro");
+    const intro = say("qIntro", { advance: "auto", pause: 500 });
+    await untilSaid(t0, "the balance");
+    CQ.balance.glowSides(true);
+    await untilSaid(t0, "real-life problems");
+    CQ.balance.glowSides(false);
+    // (a screen handed over by the one before, if any: it goes as the castle comes)
     const handed = CQ.ui.overlay.querySelector(".activity.handover");
     if (handed) handed.classList.remove("handover");
     const S = build(Q);
     const rooms = S.rooms;
-    // (the question bar's wider room, as on the equations' board: no Zippy on his vine at the top left)
+    // (the question bar's wider room: no Zippy on his vine at the top left)
     CQ.soft.set("activity", [], 0);
     CQ.zippy.setVisible(false);
-    // behind the castle the jungle, blurred, with no balance, Grumble or bars, as behind the equations'
-    // board (js/part2.js, newBoard): under the dark when the castle goes from behind the equation (8, 9:
-    // darkBehind)
+    // behind the castle the jungle, blurred, with no balance, Grumble or bars (p2.css, #world.eq-only; the
+    // balance fades out as the castle comes): under the dark when the castle goes from behind the equation
+    // (8, 9: darkBehind)
     CQ.world.root.classList.add("eq-only");
     R().onCancel(() => S.band && S.band.remove()); // (a jump to another screen)
     if (handed) fadeOut(handed, 500).then(() => handed.remove());
     CQ.audio.play("ui.swoosh", { volume: 0.6 });
     castleBand(S, true);
     await when(CQ.anim(S.root, [{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: CQ.EASE.out, essential: true }));
+    await when(intro);
 
     // ---- 1. The mission: Zippy jumps in on "Zippy"; the treasure boxes drop onto their pile one by one
     // on "treasure boxes"
+    await newStep();
     {
       const t = T("q6Mission");
       const said = say("q6Mission", { advance: "auto", pause: 500 });
@@ -874,7 +885,7 @@
     }
 
     // ---- 8. Solve the equation: the cards, the tag and the castle go, leaving the dark fade (the equation
-    // by itself, as Q1 to Q5: asked 2026-12-04; the dark: 2026-12-09, darkBehind), and the
+    // by itself: asked 2026-12-04; the dark: 2026-12-09, darkBehind), and the
     // equation glides into the middle and grows; x lit on "value of x"; the line said, the Choose box of the
     // number of boxes, a first try
     await newStep();

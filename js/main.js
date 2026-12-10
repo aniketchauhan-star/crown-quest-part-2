@@ -1,7 +1,7 @@
 /*
  * Zippy's Crown Quest: boot + title screen.
  * Chapter links (handy for teachers): index.html#B2 makes Start begin at that checkpoint
- * (intro, B1–B3 for the balances, Q1–Q5 for the equations, finale).
+ * (intro, B1–B3 for the balances, Q6–Q9 for the word problems, finale).
  * ?cp=B2 does the same when opened locally.
  */
 (function () {
