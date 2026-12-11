@@ -49,7 +49,7 @@
       const v = opts.once ? CQ.beats.given(null) : answer;
       if (v == null || key(v) !== key(answer)) return { promise: Promise.resolve({ ok: false, value: v == null ? null : key(v), el: blank }), cancel() {} };
       const s = CQ.el("span", "p2-ans");
-      s.innerHTML = CQ.rich(key(answer));
+      s.innerHTML = CQ.richEq(key(answer)); // (as the row's own maths: 2x one term, .xt, never lit as a bare 2)
       blank.replaceWith(s);
       return { promise: Promise.resolve({ ok: true, value: key(answer), el: s }), cancel() {} };
     }
@@ -120,7 +120,7 @@
       CQ.anim(tray, [{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: CQ.EASE.in, keep: false });
       await CQ.sleep(340);
       const s = CQ.el("span", "p2-ans");
-      s.innerHTML = CQ.rich(key(answer));
+      s.innerHTML = CQ.richEq(key(answer)); // (as the row's own maths: 2x one term, .xt, never lit as a bare 2)
       const row = blank.closest(".pr-row") || blank.parentNode;
       const cells = row ? [...row.children].filter((c) => c !== blank) : [];
       CQ.flip(cells, () => blank.replaceWith(s), GLIDE);

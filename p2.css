@@ -887,6 +887,117 @@ html.reduced-motion .q6-ember {
 .q6-room.q6-list .pr-row > .pall {
   justify-self: start;
 }
+/* A calculation panel (js/carts.js, wordKit.panel; review of 2026-12-11: "Consider using a subtle dedicated
+   calculation panel instead of placing text directly on the brick background… The thick white outline,
+   large font size, and multiple text colours make the content look cluttered… Establish a clear visual
+   hierarchy between the instruction and the interactive expression"): a card worked out right under it, in
+   a soft cream panel as wide as the card, a notch pointing up to it; in it the steps one under another, each
+   an instruction, smaller and in a muted brown (.p2-note), over its expression, bold in the card's own
+   brown (.p2-line): one ink, no outline. Its size is the same in every word problem (wordKit.SIZE.panel). Its
+   Choose box is a solid gold box with its ? and a ▾ in it. As its working flies on (clearPanels), the panel
+   fades (.p2-clear). */
+.q6 > .q6-room.p2-panel {
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 22px 30px;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+.q6-room.p2-panel::before,
+.q6-room.p2-panel::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  transition: opacity 0.45s ease-out;
+}
+.q6-room.p2-panel::before {
+  inset: 0;
+  border-radius: 28px;
+  background: linear-gradient(#fffdf5, #fbf1d9);
+  border: 3px solid rgba(166, 116, 40, 0.38);
+  box-shadow: 0 12px 26px rgba(20, 8, 30, 0.3);
+}
+/* (its notch: a corner of its own cream under the card's middle, its two edges in the panel's rim) */
+.q6-room.p2-panel::after {
+  left: 50%;
+  top: -14px;
+  width: 26px;
+  height: 26px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: #fffdf5;
+  border-left: 3px solid rgba(166, 116, 40, 0.38);
+  border-top: 3px solid rgba(166, 116, 40, 0.38);
+  border-top-left-radius: 5px;
+}
+.q6-room.p2-panel.p2-clear::before,
+.q6-room.p2-panel.p2-clear::after {
+  opacity: 0;
+  transition: opacity 0.42s ease-in;
+}
+.q6 .p2-panel .pr-work {
+  color: #3b2414;
+  text-shadow: none;
+  row-gap: 0.1em;
+}
+.q6 .p2-panel .pr-row > * {
+  color: #3b2414;
+  text-shadow: none;
+}
+.q6 .p2-panel .pr-row.p2-note > .pall {
+  margin-top: 0.6em;
+  font-size: 0.76em;
+  font-weight: 700;
+  color: #8a6236;
+}
+.q6 .p2-panel .pr-row.p2-note:first-child > .pall {
+  margin-top: 0;
+}
+.q6 .p2-panel .pr-row.final > * {
+  color: #0b7f40;
+}
+.q6 .p2-panel .pr-box.p2-box {
+  padding: 0 1em 0 0.32em;
+  border: 0.075em solid #d39a26;
+  border-radius: 0.24em;
+  background-color: #fff2c4;
+  box-shadow: 0 0.06em 0 rgba(122, 77, 0, 0.35);
+  color: #3b2414;
+}
+/* (its ▾ in it, at its right, while its tiles are in it: the nodding arrow under a box elsewhere) */
+.q6 .p2-panel .nt-drop::after {
+  left: auto;
+  right: 0.34em;
+  top: 50%;
+  width: 0.24em;
+  height: 0.24em;
+  margin: -0.2em 0 0;
+  border-right: 0.085em solid #a66a00;
+  border-bottom: 0.085em solid #a66a00;
+  border-radius: 0 0 0.05em 0;
+}
+.q6 .p2-panel .nt-drop.nt-shut::after {
+  animation: none;
+}
+.q6 .p2-panel .nt-drop.nt-hover {
+  border-color: #f2a300;
+  background-color: #ffe48f;
+}
+.q6 .p2-panel .nt-drop.nt-ok {
+  border-color: #2fae64;
+  background-color: #dcf5e4;
+  color: #0b7f40;
+}
+.q6 .p2-panel .nt-drop.nt-no {
+  border-color: #e0604f;
+  background-color: #fde2dd;
+  color: #b3261e;
+}
+.q6 .p2-panel .pr-box.p2-box.melt {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
 /* The working's two looks. On the pale wall (the castle, the room, the track: while it is up) dark letters
    in a thin cream rim, each state a deep colour, so they read on the pale stone. Once the wall has gone
    (the solve: .q6-dark, js/carts.js, darkBehind) the dark fade is behind them, as behind the equations'

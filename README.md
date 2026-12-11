@@ -60,11 +60,13 @@ into an equation and solved.
   ahead and runs 0.2 km an hour. The child picks the equation 0.5x + 1.2 = 0.2x + 2.4, solves it a
   row at a time, checks each runner's distance in 4 hours (3.2 km), and the race is run, a clock
   counting the hours, until both reach the 3.2 km flag together
-- **Help when it is needed.** A wrong first answer is worked through together, a row at a time;
-  on the carts a wrong equation is built from each cart's total, one row at a time;
+- **Help when it is needed.** A wrong first answer is worked through together, a row at a time,
+  one operation on both sides per step (the x term first, then the number), the whole working in view
+  at one size; a wrong equation is built in a small calculation panel under each card, an instruction
+  over its expression: on the carts from each cart's total, one row at a time;
   in the target game from the 3 rounds, (x + 2) + (x + 2) + (x + 2) = 3(x + 2), and the final score;
-  at the chest each clue is written as a fraction under it, and the two fractions make the equation;
-  in the race each runner's distance is written under its card, from its speed and its head start
+  at the chest each clue is written as a fraction, and the two fractions make the equation;
+  in the race each runner's distance, from its speed and its head start
 - **Teacher-friendly.** A screens list and a replay button sit at the top left, chapter links
   like `index.html#B2` jump straight in, and Esc pauses the game
 - **Runs anywhere.** Works offline from `index.html`, keeps a 16:9 stage on any screen, installs

@@ -55,11 +55,12 @@
     // its lowest Choose box for its tiles (123 px tall, 40 px under it: js/part2.js, CQ.choose).
     // (5: its tiles a little smaller than the others, so the three equations fit side by side: race.css)
     roomAsk: { x: 95, y: 640, w: 1730, h: 156, max: 104 }, // 5: the Choose box of the three equations
-    roomA: { x: 95, y: 560, w: 850, h: 300, max: 84 }, // 6: Runner A's distance, under its card
-    roomB: { x: 975, y: 560, w: 850, h: 300, max: 84 }, // 6: Runner B's
+    // 6: each runner's distance, in its calculation panel under its card, as wide as it (js/carts.js,
+    // wordKit.panel; its notch pointing up to the card)
+    panel: [{ x: 95, y: 556, w: 850, h: 290 }, { x: 975, y: 556, w: 850, h: 290 }],
     roomEq: { x: 95, y: 600, w: 1730, h: 300, max: 140 }, // 6: the equation, made of the two distances
-    zippySolve: { x: 44, y: 600, h: 440 }, // 7: Zippy beside the working, at the left
-    roomSolve: { x: 470, y: 130, w: 1410, h: 740, max: 130 }, // 7: the equation and its working
+    // 7: the equation and its working, by themselves in the middle of the screen (js/carts.js, SOLVE; as
+    // Q8's, review of 2026-12-11: "Remove zippy and equation will be in center")
     roomAns: { x: 660, y: 150, w: 600, h: 150, max: 120 }, // 8: x = 4, at the top, over the checks
     check: [{ x: 140, y: 320 }, { x: 1020, y: 320 }], // 8: (760 x 480: race.css)
     clock: { x: 960, y: 230 }, // 9: the clock of the race (its middle)
@@ -134,8 +135,9 @@
     S.clock.setAttribute("aria-live", "polite");
     setClock(S, 0);
     CQ.pos(S.clock, AT.clock.x, AT.clock.y);
-    // the working's rooms: each runner's distance, and the equation's
-    S.rooms = { A: K.room(root, AT.roomA), B: K.room(root, AT.roomB), C: K.room(root, AT.roomAsk) };
+    // each runner's calculation panel (6), and the equation's room
+    S.panels = Q.runners.map((r, i) => K.panel(root, AT.panel[i]));
+    S.rooms = { C: K.room(root, AT.roomAsk) };
     CQ.hideNow([S.banner, S.flag, S.start, S.finish, S.zippy, ...S.cards, ...S.runners, th, S.tag, ...S.checks, S.clock]);
     return S;
   }
@@ -341,48 +343,6 @@
     }
     await wait(K.TEMPO.look);
   }
-  // What a line names in the working lit as it is said (content.js: lit, [{ on, what, in }]), as CQ.lit.along,
-  // and a term by itself too ("0.2x": that term, not every x term). in "eq": the equation's row, otherwise
-  // the newest row.
-  function find(root, what) {
-    if (/^[\d.]+x$/.test(what)) return [...root.querySelectorAll(".xt")].filter((t) => t.textContent === what);
-    return CQ.lit.find(root, what);
-  }
-  function lightAlong(id, beats, w) {
-    const text = T(id);
-    const gen = CQ.gen;
-    (beats || []).forEach((bt) =>
-      CQ.caption.when(text, bt.on).then(() => {
-        if (gen !== CQ.gen) return;
-        const rows = K.rowsOf(w);
-        const root = bt.in === "eq" ? rows[0] : rows[rows.length - 1];
-        if (!root) return;
-        CQ.lit.on(find(root, bt.what));
-      })
-    );
-  }
-  // The equation solved together, a row at a time, in room w (content.js: solve): each step's line said,
-  // what it names lit as it is said, then its row with a blank a Choose box; the last answer's confetti
-  async function solveTogether(w, steps) {
-    for (const st of steps) {
-      await newStep();
-      if (st.say) {
-        say(st.say, { advance: "none" });
-        lightAlong(st.say, st.lit, w);
-        await untilEnd(st.say);
-        await K.litOff();
-      } else CQ.caption.hide();
-      const ch = await K.askRow(w, st.ask, st.options, st.answer);
-      await when(ch.promise);
-      if (st.final) {
-        ch.row.classList.replace("p2-now", "final");
-        const c = CQ.centerOf(ch.row.cells[2] || ch.row.cells[0]);
-        CQ.fx.confetti(CQ.ui.layer, c ? c.x : 960, c ? c.y : 420, 44);
-        CQ.audio.play("confetti");
-      }
-      await wait(500);
-    }
-  }
   // A check's rows written in, one after another (8)
   async function writeCheck(ck) {
     for (const [k, cells] of ck.rows.entries()) {
@@ -554,59 +514,75 @@
           await said;
           [0, 1].forEach((i) => lightCard(S, i, false));
         }
+        // each runner's distance in its calculation panel under its card, the other card (and its panel)
+        // faded back: "Runner A runs 0.5 km per hour.", its speed on the card lit as it is written, then
+        // "Distance in x hours = □ km"; "Add the head start of 1.2 km.", its head start lit, then "Total
+        // distance = □ km", in green once found
+        const panels = S.panels;
         const dists = [];
         for (const i of [0, 1]) {
           const r = Q.runners[i];
-          const w = i ? rooms.B : rooms.A;
-          // "In x hours: □ km", its speed lit
+          const w = panels[i];
           await newStep();
           CQ.caption.hide();
           aside(S, 1 - i, true);
           aside(S, i, false);
+          if (i) K.panelAside(panels[0], true); // (Runner A's panel fades back with its card)
+          await when(K.panelIn(w));
           lightRow(S, S.cards[i].speed);
-          const ch1 = await K.askRow(w, T("q9RowInX", { v: "□" }), r.inXChoices, r.inX);
+          await K.noteRow(w, T("q9RowSpeed", { name: T(r.name), v: T("q9Km", { n: r.speed }) }));
+          await wait(K.TEMPO.look);
+          const ch1 = await K.askRow(w, T("q9RowInX", { v: "□" }), r.inXChoices, r.inX, { cls: "p2-line" });
           await when(ch1.promise);
-          await wait(500);
-          // "Distance = □", its head start lit
+          lightRow(S, null);
+          await wait(400);
           await newStep();
           lightRow(S, S.cards[i].start);
-          const ch2 = await K.askRow(w, T("q9RowDistance", { v: "□" }), r.distanceChoices, r.distance);
+          await K.noteRow(w, T("q9RowStart", { v: T("q9Km", { n: r.start }) }));
+          await wait(K.TEMPO.look);
+          const ch2 = await K.askRow(w, T("q9RowDistance", { v: "□" }), r.distanceChoices, r.distance, { cls: "p2-line" });
           await when(ch2.promise);
           lightRow(S, null);
-          ch2.row.classList.replace("p2-now", "final");
+          ch2.row.classList.add("final");
           await wait(700);
-          // "In x hours" goes; the distance stays, as big as its room lets it be
-          await K.dropRows(w, K.rowsOf(w).filter((x) => x !== ch2.row));
           dists.push(ch2.row);
         }
         aside(S, 0, false);
         aside(S, 1, false);
-        // "Their distances are equal. So, the equation is 0.5x + 1.2 = 0.2x + 2.4.": both cards lit on
-        // "distances are equal"; on "equation is" Runner A's distance flies in, then the = as it is said, then
-        // Runner B's ("Distance =" going as each leaves it: what it named is in the equation now)
+        K.panelAside(panels[0], false);
+        // "Their distances are equal.": both cards lit on "distances are equal", one after the other
         await newStep();
-        const t3 = T("q9Same");
-        const said3 = say("q9Same", { advance: "auto", pause: 600 });
-        await untilSaid(t3, on.equal);
-        await K.oneByOne([0, 1], (i) => lightCard(S, i, true), K.TEMPO.side);
-        await untilSaid(t3, on.equation);
-        [0, 1].forEach((i) => lightCard(S, i, false));
-        const label = (j) => () => Promise.all(dists[j].cells.slice(0, 2).map((c) => K.fadeOut(c, 300))).then(() => dists[j].remove());
-        eqRow = await K.formEquation(rooms.C, AT.roomEq, Q.eq, dists.map((r) => r.querySelector(".p2-ans") || r.cells[2]), {
-          equals: untilSaid(t3, on.equals),
-          left: label(0),
-          right: label(1),
-        });
-        await said3;
+        {
+          const t3 = T("q9Same");
+          const said3 = say("q9Same", { advance: "auto", pause: 400 });
+          await untilSaid(t3, on.equal);
+          await K.oneByOne([0, 1], (i) => lightCard(S, i, true), K.TEMPO.side);
+          await said3;
+          [0, 1].forEach((i) => lightCard(S, i, false));
+        }
+        // "So, the equation is 0.5x + 1.2 = 0.2x + 2.4." (its own screen: review of 2026-12-11, one size of
+        // the question bar's words): as it begins, the panels go but the two distances; on "equation is"
+        // Runner A's distance flies in, then the = as it is said, then Runner B's
+        await newStep();
+        const t4 = T("q9Same2");
+        const said4 = say("q9Same2", { advance: "auto", pause: 600 });
+        const ans = dists.map((d) => d.querySelector(".p2-ans") || d.cells[0]);
+        await untilSaid(t4);
+        await K.clearPanels(panels, ans);
+        await untilSaid(t4, on.equation);
+        eqRow = await K.formEquation(rooms.C, AT.roomEq, Q.eq, ans, { equals: untilSaid(t4, on.equals) });
+        panels.forEach(K.dropPanel);
+        await said4;
         await wait(K.TEMPO.look);
         CQ.lit.off();
       }
     }
 
     // ---- 7. Solve: the cards, the runners, the tag and the track go, leaving the dark fade (the
-    // equation by itself, as in Q6 to Q8), and the equation glides up and grows; Zippy beside it as
-    // "Now, let's solve it together." begins; then it is solved together, a row at a time, each row with a
-    // blank a Choose box
+    // equation by itself, as in Q6 to Q8), and the equation glides to the middle of the screen, at the
+    // working's size (js/carts.js, workSize), with nothing beside it (as Q8's: review of 2026-12-11, "Remove
+    // zippy and equation will be in center"); "Now, let's solve it together."; then it is solved together, one
+    // operation a step, each result a row with a blank, a Choose box (js/carts.js, solveSteps)
     await newStep();
     const W = rooms.C;
     {
@@ -616,15 +592,11 @@
       await when(Promise.all([...S.cards, ...S.runners, S.tag].map((e) => K.fadeOut(e, 550))));
       K.darkBehind(S, true);
       await when(Promise.all([K.fadeOut(S.bg, 700), trackBand(S, false)]));
-      await K.moveRoom(W, AT.roomSolve);
+      W.fixed = K.workSize(W, Q.solve, K.SOLVE);
+      await K.moveRoom(W, K.SOLVE);
       await wait(K.TEMPO.beat);
-      const t = T("q9Solve");
-      const said = say("q9Solve", { advance: "auto", pause: 300 });
-      await untilSaid(t);
-      CQ.audio.play("zippy.giggle", { volume: 0.5 });
-      K.zippyIn(S, AT.zippySolve, "zippyTalk");
-      await said;
-      await solveTogether(W, Q.solve);
+      await say("q9Solve", { advance: "auto", pause: 300 });
+      await K.solveSteps(W, Q.solve);
       await wait(700);
     }
 
@@ -642,6 +614,7 @@
       last.classList.remove("p2-now", "p2-done");
       last.classList.add("final");
       K.darkBehind(S, false);
+      W.fixed = 0; // (x found: as big as its room over the checks lets it be)
       await when(Promise.all([K.fadeIn(S.bg, 700), trackBand(S, true), K.moveRoom(W, AT.roomAns)]));
       const t = T("q9Check");
       const said = say("q9Check", { advance: "auto", pause: 400 });

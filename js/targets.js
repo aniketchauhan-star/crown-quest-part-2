@@ -45,9 +45,8 @@
     // the rooms of the working: x, y, w, h, and the biggest its rows are drawn (max). Each leaves room under
     // its lowest Choose box for its tiles (123 px tall, 40 px under it: js/part2.js, CQ.choose).
     roomAsk: { x: 205, y: 650, w: 1510, h: 130, max: 84 }, // 4: the Choose box of the three equations
-    roomA: { x: 205, y: 640, w: 730, h: 290, max: 80 }, // 5: the rounds' total, under the rounds card
+    panel: { x: 205, y: 634, w: 730, h: 250 }, // 5: the rounds' total, in its calculation panel under the rounds card
     roomEq: { x: 205, y: 790, w: 1510, h: 170, max: 110 }, // 6: the equation, made of the two scores
-    roomSolve: { x: 60, y: 150, w: 1800, h: 690, max: 124 }, // 7, 8: the equation by itself, and its working
     roomAns: { x: 300, y: 130, w: 900, h: 330, max: 150 }, // 9: x, found, over Zippy
   };
 
@@ -92,8 +91,9 @@
     S.cup.fs = 0.13; // (its words 0.13 px per px of its width: on its plate, in step with it)
     S.cup.plate = CQ.el("span", "q7-plate", S.cup, CQ.richEq(Q.final));
     K.put(S.cup, AT.cup);
-    // the working's rooms: the rounds' total, and the equation's
-    S.rooms = { A: K.room(root, AT.roomA), C: K.room(root, AT.roomAsk) };
+    // the rounds' total's calculation panel (js/carts.js, wordKit.panel), and the equation's room
+    S.panel = K.panel(root, AT.panel);
+    S.rooms = { C: K.room(root, AT.roomAsk) };
     CQ.hideNow([...S.cards, S.target, S.arrow, S.zippy, th, S.cup, S.cup.plate]);
     return S;
   }
@@ -272,12 +272,13 @@
     }
 
     // ---- 3. The question: Zippy wonders. The rounds card lit on "3 rounds"; his thought, 3 targets =
-    // trophy, on "same as", its = lit; the final score card lit on "final score"; the x on both cards lit on
-    // "value of x". One thing at a time.
+    // trophy, on "same as", its = lit; the final score card lit on "final score". Then, a screen of its own
+    // (review of 2026-12-11: one size of the question bar's words), "What is the value of x?": the x on
+    // both cards lit on "value of x". One thing at a time.
     await newStep();
     {
       const t = T("q7Question");
-      const said = say("q7Question", { advance: "auto", pause: 700 });
+      const said = say("q7Question", { advance: "auto", pause: 500 });
       await untilSaid(t);
       CQ.audio.play("zippy.hmm", { volume: 0.8 });
       K.zippyIn(S, AT.zippySmall, "zippyThink");
@@ -290,8 +291,14 @@
       await untilSaid(t, on.final);
       CQ.lit.off();
       lightCard(S, 1, true);
-      await untilSaid(t, on.x);
+      await said;
       lightCard(S, 1, false);
+    }
+    await newStep();
+    {
+      const t = T("q7Question2");
+      const said = say("q7Question2", { advance: "auto", pause: 700 });
+      await untilSaid(t, on.x);
       CQ.lit.on(S.cards.reduce((a, cd) => a.concat(CQ.lit.find(cd.val, "x")), []));
       await said;
       CQ.lit.off();
@@ -328,13 +335,14 @@
           await said;
           lightCard(S, 0, false);
         }
-        // Under the card, (x + 2) for each round, written in one by one as its target on the card is lit
-        // (each term takes 10 letters, 45 ms each: CQ.writeIn); a brace under all three; under it, a Choose
-        // box of their total
+        // Under the card, in its calculation panel, (x + 2) for each round, written in one by one as its
+        // target on the card is lit (each term takes 10 letters, 45 ms each: CQ.writeIn); a brace under all
+        // three; under it, a Choose box of their total
         await newStep();
         CQ.caption.hide();
         const pics = S.cards[0].pics;
-        const writing = K.addRow(rooms.A, Q.terms, "q7-terms");
+        await when(K.panelIn(S.panel));
+        const writing = K.addRow(S.panel, Q.terms, "q7-terms p2-line");
         writing.catch(() => {}); // (a jump meanwhile: it is let go)
         for (const p of pics) {
           lightIco(S, p);
@@ -351,20 +359,19 @@
             essential: true,
           })
         );
-        const ch2 = await K.askRow(rooms.A, "□", Q.roundsChoices, Q.roundsTotal);
+        const ch2 = await K.askRow(S.panel, "□", Q.roundsChoices, Q.roundsTotal, { cls: "p2-line" });
         await when(ch2.promise);
-        ch2.row.classList.replace("p2-now", "final");
+        ch2.row.classList.add("final");
         await wait(700);
 
         // ---- 6. The final score: the rounds card fades back, the final score card lit on "final score"; on
-        // "x + 1 points" the trophy comes under it, x + 1 written on its plate; the rounds' working makes way
-        // (3(x + 2) stays); on "equation is" the two scores fly together into the equation, and its = comes as
-        // it is said
+        // "x + 1 points" the trophy comes under it, x + 1 written on its plate
         await newStep();
         const t3 = T("q7FinalHelp");
-        const said3 = say("q7FinalHelp", { advance: "auto", pause: 600 });
+        const said3 = say("q7FinalHelp", { advance: "auto", pause: 400 });
         await untilSaid(t3, on.final);
         aside(S, 0, true);
+        K.panelAside(S.panel, true); // (the rounds' panel fades back with its card)
         aside(S, 1, false);
         lightCard(S, 1, true);
         await untilSaid(t3, on.plate);
@@ -373,17 +380,27 @@
         await when(K.popIn(S.cup, { dy: 60, from: 0.7, ms: 700 }));
         S.cup.plate.style.opacity = "";
         await wait(CQ.writeIn(S.cup.plate, 0, 85) + 300);
-        await K.dropRows(rooms.A, [terms]);
-        await untilSaid(t3, on.equation);
+        await said3;
+        // "So, the equation is 3(x + 2) = x + 1." (its own screen, as Q6's q6Same2: review of 2026-12-11, one
+        // size of the question bar's words): as it begins, the rounds' working makes way (3(x + 2) stays); on
+        // "equation is" the two scores fly together into the equation, and its = comes as it is said
+        await newStep();
+        const t4 = T("q7FinalHelp2");
+        const said4 = say("q7FinalHelp2", { advance: "auto", pause: 600 });
+        const total = ch2.row.querySelector(".p2-ans") || ch2.row.cells[0];
+        await untilSaid(t4);
+        K.panelAside(S.panel, false);
+        await K.clearPanels([S.panel], [total]);
+        await untilSaid(t4, on.equation);
         aside(S, 0, false);
         // the rounds' total flies in, then the = as it is said, then the final score from the trophy's plate
         // (the trophy goes as its score leaves it)
-        eqRow = await K.formEquation(rooms.C, AT.roomEq, Q.eq, [ch2.row.querySelector(".p2-ans") || ch2.row.cells[0], S.cup.plate], {
-          equals: untilSaid(t3, on.equals),
-          left: () => ch2.row.remove(), // (what it said is in the equation now)
+        eqRow = await K.formEquation(rooms.C, AT.roomEq, Q.eq, [total, S.cup.plate], {
+          equals: untilSaid(t4, on.equals),
+          left: () => K.dropPanel(S.panel), // (what it said is in the equation now)
           right: () => K.fadeOut(S.cup.pic, 500),
         });
-        await said3;
+        await said4;
         await wait(K.TEMPO.look);
         CQ.lit.off();
       }
@@ -402,7 +419,8 @@
       await when(Promise.all([...S.cards, S.cup].map((e) => K.fadeOut(e, 550))));
       K.darkBehind(S, true);
       await when(Promise.all([K.fadeOut(S.bg, 700), K.castleBand(S, false)]));
-      await K.moveRoom(W, AT.roomSolve);
+      W.fixed = K.SIZE.hero; // (the equation by itself: one size in every word problem, js/carts.js)
+      await K.moveRoom(W, K.SOLVE);
       await wait(K.TEMPO.beat);
       say("q7Solve", { advance: "none" });
       K.lightAlong("q7Solve", [{ on: on.valueX, what: "x" }], () => eqRow);
@@ -424,7 +442,9 @@
         await wait(600);
         await K.dropRows(W, [ch.row]);
         await newStep();
-        await say("q7Together", { advance: "auto", pause: 300 });
+        const tog = say("q7Together", { advance: "auto", pause: 300 });
+        await K.resize(W, K.workSize(W, Q.solve)); // (the equation glides to the working's size as the line is said)
+        await when(tog);
         await K.solveSteps(W, Q.solve);
         solved = true;
         await wait(700);
@@ -444,6 +464,7 @@
       last.classList.remove("p2-now", "p2-done");
       last.classList.add("final");
       K.darkBehind(S, false);
+      W.fixed = 0; // (x found: as big as its room over Zippy lets it be)
       await when(Promise.all([K.fadeIn(S.bg, 700), K.castleBand(S, true), K.moveRoom(W, AT.roomAns)]));
       const t = T("q7Done");
       const said = say("q7Done", { advance: "auto", pause: 900 });

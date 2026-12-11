@@ -1173,6 +1173,10 @@
     const b = CQ.balance;
     for (const st of steps) {
       await newStep();
+      // (a new line: the marks of the one before go plain, the − 2 of 10 − 2 too, which nothing struck
+      // through; only what this line is about is lit: review of 2026-12-11, "2 should not be highlighted
+      // here", "when the statement changes, remove that highlight")
+      eb.unmark();
       if (st.ask) {
         await askOnBoard(st);
         if (st.keepOne) await keepOneGroup();
@@ -1268,6 +1272,31 @@
     if (!CQ.ff.on) for (let i = 0; i < Math.min(v, 6); i++) setTimeout(() => CQ.audio.play("coin.clink", { index: i + 3, volume: 0.45 }), 120 + i * 70);
     await R.wait(560 + v * 45);
   }
+  // The rows a balance's board will hold, list by list, as CQ.eqBoard.fit takes them ([text, final, side,
+  // lead]): its solve's (the equation, each step's row, each blank with its widest answer) and its check's
+  // for each value tried (vs; the equation, LHS and RHS worked out, x = v if it is said), so the board is
+  // sized once for all of them (CQ.eqBoard.plan: one size, review of 2026-12-11)
+  function boardRows(L, vs) {
+    const lists = [];
+    if (L.solve) {
+      const rows = [[L.eq, false, null, false]];
+      L.solve.forEach((st) => {
+        if (st.row) rows.push([st.row, false, null, false]);
+        if (st.ask) rows.push([st.ask.replace("□", widest(st.options)), !!st.final, null, false]);
+      });
+      lists.push(rows);
+    }
+    (vs || [L.crown]).forEach((v) => {
+      const side = (s) => {
+        const text = CQ.fmt(s, { v });
+        return text.replace("□", sideValue(text) || "00");
+      };
+      const rows = [[L.eq, false, null, false], [side(L.check.lhs), false, "lhs", false], [side(L.check.rhs), false, "rhs", false]];
+      if (L.check.sol) rows.push([`x = ${v}`, true, null, true]);
+      lists.push(rows);
+    });
+    return lists;
+  }
   // A side's value, from its row (LHS = 3 × 4 + 2 = □: 3 × 4 + 2 = 14)
   function sideValue(text) {
     const m = /=\s*(.*?)\s*=\s*□/.exec(text);
@@ -1325,9 +1354,12 @@
       const text = fill(k[sd]);
       const options = ((k.options && k.options[v]) || {})[sd] || [sideValue(text)];
       rows[sd] = await askOnBoard({ ask: text, side: sd, options, answer: sideValue(text), keepCaption: true });
-      b.onlySide(null); // (chosen: both pans back, the next line names the other)
+      // (found: its row plain and its pan's light out, both pans back, the next line naming the other side;
+      // review of 2026-12-11, "Once we found LHS, this should not be highlighted. Do this throughout")
+      rows[sd].classList.remove("lit");
+      b.glowSides(false);
+      b.onlySide(null);
     }
-    b.glowSides(false);
     const lhs = Number(sideValue(fill(k.lhs)));
     const equal = lhs === Number(sideValue(fill(k.rhs)));
     const light = (sd) => {
@@ -1337,6 +1369,11 @@
       });
       b.glowSides(true, sd === "lhs" ? "left" : "right");
       b.onlySide(sd === "lhs" ? "left" : "right");
+    };
+    const unlight = () => {
+      eb.el.querySelectorAll(".eb-row.side").forEach((r) => r.classList.remove("lit", "faded"));
+      b.glowSides(false);
+      b.onlySide(null);
     };
     if (k.lhsIs) {
       for (const [sd, id] of [
@@ -1349,6 +1386,7 @@
         await R.when(untilSaid(t, sd === "lhs" ? "left-hand side" : "right-hand side"));
         light(sd);
         await said;
+        unlight(); // (said: plain again)
       }
       // "Both sides are equal!": both lit, and the crowns made coins, all at once
       await newStep();
@@ -1499,6 +1537,7 @@
   // the two sides come together, solved by taking the same off both pans, checked, and swapped.
   async function runB1() {
     const L = LV().B1;
+    CQ.eqBoard.planned = boardRows(L); // (one size for its working and its check)
     const z = CQ.zippy;
     const b = CQ.balance;
     // just below a pan, a little out from the middle, so its words stand clear of the leaves at the post's foot
@@ -1652,6 +1691,7 @@
   async function runB2() {
     const L = LV().B2;
     const eb = CQ.eqBoard;
+    eb.planned = boardRows(L); // (one size for its working and its check)
     const b = CQ.balance;
     const t = CQ.T(L.intro);
     const said = say(L.intro);
@@ -1678,6 +1718,7 @@
   // crown. Tipped: "Try another value.", he hands the bar back (Tried) and the child chooses again.
   async function runB3() {
     const L = LV().B3;
+    CQ.eqBoard.planned = boardRows(L, L.bars); // (one size for its check, whichever bar is tried)
     const t = CQ.T(L.intro);
     onSaid(t, L.introOn, () => look(() => []));
     onSaid(t, L.barsOn, () => {

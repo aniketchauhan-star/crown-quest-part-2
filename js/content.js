@@ -54,7 +54,10 @@ window.CONTENT = {
   //     taken out: review of 2026-12-10). b3…: Balance 3, 3x + 2 = x + 12, the child tries a bar and checks
   //     it, as in Part 1 (review of 2026-12-04: "The verification should not be automated"): b3Check, then
   //     each side worked out, the crowns made coins, then level (the swap) or tipped (another value).
-  //   qIntro: from the balances to the word problems, over the balance as Q6 begins (js/carts.js).
+  //   qIntro, qIntro2: from the balances to the word problems, over the balance as Q6 begins (js/carts.js;
+  //     one line made two screens: review of 2026-12-11, "Split it into two screens"). That review asked for
+  //     one font size throughout: long lines are split or shortened so that every caption fits its bar at
+  //     the one size (js/engine.js, CQ.caption, still shrinks one that does not, as a safety net).
   //   fin1: the finale, heard while Zippy dances (slide 127).
   //   Numbers show in digits ("subtract 6", "2 coins": QA of 2026-12-08, so "1 crown" and "2 crowns…" in the
   //   lines of 2026-12-10 too); the studio's script spells them out for the voice.
@@ -142,7 +145,10 @@ window.CONTENT = {
    *   working goes but for x = …; lit: what the line names in the working, lit as it is said ([{ on, what,
    *   in }]: on = the words, what = "x", "xterm" (3x, lit as one term), "=", a number…; in: "eq" for the
    *   equation's row, otherwise the newest row; js/engine.js, CQ.lit). beamOn: the level beam lights up on
-   *   those words ("The balance is level again!").
+   *   those words ("The balance is level again!"). Each step begins with the working plain again: what the
+   *   last line lit, and the last row's − 2 in blue, go back to white (review of 2026-12-11: "When the
+   *   statement changes, remove that highlight"), and a line about what comes off the pans lights the
+   *   crowns or coins only, not their terms in the working ("Do not highlight 3. Just highlight coins.").
    *   take: { side, crowns, coins } the child takes that many crowns or coins off that pan once the line is
    *   said, a tap each (the review of 2026-12-04: "User removes one crown. The balance tilts…"; of
    *   2026-12-10: "Tap a crown on the left-hand side to remove it.", "Tap 2 coins on the left-hand side.").
@@ -159,7 +165,8 @@ window.CONTENT = {
    * equation), then "Find the value of the left-hand side." with the left pan lit and lhs written, its blank
    * a Choose box (the multiplying in brackets, (3 × 4) + 2: review of 2026-12-10, "Add brackets in the
    * calculation like this"); the same for the right-hand side; lhsIs, rhsIs: "The left-hand side is 14."
-   * with that row lit; "Both sides are equal!" both lit, every crown made coins at once ({v} of them); "The
+   * with that row lit, and plain again, its pan no longer lit, once it is said (review of 2026-12-11: "Once
+   * we found LHS, this should not be highlighted. Do this throughout"); "Both sides are equal!" both lit, every crown made coins at once ({v} of them); "The
    * balance is still level." the beam lit; sol: "So, x = 4 is the solution!", x = 4 written and lit, at the
    * left like the rows over it. options: for each value a bar can have, the Choose lists of the two blanks
    * (in the order shown; the right answer is worked out from the row). Balance 3: the child's bar, whichever
@@ -185,7 +192,7 @@ window.CONTENT = {
         { say: "b1L11r", take: { side: "right", crowns: 1 }, takeOn: "a crown", aboutOn: "right-hand side" },
         { say: "levelAgain", beamOn: "level again" },
         { ask: "□ + 2 = 10", options: ["4x", "2x"], answer: "2x" },
-        { say: "b1L12", glow: { coins: [2, 2] }, glowOn: "2 coins", lit: [{ on: "2 coins", what: "2" }] },
+        { say: "b1L12", glow: { coins: [2, 2] }, glowOn: "2 coins" }, // (only the coins lit, not the working: review of 2026-12-11)
         { say: "b1L12l", take: { side: "left", coins: 2 }, takeOn: "2 coins", aboutOn: "left-hand side", row: "2x + 2 {{− 2}} = 10 {{− 2}}" },
         { say: "b1L12r", take: { side: "right", coins: 2 }, takeOn: "2 coins", aboutOn: "right-hand side" },
         { say: "levelAgain", beamOn: "level again" },
@@ -206,12 +213,12 @@ window.CONTENT = {
       n: 2, crown: 4, itemScale: 0.62, bars: [3, 4, 5], eq: "4x + 3 = 2x + 11", intro: "b2L1",
       pans: { left: { crowns: 4, coins: 3 }, right: { crowns: 2, coins: 11 } },
       solve: [
-        { say: "b2L2", glow: { crowns: [2, 2] }, glowOn: "2 crowns", lit: [{ on: "2 crowns", what: "xterm", in: "eq" }] },
+        { say: "b2L2", glow: { crowns: [2, 2] }, glowOn: "2 crowns" }, // (only the crowns lit, not 4x and 2x: review of 2026-12-11)
         { say: "b2L2l", take: { side: "left", crowns: 2 }, takeOn: "2 crowns", aboutOn: "left-hand side", row: "4x + 3 {{− 2x}} = 2x + 11 {{− 2x}}" },
         { say: "b2L2r", take: { side: "right", crowns: 2 }, takeOn: "2 crowns", aboutOn: "right-hand side" },
         { say: "levelAgain", beamOn: "level again" },
         { ask: "□ + 3 = 11", options: ["6x", "2x"], answer: "2x" },
-        { say: "b2L3", glow: { coins: [3, 3] }, glowOn: "3 extra coins", lit: [{ on: "3 extra coins", what: "3" }] },
+        { say: "b2L3", glow: { coins: [3, 3] }, glowOn: "3 extra coins" }, // (only the coins lit, not the 3: review of 2026-12-11)
         { say: "b2L3l", take: { side: "left", coins: 3 }, takeOn: "3 coins", aboutOn: "left-hand side", row: "2x + 3 {{− 3}} = 11 {{− 3}}" },
         { say: "b2L3r", take: { side: "right", coins: 3 }, takeOn: "3 coins", aboutOn: "right-hand side" },
         { say: "levelAgain", beamOn: "level again" },
@@ -250,7 +257,7 @@ window.CONTENT = {
    * Q6, the delivery carts: a word problem, 2x + 9 = 5x + 3 (storyboard "Two Delivery Carts", 2026-12-08:
    * "this is the 6th question"; js/carts.js), the first after the balances (review of 2026-12-10: "Add the
    * word problems instead of simple equations"). As it begins, qIntro, the balance in view, both pans lit on
-   * "the balance"; then the castle. Its screens, in the storyboard's order, each thing on the words that name
+   * "the balance"; then qIntro2 over the castle. Its screens, in the storyboard's order, each thing on the words that name
    * it (…On: an exact piece of the English line):
    *   1 q6Mission: Zippy jumps in on "Zippy"; the treasure boxes, one by one, on "treasure boxes"
    *   2 q6Carts: Cart A rolls in from the left on "delivery carts", then Cart B from the right
@@ -261,15 +268,27 @@ window.CONTENT = {
    *   5 q6Variable: the boxes on the cards lit on "number of boxes"; "Number of boxes = x" on "boxes x"
    *   6 q6Form: a Choose box of the three equations (formChoices), a first try. Right: on to 8. Wrong (as
    *     in the storyboard, no words: the box goes red and shakes): 7A q6CartAHelp, Cart A's total worked
-   *     out under its card, Cart B's card faded back (rows: Charge per box…, x boxes: □ coins, Add the
-   *     fixed charge…, Cart A: □; its blanks Choose boxes, boxesChoices, totalChoices); 7B q6CartBHelp, the
-   *     same for Cart B; 7C q6Same, the two totals come together as the equation, its = on "2x + 9 ="
-   *   8 q6Solve: the cards go, the equation by itself, x lit on "value of x"; a Choose box of the number of
-   *     boxes (xChoices, shown as "2 boxes"), a first try. Right: on to 10. Wrong: 9 q6Together, worked
+   *     out in a calculation panel under its card, Cart B's card faded back. The panel (js/carts.js, panel;
+   *     review of 2026-12-11: "use a subtle, dedicated calculation panel… clear hierarchy between the
+   *     instruction and the expression") is a light card with a notch pointing up at its cart; in it, a
+   *     note in small brown type ("Cart A charges 2 coins per box.") and under it the expression in
+   *     larger dark type, its blank a Choose box in one row with its units ("Charge for x boxes = □ coins",
+   *     boxesChoices); then "Add the fixed charge of 9 coins." and "Total charge = □ coins" (totalChoices).
+   *     7B q6CartBHelp, the same for Cart B, Cart A's panel faded back; 7C q6Same, both cards lit on "Both
+   *     carts", then q6Same2: the panels empty but for their totals, which come together as the equation,
+   *     its = on "2x + 9 ="
+   *   8 q6Solve: the cards go, the equation by itself, x lit on "value of x"; q6Solve2, a Choose box of the
+   *     number of boxes (xChoices, shown as "2 boxes": none below 0, review of 2026-12-11), a first try.
+   *     Right: on to 10. Wrong: 9 q6Together, the equation shrinks to the working's size and it is worked
    *     through a row at a time (solve: its steps, each its line, say, if it has one, with what the line
    *     names lit as it is said, lit: on, its words; what, the piece; in: "eq", the equation, else the
-   *     newest row; then its row, ask, with its blank, □, a Choose box: options, answer; final: x found, its
-   *     confetti. q6S1 and q6S2 are not on the storyboard: they say what each step does)
+   *     newest row; row: what is done to both sides, written on rowOn (else as the line begins), its parts
+   *     in blue, struck out once the next row has them; ask: a row with its blank, □, a Choose box (options,
+   *     answer); final: x found, its confetti). One thing is done to both sides at a time, each its own
+   *     line and row: the x term first, then the number (review of 2026-12-11: "Do not subtract 2 things at
+   *     once… This will happen for every case"). The working is one size all the way, the biggest at
+   *     which the whole of it, every step, stands in its room (js/carts.js, workSize). q6S1, q6S1b and
+   *     q6S2 are not on the storyboard: they say what each step does)
    *  10 q6Done: the carts come back, each with its charge for 2 boxes (check, = value coins), written one
    *     after the other on "Both carts"; the 2s lit on "2 boxes"; the crown is won, and Next comes
    * art: the pictures, each with its size in px (w, h). The castle, the carts and the box are painted (2026-12-08,
@@ -282,15 +301,18 @@ window.CONTENT = {
     eq: "2x + 9 = 5x + 3",
     formChoices: ["2x + 9 = 5x + 3", "9x + 2 = 3x + 5", "2x + 9 = 5x − 3"],
     x: "2",
-    xChoices: ["−2", "2", "4"],
+    xChoices: ["2", "3", "4"], // (a number of boxes: none below 0, review of 2026-12-11)
     carts: [
       { id: "A", name: "q6CartA", fixed: 9, perBox: 2, total: "2x + 9", boxesChoices: ["2x", "x + 2"], totalChoices: ["2x + 9", "9x + 2"], check: "2(2) + 9", value: 13 },
       { id: "B", name: "q6CartB", fixed: 3, perBox: 5, total: "5x + 3", boxesChoices: ["5x", "x + 5"], totalChoices: ["5x + 3", "3x + 5"], check: "5(2) + 3", value: 13 },
     ],
     solve: [
-      { say: "q6S1", ask: "2x − 5x = □", options: ["3 − 9", "3 + 9"], answer: "3 − 9" },
+      { say: "q6S1", row: "2x + 9 {{− 5x}} = 5x + 3 {{− 5x}}" },
+      { ask: "□ + 9 = 3", options: ["−3x", "3x"], answer: "−3x" },
+      { say: "q6S1b", row: "−3x + 9 {{− 9}} = 3 {{− 9}}" },
       { ask: "−3x = □", options: ["−6", "6"], answer: "−6" },
-      { say: "q6S2", lit: [{ on: "by −3", what: "xterm" }], ask: "x = □", options: ["2", "−2"], answer: "2", final: true },
+      { say: "q6S2", row: "−3x {{÷ (−3)}} = −6 {{÷ (−3)}}" },
+      { ask: "x = □", options: ["2", "4"], answer: "2", final: true }, // (a number of boxes: none below 0)
     ],
     on: {
       zippy: "Zippy", boxes: "treasure boxes", carts: "delivery carts", charges: "charges", both: "both carts",
@@ -325,18 +347,24 @@ window.CONTENT = {
    *   2 q7Scores: on "scores" the rounds card (its 3 targets one by one, "Score in each round: x + 2
    *     points"), then the final score card (the trophy, "Total score: x + 1 points")
    *   3 q7Question: Zippy wonders; the rounds card lit on "3 rounds"; his thought, 3 targets = trophy, on
-   *     "same as"; the final score card lit on "final score"; the x on both cards on "value of x"
+   *     "same as"; the final score card lit on "final score"; then q7Question2, its own screen (review of
+   *     2026-12-11: one size of type, a long line split): the x on both cards on "value of x"
    *   4 q7Form: a Choose box of the three equations (formChoices), a first try. Right: on to 7. Wrong (as in
    *     the storyboard, no words: the box goes red and shakes): 5 q7RoundsHelp, the final score card faded
-   *     back, (x + 2) written under the rounds card for each round as its target is lit (terms), a brace
-   *     under them, their total a Choose box (roundsChoices); 6 q7FinalHelp, the trophy under its card, x + 1
-   *     written on its plate, and the two scores come together as the equation, its = on "3(x + 2) ="
-   *   7 q7Solve: the cards go, the equation by itself, x lit on "value of x"; a Choose box of x (xChoices), a
-   *     first try. Right: on to 9. Wrong: 8 q7Together, worked through a row at a time (solve, each row with
-   *     a blank a Choose box; q7S1 to q7S3 are not on the storyboard: they say what each step does)
+   *     back, (x + 2) written in a calculation panel under the rounds card (Q6's) for each round as its
+   *     target is lit (terms), a brace under them, their total a Choose box (roundsChoices); 6 q7FinalHelp, the
+   *     trophy under its card, x + 1 written on its plate; then q7FinalHelp2, its own screen (as Q6's
+   *     q6Same2): the two scores come together as the equation, its = on "3(x + 2) ="
+   *   7 q7Solve: the cards go, the equation by itself, x lit on "value of x"; q7Question2's words, a Choose
+   *     box of x (xChoices), a first try. Right: on to 9. Wrong: 8 q7Together, worked through a row at a
+   *     time as Q6's (solve): the bracket multiplied out, then x taken from both sides (3x + 6 − x =
+   *     x + 1 − x), then 6 (review of 2026-12-11: "First subtract x… Once we subtracted x, then in next step
+   *     we will subtract 6 from both sides"), then both divided by 2; q7S1 to q7S3 are not on the
+   *     storyboard: they say what each step does)
    *   9 q7Done: x = −5/2 stays, over Zippy cheering; the target stands up; the arrow flies into it, the
    *     crown is won, and Next comes
-   * (The storyboard's panel 8 reads "3x − x •= 1 − 6": a slip, written here 3x − x = 1 − 6. Its monkey wears
+   * (The storyboard's panel 8 reads "3x − x •= 1 − 6": both taken at once, and since 2026-12-11 one at a
+   * time, as above. Its monkey wears
    * a scarf and a backpack, and its castle has torches and banners: the game's own Zippy and its castle here,
    * its torches burning.)
    * art: the pictures, each with its size in px (w, h): painted (2026-12-08; the prompts are on claude.ai),
@@ -357,9 +385,12 @@ window.CONTENT = {
     xChoices: ["−5", "−[[5|2]]", "[[5|2]]"],
     solve: [
       { say: "q7S1", lit: [{ on: "both terms", what: "inBracket" }], ask: "□ = x + 1", options: ["3x + 6", "3x + 2"], answer: "3x + 6" },
-      { say: "q7S2", lit: [{ on: "and 6", what: "6" }], ask: "3x − x = □", options: ["1 − 6", "1 + 6"], answer: "1 − 6" },
+      { say: "q7S2", row: "3x + 6 {{− x}} = x + 1 {{− x}}" },
+      { ask: "□ + 6 = 1", options: ["2x", "4x"], answer: "2x" },
+      { say: "q7S2b", row: "2x + 6 {{− 6}} = 1 {{− 6}}" },
       { ask: "2x = □", options: ["−5", "5"], answer: "−5" },
-      { say: "q7S3", lit: [{ on: "by 2", what: "xterm" }], ask: "x = □", options: ["−[[5|2]]", "[[5|2]]"], answer: "−[[5|2]]", final: true },
+      { say: "q7S3", row: "2x {{÷ 2}} = −5 {{÷ 2}}" },
+      { ask: "x = □", options: ["−[[5|2]]", "[[5|2]]"], answer: "−[[5|2]]", final: true },
     ],
     on: {
       zippy: "Zippy", target: "target game", scores: "scores", rounds: "3 rounds", same: "same as",
@@ -382,25 +413,27 @@ window.CONTENT = {
    * "The Discovery … Unlock the Treasure", 7 panels, 2026-12-08; js/chest.js, chest.css). Its screens, in the
    * storyboard's order, each thing on the words that name it (on: an exact piece of the English line):
    *   1 q8Discovery: Zippy jumps in, pointing, on "Zippy"; the chest drops onto the flagstones on "locked
-   *     treasure chest", its padlock rattling; two little scrolls pop up on its lid on "two clues"
-   *   2 q8Clues: Zippy and the chest make way; on "two clues" each little scroll flies to its place and opens
-   *     out into its clue (clues: name; parts, its words, a key for each half, so each can be lit), its name,
-   *     then its words written in
+   *     treasure chest", its padlock rattling; two little scrolls pop up on its lid on "two clues", rolled
+   *     up and tied with a ribbon (review of 2026-12-11: "Initially above chest scroller should be closed")
+   *   2 q8Clues: Zippy and the chest make way; on "two clues" each little scroll flies to its place, its
+   *     ribbon slips off and it unrolls into its clue, the two rollers parting (clues: name; parts, its
+   *     words, a key for each half, so each can be lit), its name, then its words written in
    *   3 q8Challenge: the clues go up to the top and Zippy wonders under them; both clues lit on "Both
-   *     clues"; his thought, Clue 1 = Clue 2, on "same result", its = lit
+   *     clues"; his thought, Clue 1 = Clue 2, on "same result", its = lit; then q8Challenge2, its own screen
    *   4 q8Variable: he points; "Secret number = x" beside him on "secret number x", its x lit. q8Form: the tag
    *     goes up under the clues; a Choose box of the three equations (formChoices), a first try. Right: on to
    *     6. Wrong (as in the storyboard, no words: the box goes red and shakes):
-   *   5A q8Clue1Help: Clue 2 faded back, Clue 1 lit (helpOn); an arrow from it, its first half lit and
-   *     written under it (first), then its second half lit and a Choose box of the fraction (options,
-   *     fraction: the wrong one the other clue's divisor, the slip in the second equation of formChoices)
+   *   5A q8Clue1Help: Clue 2 faded back, Clue 1 lit (helpOn); in a calculation panel under it (Q6's), its
+   *     first half lit and written (first), then its second half lit and a Choose box of the fraction
+   *     (options, fraction: the wrong one the other clue's divisor, the slip in the second equation of
+   *     formChoices)
    *   5B q8Clue2Help: the same for Clue 2. 5C q8Same: both clues lit on "Both clues"; on "equation is" the
    *     two fractions fly together into the equation, and its = comes
-   *   6 q8Solve: the clues and the room go (the equation by itself, as in Q6 and Q7), the equation glides up and
-   *     grows, Zippy beside it as the line begins; then it is solved together, a row at a time, as the
-   *     storyboard's working (solve, its steps as Q6's, each row with a blank a Choose box; the lines are
-   *     not on the storyboard: they say what each step does, q8S1 to q8S3; what "3x" is: that term alone,
-   *     js/chest.js)
+   *   6 q8Solve: the clues and the room go (the equation by itself, as in Q6 and Q7), the equation glides up
+   *     to the middle, at the working's size, with no Zippy beside it (review of 2026-12-11: "Remove zippy
+   *     and equation will be in center"); then it is solved together, a row at a time, as Q6's (solve): both
+   *     sides times 15, the brackets multiplied out, 3x taken from both sides, then 5 added, then both
+   *     divided by 2. The lines are not on the storyboard: they say what each step does, q8S1 to q8S3
    *   7 q8Done: the working goes but x = 7, which glides up, and the room comes back; as the line begins Zippy
    *     jumps in pointing and the chest drops back in; the 7 lit on "is 7"; then the 7 flies into the padlock,
    *     which clicks open and drops away, and the lid opens in a burst of light and gold coins: the crown is
@@ -421,11 +454,15 @@ window.CONTENT = {
     ],
     x: "7",
     solve: [
-      { say: "q8S1", lit: [{ on: "denominators", what: "denominators", in: "eq" }], ask: "□(x − 1) = 3(x + 3)", options: ["3", "5"], answer: "5" },
-      { ask: "5x − 5 = □", options: ["3x + 9", "3x + 3"], answer: "3x + 9" },
-      { say: "q8S2", lit: [{ on: "3x", what: "3x" }, { on: "add 5", what: "5" }], ask: "5x − 3x = □", options: ["9 + 5", "9 − 5"], answer: "9 + 5" },
+      { say: "q8S1", lit: [{ on: "denominators", what: "denominators", in: "eq" }], row: "{{15 ×}} [[x − 1|3]] = {{15 ×}} [[x + 3|5]]", rowOn: "Multiply" },
+      { ask: "□(x − 1) = 3(x + 3)", options: ["3", "5"], answer: "5" },
+      { say: "q8S1b", lit: [{ on: "brackets", what: "brackets" }], ask: "5x − 5 = □", options: ["3x + 9", "3x + 3"], answer: "3x + 9" },
+      { say: "q8S2", row: "5x − 5 {{− 3x}} = 3x + 9 {{− 3x}}" },
+      { ask: "□ − 5 = 9", options: ["2x", "8x"], answer: "2x" },
+      { say: "q8S2b", row: "2x − 5 {{+ 5}} = 9 {{+ 5}}" },
       { ask: "2x = □", options: ["14", "4"], answer: "14" },
-      { say: "q8S3", lit: [{ on: "by 2", what: "xterm" }], ask: "x = □", options: ["7", "28"], answer: "7", final: true },
+      { say: "q8S3", row: "2x {{÷ 2}} = 14 {{÷ 2}}" },
+      { ask: "x = □", options: ["7", "28"], answer: "7", final: true },
     ],
     on: {
       zippy: "Zippy", chest: "locked treasure chest", clues: "two clues", cards: "two clues", both: "Both clues",
@@ -439,11 +476,11 @@ window.CONTENT = {
       chestOpen: { src: "assets/chest/chest-open.webp", w: 760, h: 698 },
       lock: { src: "assets/chest/lock.webp", w: 320, h: 421 },
       lockOpen: { src: "assets/chest/lock-open.webp", w: 320, h: 421 },
-      scrollTall: { src: "assets/chest/scroll-tall.webp", w: 480, h: 629 }, // 1: on the lid; 3: in Zippy's thought
-      scrollWide: { src: "assets/chest/scroll-wide.webp", w: 1100, h: 617 }, // 2 on: the clues
+      scrollTall: { src: "assets/chest/scroll-tall.webp", w: 480, h: 629 }, // 3: in Zippy's thought
+      // 1: rolled up on the lid (its two rollers, closed together), 2 on: the clues, unrolled (chest.css)
+      scrollWide: { src: "assets/chest/scroll-wide.webp", w: 1100, h: 617 },
       zippyPoint: { src: "assets/chest/zippy-point.webp", w: 565, h: 660 }, // 1, 4, 7
       zippyThink: { src: "assets/chest/zippy-think.webp", w: 565, h: 660 }, // 3
-      zippyExplain: { src: "assets/chest/zippy-explain.webp", w: 565, h: 660 }, // 6
       zippyCheer: { src: "assets/chest/zippy-cheer.webp", w: 565, h: 660 }, // 7
     },
   },
@@ -461,15 +498,17 @@ window.CONTENT = {
    *   4 q9Variable: he points; "Time = x hours" beside him on "x hours", its x lit
    *   5 q9Form: the tag goes up under the cards; a Choose box of the three equations (formChoices), a first
    *     try. Right: on to 7. Wrong (as in the storyboard, no words: the box goes red and shakes):
-   *   6 q9Understand: both cards lit on "each runner"; then each runner's distance under its card, the other
-   *     card faded back: its speed lit and "In x hours: □ km" (inXChoices), then its head start lit and
-   *     "Distance = □" (distanceChoices), each blank a Choose box; q9Same (not on the storyboard: it says
-   *     where the equation comes from, as Q6's q6Same): both cards lit on "distances are equal", and on
-   *     "equation is" the two distances fly together into the equation, its = on "0.5x + 1.2 ="
+   *   6 q9Understand: both cards lit on "each runner"; then each runner's distance in a calculation panel
+   *     under its card (Q6's), the other card faded back: its speed lit, "Runner A runs 0.5 km per hour."
+   *     and "Distance in x hours = □ km" (inXChoices), then its head start lit, "Add the head start of
+   *     1.2 km." and "Total distance = □ km" (distanceChoices), each blank a Choose box; q9Same (not on the
+   *     storyboard: it says where the equation comes from, as Q6's q6Same): both cards lit on "distances
+   *     are equal", and q9Same2: on "equation is" the two distances fly together into the equation, its =
+   *     on "0.5x + 1.2 ="
    *   7 q9Solve: the cards and the track go (the equation by itself, as in Q6 to Q8), the equation glides up
-   *     and grows, Zippy beside it as the line begins; then it is solved together, a row at a time (solve,
-   *     its steps as Q6's, each row with a blank a Choose box; q9S1 and q9S3 are
-   *     not on the storyboard: they say what each step does)
+   *     to the middle at the working's size, with no Zippy beside it (as Q8's); then it is solved together,
+   *     a row at a time, as Q6's (solve): 0.2x taken from both sides, then 1.2, then both divided by 0.3;
+   *     q9S1, q9S1b and q9S3 are not on the storyboard: they say what each step does)
    *   8 q9Check: the working goes but x = 4, which glides up, and the track comes back; a check card for
    *     each runner on "each runner"; the 4 lit on "4 hours"; then each card's working written in, a row at
    *     a time (check: 0.5(4) + 1.2, = 2.0 + 1.2, = 3.2 km)
@@ -506,9 +545,12 @@ window.CONTENT = {
     hours: 4, // (the race: the clock counts up to it)
     meet: "3.2", // km: where they meet, the checks' answer and the flag's sign
     solve: [
-      { say: "q9S1", lit: [{ on: "0.2x", what: "0.2x", in: "eq" }, { on: "and 1.2", what: "1.2", in: "eq" }], ask: "0.5x − 0.2x = □", options: ["2.4 − 1.2", "2.4 + 1.2"], answer: "2.4 − 1.2" },
+      { say: "q9S1", row: "0.5x + 1.2 {{− 0.2x}} = 0.2x + 2.4 {{− 0.2x}}" },
+      { ask: "□ + 1.2 = 2.4", options: ["0.3x", "0.7x"], answer: "0.3x" },
+      { say: "q9S1b", row: "0.3x + 1.2 {{− 1.2}} = 2.4 {{− 1.2}}" },
       { ask: "0.3x = □", options: ["1.2", "3.6"], answer: "1.2" },
-      { say: "q9S3", lit: [{ on: "by 0.3", what: "0.3x" }], ask: "x = □", options: ["4", "0.4"], answer: "4", final: true },
+      { say: "q9S3", row: "0.3x {{÷ 0.3}} = 1.2 {{÷ 0.3}}" },
+      { ask: "x = □", options: ["4", "0.4"], answer: "4", final: true },
     ],
     on: {
       zippy: "Zippy", race: "race", runners: "two runners", cards: "two runners", both: "both runners",

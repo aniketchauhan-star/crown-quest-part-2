@@ -2116,15 +2116,18 @@ body.solving .eb-row.side {
   font-size: 0.58em;
   text-align: left;
   white-space: nowrap;
-  transition: opacity 0.6s ease, text-shadow 0.5s ease;
+  transition: opacity 0.6s ease, color 0.5s ease, text-shadow 0.5s ease;
 }
 body.solving .eb-probe .eb-row.side {
   width: max-content;
 }
-body.solving .eb-row.side.lhs {
+/* (its colour only while it is lit: being found, or named by the voice; found, it is plain like the
+   equation over it: review of 2026-12-11, "Once we found LHS, this should not be highlighted. Do this
+   throughout") */
+body.solving .eb-row.side.lhs.lit {
   color: #5ee6dc;
 }
-body.solving .eb-row.side.rhs {
+body.solving .eb-row.side.rhs.lit {
   color: #ffc35c;
 }
 body.solving .eb-row.side.lit {

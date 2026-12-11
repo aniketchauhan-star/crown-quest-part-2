@@ -1,5 +1,5 @@
-ZIPPY'S SNEAKY SWAP (CROWN QUEST PART 2): EVERY VOICE LINE, 99 CLIPS
-====================================================================
+ZIPPY'S SNEAKY SWAP (CROWN QUEST PART 2): EVERY VOICE LINE, 110 CLIPS
+=====================================================================
 Make each line in the studio Ai Wala Human By Aamir
 (https://ai-wala-human-by-aamir-809572708022.asia-southeast1.run.app/):
   Language: Hindi     Voice: Female Teacher (Standard)     Format: .MP3
@@ -15,8 +15,14 @@ Updated 2026-12-10, after the review of that day: the five equations without a b
 (the word problems come straight after the balances), the balances' crowns and coins are tapped
 off now, and some lines are new. A line kept as it was keeps its number; the new and changed
 ones are vo135 to vo150, so the numbers below are in story order but not in number order.
-Numbers no longer used: vo013, vo014, vo016–vo018, vo030, vo032–vo034, vo036–vo039, vo044,
-vo047–vo070, vo072, vo073, vo075–vo085.
+
+Updated 2026-12-11, after the review of that day: the working takes one thing from both sides
+at a time (first the x term, then the number), so each step has its own line, and lines that
+held two sentences are split, one sentence to a screen. The new and changed lines are vo151 to
+vo175.
+Numbers no longer used: vo008, vo013, vo014, vo016–vo018, vo030, vo032–vo034, vo036–vo039,
+vo044, vo047–vo070, vo072, vo073, vo075–vo085, vo095, vo096, vo098, vo103, vo106, vo109, vo113,
+vo119, vo123, vo127, vo129, vo131, vo150.
 In the game each clip is assets/vo/en/<key>.mp3, by its key in locales/locales.json (vo_map.csv
 gives each number's line; its b1-11l is b1L11l there), so check a line there before recording it.
 
@@ -32,7 +38,7 @@ BALANCE 1  (3x + 2 = x + 10)
 vo005   There are crowns on both sides!
 vo006   All crowns have the same mass. Let's call it x.
 vo007   Each coin has a mass of one unit.
-vo008   Together, the three crowns and two coins have a mass of three x plus two units.
+vo151   The three crowns and two coins have a mass of three x plus two units.
 vo009   On this side, one crown and ten coins make x plus ten.
 vo010   Since the balance is level, three x plus two equals x plus ten.
 vo011   Let's find x to help ज़िप्पी swap!
@@ -84,8 +90,10 @@ vo149   Yay! Another crown for ज़िप्पी!
 
 QUESTION 6  (two delivery carts: 2x + 9 = 5x + 3)
 -------------------------------------------------
-(It comes straight after Balance 3; its first line, vo150, leads into it.)
-vo150   We've used the balance to find x. Now, let's use equations to solve real-life problems.
+(It comes straight after Balance 3; its first two lines, vo152 and vo153, lead into it. One of
+its lines is a clip made for Question 7: "Now, find the value of x." is vo107.)
+vo152   We've used the balance to find x.
+vo153   Now, let's use equations to solve real-life problems.
 vo087   ज़िप्पी needs to move some treasure boxes across the castle!
 vo088   There are two delivery carts, but they charge differently.
 vo089   Here are their charges.
@@ -94,10 +102,12 @@ vo091   Let's call the number of boxes x.
 vo092   Which equation shows that both carts cost the same?
 vo093   Let's find Cart A's total charge.
 vo094   Now, find Cart B's total charge.
-vo095   Both carts have the same charge. So, the equation is two x plus nine equals five x plus three.
-vo096   Now, find the value of x. How many boxes will make both carts cost the same?
+vo154   Both carts have the same charge.
+vo155   So, the equation is two x plus nine equals five x plus three.
+vo156   How many boxes will make both carts cost the same?
 vo097   Let's solve it together.
-vo098   Subtract five x and nine from both sides.
+vo157   Subtract five x from both sides.
+vo158   Now, subtract nine from both sides.
 vo099   Divide both sides by minus three.
 vo100   Both carts cost the same for two boxes.
 
@@ -107,13 +117,16 @@ QUESTION 7  (the target game: 3(x + 2) = x + 1)
 sides by two." is vo074, in Question 8.)
 vo101   ज़िप्पी is playing a new target game in the castle!
 vo102   Here's how the scores are given.
-vo103   The total score from three rounds is the same as the final score. What is the value of x?
+vo159   The total score from three rounds is the same as the final score.
+vo160   What is the value of x?
 vo104   Which equation represents the situation?
 vo105   Let's write the total score from three rounds.
-vo106   The final score is x plus one points. So, the equation is three times, x plus two, equals x plus one.
+vo174   The final score is x plus one points.
+vo175   So, the equation is three times, x plus two, equals x plus one.
 vo107   Now, find the value of x.
 vo108   Multiply both terms in the bracket by three.
-vo109   Subtract x and six from both sides.
+vo161   Subtract x from both sides.
+vo162   Now, subtract six from both sides.
 vo110   The value of x is minus five divided by two.
 
 QUESTION 8  (the locked treasure chest: (x − 1)/3 = (x + 3)/5)
@@ -121,14 +134,17 @@ QUESTION 8  (the locked treasure chest: (x − 1)/3 = (x + 3)/5)
 (One of its lines is a clip already made: "Let's solve it together." is vo097.)
 vo111   ज़िप्पी found a locked treasure chest with two clues!
 vo112   Here are the two clues.
-vo113   Both clues give the same result! Can you find the secret number?
+vo163   Both clues give the same result!
+vo164   Can you find the secret number?
 vo114   Let's call the secret number x.
 vo115   Which equation matches the two clues?
 vo116   Let's write the first clue as a fraction.
 vo117   Now, write the second clue as a fraction.
 vo118   Both clues give the same result. So, the equation is:
 vo071   The denominators are three and five. Multiply both sides by fifteen.
-vo119   Subtract three x and add five to both sides.
+vo165   Now, multiply out the brackets.
+vo166   Subtract three x from both sides.
+vo167   Now, add five to both sides.
 vo074   Divide both sides by two.
 vo120   The secret number is seven!
 
@@ -136,15 +152,17 @@ QUESTION 9  (the castle race: 0.5x + 1.2 = 0.2x + 2.4)
 ------------------------------------------------------
 vo121   ज़िप्पी is watching a race between two runners!
 vo122   Here are the two runners.
-vo123   After how many hours will both runners have covered the same distance?
+vo168   When will both runners have covered the same distance?
 vo124   Let's call the time x hours.
 vo125   Which equation shows when their distances are equal?
 vo126   Let's write the distance covered by each runner.
-vo127   Their distances are equal. So, the equation is zero point five x plus one point two equals zero point two x plus two point four.
+vo169   Their distances are equal.
+vo170   So, the equation is zero point five x plus one point two equals zero point two x plus two point four.
 vo128   Now, let's solve it together.
-vo129   Subtract zero point two x and one point two from both sides.
+vo171   Subtract zero point two x from both sides.
+vo172   Now, subtract one point two from both sides.
 vo130   Divide both sides by zero point three.
-vo131   Let's check by finding the distance covered by each runner in four hours.
+vo173   Let's check the distance covered by each runner in four hours.
 vo132   Let's watch the race!
 vo133   Both runners cover the same distance of three point two kilometres!
 vo134   After four hours, both runners will be at the same distance.

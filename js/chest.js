@@ -42,8 +42,8 @@
     zippy: { x: 400, y: 590, h: 440, max: ZH }, // 1: Zippy at the left, pointing at the chest
     chest: { x: 1040, y: 643, w: 400 }, // 1, 7: the chest at the right, on the flagstones (its picture has room over the lid for the lid open; its body's foot at y 1005)
     lock: { x: 0.523, y: 0.7, w: 0.17 }, // the padlock on the chest's latch: shares of the chest's width (x, w) and height (y)
-    mini: 0.24, // 1: a little scroll's width, a share of the chest's; they pop up on the lid
-    minis: [{ x: 0.21, y: -0.004, r: -12 }, { x: 0.52, y: -0.018, r: 10 }], // (shares of the chest's width; their feet in the lid)
+    mini: 0.16, // 1: a little scroll's width, rolled up, a share of the chest's; they pop up on the lid
+    minis: [{ x: 0.25, y: -0.06, r: -12 }, { x: 0.56, y: -0.075, r: 10 }], // (shares of the chest's width; their feet in the lid)
     cardW: 740, // the clue scrolls (740 x 415)
     cardMid: [{ x: 200, y: 330 }, { x: 980, y: 330 }], // 2: in the middle of the screen
     card: [{ x: 200, y: 112 }, { x: 980, y: 112 }], // 3 on: at the top
@@ -51,15 +51,15 @@
     think: { x: 570, y: 665 }, // 3: his thought, by his head (chest.css: a fifth bigger, round its first puff)
     tagBig: { x: 1150, y: 840, size: 78 }, // 4: "Secret number = x" (its middle), beside Zippy
     tagTop: { x: 960, y: 590, size: 44 }, // 4 on: under the clues, between them
-    arrow: [{ x: 535, y: 522 }, { x: 1315, y: 522 }], // 5A, 5B: from a clue down to its fraction
     // the rooms of the working: x, y, w, h, and the biggest its rows are drawn (max). Each leaves room under
     // its lowest Choose box for its tiles (123 px tall, 40 px under it: js/part2.js, CQ.choose).
     roomAsk: { x: 210, y: 650, w: 1500, h: 156, max: 112 }, // 4: the Choose box of the three equations (its tiles 150 px: chest.css)
-    roomA: { x: 200, y: 610, w: 740, h: 215, max: 100 }, // 5A: Clue 1 as a fraction, under it
-    roomB: { x: 980, y: 610, w: 740, h: 215, max: 100 }, // 5B: Clue 2's
+    // 5A, 5B: each clue as a fraction, in its calculation panel under it, as wide as it (js/carts.js,
+    // wordKit.panel; its notch pointing up to the clue)
+    panel: [{ x: 200, y: 560, w: 740, h: 250 }, { x: 980, y: 560, w: 740, h: 250 }],
     roomEq: { x: 200, y: 620, w: 1520, h: 300, max: 140 }, // 5C: the equation, made of the two fractions
-    zippySolve: { x: 44, y: 600, h: 440, max: ZH }, // 6: Zippy beside the working, at the left
-    roomSolve: { x: 470, y: 120, w: 1410, h: 740, max: 130 }, // 6: the equation and its working
+    // 6: the equation and its working, by themselves in the middle of the screen (js/carts.js, SOLVE;
+    // review of 2026-12-11: "Remove zippy and equation will be in center")
     roomAns: { x: 290, y: 340, w: 600, h: 240, max: 150 }, // 7: x = 7, over Zippy's head (zippyCheer), clear of the chest
     zippyCheer: { x: 400, y: 590, h: 440, max: ZH }, // 7: at the left, where he stood at 1
   };
@@ -81,16 +81,16 @@
     ch.setAttribute("role", "img");
     ch.setAttribute("aria-label", T("q8Chest"));
     S.lock = thing(A.lock, "q8-lock", root, null);
-    // the two clues, little, on the lid
+    // the two clues, little and rolled up, a ribbon round each, on the lid (review of 2026-12-11:
+    // "Initially above chest scroller should be closed")
     const cw = AT.chest.w;
     S.minis = AT.minis.map((p) => {
-      const m = thing(A.scrollTall, "q8-mini", root, null);
+      const m = rolled(root);
       K.put(m, { x: AT.chest.x + p.x * cw, y: AT.chest.y + p.y * cw, w: AT.mini * cw });
       m.style.rotate = p.r + "deg";
       return m;
     });
     S.cards = Q.clues.map((c, i) => card(c, i, A, root));
-    S.arrows = AT.arrow.map((p) => CQ.pos(CQ.el("div", "q8-arrow", root), p.x, p.y));
     S.zippy = thing(A.zippyPoint, "q6-zippy", root, C().names.zippy);
     S.zippy.pose = "zippyPoint";
     K.put(S.zippy, K.zAt(S.zippy, AT.zippy));
@@ -115,10 +115,24 @@
     K.pic(A.lock, "", S.tag);
     S.tag.txt = CQ.el("span", "q6-tag-txt", S.tag, CQ.richEq(T("q8SecretX")));
     placeTag(S.tag, AT.tagBig);
-    // the working's rooms: each clue's fraction, and the equation's
-    S.rooms = { A: K.room(root, AT.roomA), B: K.room(root, AT.roomB), C: K.room(root, AT.roomAsk) };
-    CQ.hideNow([ch, S.lock, ...S.minis, ...S.cards, ...S.arrows, S.zippy, th, S.tag, ch.open, ch.rays]);
+    // each clue's calculation panel (5A, 5B), and the equation's room
+    S.panels = Q.clues.map((c, i) => K.panel(root, AT.panel[i]));
+    S.rooms = { C: K.room(root, AT.roomAsk) };
+    CQ.hideNow([ch, S.lock, ...S.minis, ...S.cards, S.zippy, th, S.tag, ch.open, ch.rays]);
     return S;
+  }
+  // A little clue, rolled up (1): the wide scroll's two rollers side by side (chest.css: .q8-rolled, the same
+  // slices of its picture as a clue's rollers), a red ribbon tied round them
+  const ROLLED = 266 / 617; // (its width for its height: the two rollers, 132 and 134 px of the picture's 1100)
+  function rolled(root) {
+    const m = CQ.el("div", "q8-mini", root);
+    m.setAttribute("aria-hidden", "true");
+    const sc = CQ.el("div", "q8-scroll q8-rolled", m);
+    CQ.el("i", "q8-roll-l", sc);
+    CQ.el("i", "q8-roll-r", sc);
+    m.ribbon = CQ.el("i", "q8-ribbon", m);
+    m.k = 1 / ROLLED;
+    return m;
   }
   // a picture in a box of its own (to move it, and its height from its picture's shape: el.k)
   function thing(a, cls, root, label) {
@@ -137,7 +151,12 @@
   function card(c, i, A, root) {
     const el = CQ.el("div", `q8-card q8-card-${i}`, root);
     el.glow = CQ.el("div", "q6-glow q8-card-glow", el);
-    el.pic = K.pic(A.scrollWide, "", el);
+    // the scroll in three parts, so that it can unroll: its left roller, its paper, its right roller
+    // (chest.css: each a slice of the wide scroll's picture)
+    const sc = CQ.el("div", "q8-scroll", el);
+    el.rollL = CQ.el("i", "q8-roll-l", sc);
+    el.paper = CQ.el("i", "q8-paper", sc);
+    el.rollR = CQ.el("i", "q8-roll-r", sc);
     el.nameEl = CQ.el("div", "q8-card-name", el);
     el.nameEl.textContent = T(c.name);
     const words = CQ.el("div", "q8-txt", CQ.el("div", "q8-words", el));
@@ -242,9 +261,9 @@
     CQ.audio.play("thought.pop", { volume: 0.6 });
     K.popIn(m, { dy: 70, from: 0.3, ms: 600 });
   }
-  // The two little scrolls fly off the lid together (2), the second just after the first, each to where its
-  // clue opens, straightening and growing on the way (none is left on the lid once the chest has gone;
-  // reduced motion: they fade with the chest, and the clues fade in)
+  // The two little scrolls fly off the lid together (2), the second just after the first, each to its
+  // clue's middle, straightening and growing on the way to the clue's own height, still rolled up (none is
+  // left on the lid once the chest has gone; reduced motion: they fade with the chest, and the clues fade in)
   async function minisFly(S) {
     if (CQ.motion.reduced) return void S.minis.forEach((m) => K.fadeOut(m, 420));
     CQ.audio.play("ui.swoosh", { volume: 0.5 });
@@ -252,10 +271,11 @@
       const m = S.minis[i];
       const a = m.g;
       const b = S.cards[i].g;
+      const s = (b.h * ROLLED) / a.w;
       const dx = b.x + b.w / 2 - (a.x + a.w / 2);
       const dy = b.y + b.h / 2 - (a.y + a.h / 2);
-      return CQ.anim(m, [{ transform: "translate(0px, 0px) scale(1)", rotate: m.style.rotate || "0deg" }, { transform: `translate(${dx}px, ${dy}px) scale(1.5)`, rotate: "0deg" }], {
-        duration: 800,
+      return CQ.anim(m, [{ transform: "translate(0px, 0px) scale(1)", rotate: m.style.rotate || "0deg" }, { transform: `translate(${dx}px, ${dy}px) scale(${s})`, rotate: "0deg" }], {
+        duration: 850,
         easing: CQ.EASE.inOut,
         essential: true,
       });
@@ -264,21 +284,41 @@
     await wait(260);
     await when(Promise.all([first, fly(1)]));
   }
-  // A clue comes (2): it opens out of its little scroll sideways, from its middle; then its name, then its
-  // words, written in.
+  // A clue comes (2): its ribbon slips off the rolled-up scroll, and it unrolls from its middle, its two
+  // rollers going out to its ends as its paper opens between them; then its name, then its words, written
+  // in. (Reduced motion: it fades in, open.)
   async function cardIn(S, i) {
     const cd = S.cards[i];
     const m = S.minis[i];
     CQ.hideNow([cd.nameEl, ...cd.parts]);
-    CQ.audio.play("scroll.open", { volume: 0.7 });
-    K.fadeOut(m, 220);
-    await when(
-      CQ.anim(cd, CQ.motion.reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scaleX(0.08)" }, { opacity: 1, transform: "scaleX(1)" }], {
-        duration: 700,
-        easing: CQ.EASE.out,
-        essential: true,
-      })
-    );
+    if (CQ.motion.reduced) {
+      K.fadeOut(m, 220);
+      CQ.audio.play("scroll.open", { volume: 0.7 });
+      await when(K.fadeIn(cd, 500));
+    } else {
+      CQ.audio.play("ui.tap", { volume: 0.5 });
+      await when(CQ.anim(m.ribbon, [{ opacity: 1, transform: "translateY(0px)" }, { opacity: 0, transform: "translateY(40px)" }], { duration: 320, easing: CQ.EASE.in, essential: true }));
+      // (the clue, rolled up as the little scroll stood: its rollers side by side at its middle, its paper
+      // rolled away; then the little scroll goes and the clue unrolls)
+      const W = cd.g.w;
+      const lw = W * 0.12;
+      const rw = W * (134 / 1100);
+      const shut = lw + rw;
+      const dl = (W - shut) / 2;
+      const dr = (W - shut) / 2 + lw - W * (966 / 1100);
+      const kf = (el, from) => [{ transform: from }, { transform: "translateX(0px) scaleX(1)" }];
+      cd.style.opacity = "1";
+      m.style.opacity = "0";
+      CQ.audio.play("scroll.open", { volume: 0.7 });
+      const o = { duration: 760, easing: CQ.EASE.out, essential: true };
+      await when(
+        Promise.all([
+          CQ.anim(cd.rollL, kf(cd.rollL, `translateX(${dl}px) scaleX(1)`), o),
+          CQ.anim(cd.rollR, kf(cd.rollR, `translateX(${dr}px) scaleX(1)`), o),
+          CQ.anim(cd.paper, kf(cd.paper, "translateX(0px) scaleX(0.001)"), o),
+        ])
+      );
+    }
     CQ.audio.play("ui.pop", { volume: 0.6 });
     await when(K.popIn(cd.nameEl, { from: 0.5, ms: 520 }));
     let at = K.TEMPO.beat;
@@ -287,54 +327,6 @@
       at = CQ.writeIn(p, at, 52) + 300;
     });
     await wait(at);
-  }
-  // the arrow from clue i down to where its fraction is written (5A, 5B)
-  function arrowIn(S, i) {
-    CQ.audio.play("ui.swoosh", { volume: 0.4 });
-    return K.popIn(S.arrows[i], { dy: -24, from: 0.6, ms: 520, easing: CQ.EASE.out });
-  }
-  // What a line names in the working lit as it is said (content.js: lit, [{ on, what, in }]), as CQ.lit.along,
-  // and a term by itself too ("3x": that term, not every x term). in "eq": the equation's row, otherwise the
-  // newest row.
-  function find(root, what) {
-    if (/^\d+x$/.test(what)) return [...root.querySelectorAll(".xt")].filter((t) => t.textContent === what);
-    return CQ.lit.find(root, what);
-  }
-  function lightAlong(id, beats, w) {
-    const text = T(id);
-    const gen = CQ.gen;
-    (beats || []).forEach((bt) =>
-      CQ.caption.when(text, bt.on).then(() => {
-        if (gen !== CQ.gen) return;
-        const rows = K.rowsOf(w);
-        const root = bt.in === "eq" ? rows[0] : rows[rows.length - 1];
-        if (!root) return;
-        root.querySelectorAll(".same:not(.unmark)").forEach((e) => e.classList.add("unmark"));
-        CQ.lit.on(find(root, bt.what));
-      })
-    );
-  }
-  // The equation solved together, a row at a time, in room w (content.js: solve): each step's line said,
-  // what it names lit as it is said, then its row with a blank a Choose box; the last answer's confetti
-  async function solveTogether(w, steps) {
-    for (const st of steps) {
-      await newStep();
-      if (st.say) {
-        say(st.say, { advance: "none" });
-        lightAlong(st.say, st.lit, w);
-        await untilEnd(st.say);
-        await K.litOff();
-      } else CQ.caption.hide();
-      const ch = await K.askRow(w, st.ask, st.options, st.answer);
-      await when(ch.promise);
-      if (st.final) {
-        ch.row.classList.replace("p2-now", "final");
-        const c = CQ.centerOf(ch.row.cells[2] || ch.row.cells[0]);
-        CQ.fx.confetti(CQ.ui.layer, c ? c.x : 960, c ? c.y : 420, 44);
-        CQ.audio.play("confetti");
-      }
-      await wait(500);
-    }
   }
   // x = 7 opens the chest (7): a copy of the 7 flies from the answer into the padlock's keyhole; the padlock
   // shakes, clicks open (its shackle pops up) and drops away; the lid opens in a burst of light, with gold
@@ -452,11 +444,12 @@
 
     // ---- 3. The challenge: the clues go up to the top as the line begins, and Zippy wonders under them;
     // both clues lit on "Both clues", one after the other; his thought, Clue 1 = Clue 2, on "same result",
-    // its = lit
+    // its = lit. Then, a screen of its own (review of 2026-12-11: one size of the question bar's words),
+    // "Can you find the secret number?"
     await newStep();
     {
       const t = T("q8Challenge");
-      const said = say("q8Challenge", { advance: "auto", pause: 700 });
+      const said = say("q8Challenge", { advance: "auto", pause: 500 });
       await untilSaid(t);
       await when(Promise.all(S.cards.map((cd, i) => K.glideTo(cd, { x: AT.card[i].x, y: AT.card[i].y, w: AT.cardW }, 850))));
       CQ.audio.play("zippy.hmm", { volume: 0.8 });
@@ -470,6 +463,8 @@
       await said;
       CQ.lit.off();
     }
+    await newStep();
+    await say("q8Challenge2", { advance: "auto", pause: 700 });
 
     // ---- 4. The variable: his thought goes and he points; on "secret number x" the tag "Secret number = x"
     // beside him, its x lit
@@ -507,87 +502,86 @@
         await wait(700);
       } else {
         // ---- 5. Guided help (as the storyboard, no words: the box went red and shook its head). 5A, 5B:
-        // each clue written as a fraction under it, the other clue faded back: its first half lit and
-        // written (x − 1), then its second half lit, and a Choose box of the fraction
+        // each clue written as a fraction in its calculation panel under it, the other clue (and its panel)
+        // faded back: its first half lit and written (x − 1), then its second half lit, and a Choose box of
+        // the fraction
         CQ.track("hint_shown", { level: Q.id, tier: 1, step: "form" });
         await wait(600);
         await K.dropRows(rooms.C, [ch.row]);
         K.fadeOut(S.tag, 300); // (the working under the clues takes its place)
+        const panels = S.panels;
         const fracs = [];
         for (const i of [0, 1]) {
           const c = Q.clues[i];
-          const w = i ? rooms.B : rooms.A;
+          const w = panels[i];
           await newStep();
           const t2 = T(c.help);
           const said = say(c.help, { advance: "auto", pause: 300 });
           await untilSaid(t2, c.helpOn);
           aside(S, 1 - i, true);
           aside(S, i, false);
+          if (i) K.panelAside(panels[0], true); // (Clue 1's panel fades back with its clue)
           lightCard(S, i, true);
           await said;
           lightCard(S, i, false);
           await newStep();
           CQ.caption.hide();
-          arrowIn(S, i);
+          await when(K.panelIn(w));
           lightPart(S, i, 0);
-          await K.addRow(w, c.first);
+          await K.addRow(w, c.first, "p2-line");
           await wait(K.TEMPO.look);
           lightPart(S, i, 1);
           await wait(K.TEMPO.look);
-          const ch2 = await K.askRow(w, "□", c.options, c.fraction);
+          const ch2 = await K.askRow(w, "□", c.options, c.fraction, { cls: "p2-line" });
           await when(ch2.promise);
           lightPart(S, i, null);
-          ch2.row.classList.replace("p2-now", "final");
+          ch2.row.classList.add("final");
           await wait(700);
-          // x − 1 goes; the fraction stays, as big as its room lets it be
-          await K.dropRows(w, K.rowsOf(w).filter((r) => r !== ch2.row));
           fracs.push(ch2.row);
         }
         aside(S, 0, false);
         aside(S, 1, false);
-        // 5C: "Both clues give the same result. So, the equation is:": both clues lit on "Both clues"; on
-        // "equation is" the two fractions fly together into the equation, and its = comes between them
+        K.panelAside(panels[0], false);
+        // 5C: "Both clues give the same result. So, the equation is:": both clues lit on "Both clues"; the
+        // panels go but the two fractions; on "equation is" the fractions fly together into the equation,
+        // and its = comes between them
         await newStep();
         const t3 = T("q8Same");
         const said3 = say("q8Same", { advance: "auto", pause: 800 });
+        const ans = fracs.map((r) => r.querySelector(".p2-ans") || r.cells[0]);
         await untilSaid(t3, on.bothSame);
         await K.oneByOne([0, 1], (i) => lightCard(S, i, true), K.TEMPO.side);
+        await K.clearPanels(panels, ans);
         await untilSaid(t3, on.equation);
         [0, 1].forEach((i) => lightCard(S, i, false));
-        S.arrows.forEach((a) => K.fadeOut(a, 300));
-        // Clue 1's fraction flies in, then the =, then Clue 2's (each row goes as its fraction leaves it: what it
-        // said is in the equation now)
-        eqRow = await K.formEquation(rooms.C, AT.roomEq, Q.eq, fracs.map((r) => r.querySelector(".p2-ans") || r.cells[0]), {
-          left: () => fracs[0].remove(),
-          right: () => fracs[1].remove(),
-        });
+        // Clue 1's fraction flies in, then the =, then Clue 2's (what each said is in the equation now)
+        eqRow = await K.formEquation(rooms.C, AT.roomEq, Q.eq, ans);
+        panels.forEach(K.dropPanel);
         await said3;
         await wait(K.TEMPO.look);
         CQ.lit.off();
       }
     }
 
-    // ---- 6. Solve for x: the clues, the tag and the room go, leaving the dark fade (the
-    // equation by itself, as in Q6 and Q7), and the equation glides up and grows; Zippy beside it as "Let's solve
-    // it together." begins; then it is solved together, a row at a time, each row with a blank a Choose box
+    // ---- 6. Solve for x: the clues, the tag and the room go, leaving the dark fade (the equation by
+    // itself, as in Q6 and Q7), and the equation glides to the middle of the screen, at the working's size
+    // (js/carts.js, workSize), with nothing beside it (review of 2026-12-11: "Remove zippy and equation will
+    // be in center"); "Let's solve it together."; then it is solved together, one operation a step, each
+    // result a row with a blank, a Choose box (js/carts.js, solveSteps)
     await newStep();
     const W = rooms.C;
     {
       if (eqRow && eqRow.cells.length === 1) eqRow = K.asEquation(W, eqRow, Q.eq); // (chosen at 4: one piece until now)
       eqRow.classList.remove("p2-now", "p2-done");
       CQ.lit.off();
-      await when(Promise.all([...S.cards, ...S.arrows, S.tag].map((e) => K.fadeOut(e, 550))));
+      await when(Promise.all([...S.cards, S.tag].map((e) => K.fadeOut(e, 550))));
       K.darkBehind(S, true);
       await when(Promise.all([K.fadeOut(S.bg, 700), roomBand(S, false)]));
-      await K.moveRoom(W, AT.roomSolve);
+      W.fixed = K.workSize(W, Q.solve, K.SOLVE); // (all ten rows in view: js/carts.js)
+      await K.moveRoom(W, K.SOLVE);
       await wait(K.TEMPO.beat);
-      const t = T("q8Solve");
-      const said = say("q8Solve", { advance: "auto", pause: 300 });
-      await untilSaid(t);
-      CQ.audio.play("zippy.giggle", { volume: 0.5 });
-      K.zippyIn(S, AT.zippySolve, "zippyExplain");
-      await said;
-      await solveTogether(W, Q.solve);
+      await say("q8Solve", { advance: "auto", pause: 300 });
+      await K.solveSteps(W, Q.solve);
       await wait(700);
     }
 
@@ -606,6 +600,7 @@
       last.classList.remove("p2-now", "p2-done");
       last.classList.add("final");
       K.darkBehind(S, false);
+      W.fixed = 0; // (x found: as big as its room over Zippy lets it be)
       await when(Promise.all([K.fadeIn(S.bg, 700), roomBand(S, true), K.moveRoom(W, AT.roomAns)]));
       const t = T("q8Done");
       const said = say("q8Done", { advance: "auto", pause: 500 });

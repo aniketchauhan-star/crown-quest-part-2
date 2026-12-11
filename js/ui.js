@@ -1953,7 +1953,8 @@
       const cs = getComputedStyle(this.el);
       const roomW = parseFloat(cs.width);
       const roomH = parseFloat(cs.height);
-      const size = !w || !h || !roomW || !roomH ? this.BASE : CQ.clamp(Math.floor(0.98 * this.BASE * Math.min(roomW / w, roomH / h)), this.SMALL, this.BIG);
+      // (a balance's one size, if it has been planned: plan)
+      const size = this.fixed || (!w || !h || !roomW || !roomH ? this.BASE : CQ.clamp(Math.floor(0.98 * this.BASE * Math.min(roomW / w, roomH / h)), this.SMALL, this.BIG));
       // (a pixel or two to spare: a side drawn at the new size can come out a hair wider than scaled)
       const at = (v) => (v ? Math.ceil((v * size) / this.BASE) + 2 : 0);
       return { size, lw: at(L), rw: at(R), tw: at(L + mid + R) };
@@ -2026,9 +2027,23 @@
       CQ.soft.set("solve", false);
       await CQ.camera.to(960, 540, 1, 1300);
     },
+    // One size for a balance's whole working and its check (review of 2026-12-11: "Check the font size
+    // throughout the game. It should be consistent"; until then each new row resized the board, the
+    // equation coming in at 150 px and shrinking as the rows came): the biggest at which each list of rows
+    // it will hold (lists: the solve's rows, each check's, as fit takes them) fits the board, so no row
+    // shrinks the others. Measured in the open board's room: planned (js/flow.js, a balance's rows) and
+    // worked out as a fresh board is shown. plan(null): back to sizing as rows come.
+    planned: null,
+    fixed: 0,
+    plan(lists) {
+      this.fixed = 0;
+      if (!lists || !lists.length) return;
+      this.fixed = Math.min(...lists.map((rows) => this.fit(rows).size));
+    },
     // The first row of the working (a fresh board).
     show(text, opts) {
       this.el.innerHTML = "";
+      if (this.planned && this.isOpen) this.plan(this.planned);
       return this.set(text, opts);
     },
     // The rows so far fade away together, each from how it looks now, and the board is empty (the working
@@ -2175,8 +2190,13 @@
     // The {{…}} marks of the rows so far (the x of − x on both sides, the 2 of ÷ 2) back to plain, their
     // boxes fading: lit only while their step is talked about (asked 2026-11-19: "after this no need to
     // highlight").
+    // (not the parts of the last row still held back, unseen: their marks light as they are written in)
     unmark() {
-      this.el.querySelectorAll(".same").forEach((e) => e.classList.add("unmark"));
+      const last = this.el.lastElementChild;
+      const held = (last && last.held) || [];
+      this.el.querySelectorAll(".same").forEach((e) => {
+        if (!held.some((h) => h.contains(e))) e.classList.add("unmark");
+      });
     },
     // The two that cancel on one side ("left", "right") of the last row struck through and faded back, as
     // that side's crowns or coins come off (Part 1's Levels 8–9: CQ.strikeCancel).
@@ -2199,6 +2219,8 @@
       this.el.innerHTML = "";
       this.cols(null);
       this.size = this.BASE;
+      this.planned = null;
+      this.fixed = 0;
       return Promise.resolve();
     },
   };

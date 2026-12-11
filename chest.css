@@ -1,9 +1,9 @@
 /* ------------------------------------------------------------------ Q8, the locked treasure chest (js/chest.js)
    A word problem in the treasure room (storyboard "The Discovery … Unlock the Treasure", 2026-12-08), made of
    Q6's pieces: its root is .q6 too, so Zippy, his thought, the tag, the rooms of working and the lights keep
-   Q6's look (p2.css). Its own: the chest and its padlock, the little scrolls on the lid, the two clue scrolls
-   (their names, their words, the light behind them and the veil over them), the arrows down to the
-   fractions, the light behind the open chest and the 7 that flies into the padlock. Placed in stage px by
+   Q6's look (p2.css). Its own: the chest and its padlock, the little scrolls on the lid (rolled up), the two
+   clue scrolls (their names, their words, the light behind them and the veil over them), the light behind the
+   open chest and the 7 that flies into the padlock. Placed in stage px by
    js/chest.js; it moves by transform and opacity only. Highlights are light (colour and a glow round the
    letters, or a soft light behind a scroll), never a ring or a box. */
 
@@ -59,8 +59,75 @@
   isolation: isolate;
   color: #3b2414;
 }
-.q8-card > img {
+/* The scroll in three parts, so it can unroll (review of 2026-12-11: "Initially above chest scroller should be
+   closed"; js/chest.js, cardIn): its left roller, its paper and its right roller, each a slice of the wide
+   scroll's picture (the rollers its first 132 and last 134 of 1100 px: each slice's background as many times
+   wider than it as the picture is, set at the slice's own place). Rolled up (.q8-rolled: the little clues on
+   the lid), the two rollers stand side by side, a ribbon round them. */
+.q8-scroll {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1100 / 617;
   filter: drop-shadow(0 12px 12px rgba(10, 4, 18, 0.4));
+}
+.q8-scroll > i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background-image: url(assets/chest/scroll-wide.webp);
+  background-repeat: no-repeat;
+}
+.q8-roll-l {
+  left: 0;
+  width: 12%;
+  background-size: 833.333% 100%;
+  background-position: 0% 0;
+}
+.q8-paper {
+  left: 12%;
+  width: 75.818%;
+  background-size: 131.894% 100%;
+  background-position: 49.624% 0;
+}
+.q8-roll-r {
+  left: 87.818%;
+  width: 12.182%;
+  background-size: 820.896% 100%;
+  background-position: 100% 0;
+}
+.q8-scroll.q8-rolled {
+  aspect-ratio: 266 / 617;
+  filter: none; /* (the little scroll's own shadow: .q8-mini) */
+}
+.q8-rolled > .q8-roll-l {
+  width: 49.624%;
+}
+.q8-rolled > .q8-roll-r {
+  left: 49.624%;
+  width: 50.376%;
+}
+/* its ribbon: a red band tied round both rollers, its knot in the middle */
+.q8-ribbon {
+  position: absolute;
+  left: 1%;
+  right: 1%;
+  top: 46%;
+  height: 8%;
+  border-radius: 0.3em;
+  background: linear-gradient(#ef5a4f, #b3261e);
+  box-shadow: 0 2px 0 rgba(90, 10, 10, 0.45);
+}
+.q8-ribbon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ff8a7a, #c22a22 70%);
+  box-shadow: 0 2px 0 rgba(90, 10, 10, 0.45);
 }
 /* (its light, .q6-glow: behind it, round its edge, in the scroll's own shape, a pale warm light that shows
    on the golden wall (Q6's round glow hid behind the wide scroll, and was gold on gold); the paper itself is
@@ -140,14 +207,6 @@
 .q8-veil.q6-on {
   opacity: 1;
   transition: opacity 0.4s ease-out;
-}
-
-/* the arrow from a clue down to its fraction (5A, 5B), gold as the tiles */
-.q8-arrow {
-  width: 70px;
-  height: 78px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 78'%3E%3Cpath d='M22 4 H48 V40 H64 L35 74 L6 40 H22 Z' fill='%23ffc23d' stroke='%237a4d00' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 4px 4px rgba(10, 4, 18, 0.4));
 }
 
 /* "Secret number = x" (4): Q6's lilac tag, with the padlock */

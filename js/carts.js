@@ -35,6 +35,9 @@
   // beside him (asked 2026-12-09: "monkey is too small and the treasure is too big… the size should seem
   // natural"). zAt draws him this tall where a place says max: ZIPPY_TALL.
   const ZIPPY_TALL = 400;
+  // the room of an equation solved together, in Q6 to Q9 alike: the middle of the screen, under the
+  // question bar (its foot at y 133), its lowest Choose box's tiles ending by y 1056
+  const SOLVE = { x: 60, y: 136, w: 1800, h: 750, max: 150 };
   const AT = {
     // (Zippy is never taller than ZIPPY_H, 300 px, by zAt, but here, beside the treasure boxes: ZIPPY_TALL)
     zippy: { x: 327, y: 500, h: 440, max: ZIPPY_TALL }, // 1: Zippy at the left, on the flagstones
@@ -58,13 +61,14 @@
     think: { x: 730, y: 500, k: 1.3 }, // 4: Zippy's thought, by his head (k: drawn that much bigger than its 640 x 300)
     // the rooms of the working: x, y, w, h, and the biggest its rows are drawn (max). Each leaves room
     // under its lowest Choose box for its tiles (123 px tall, 40 px under it: js/part2.js, CQ.choose).
-    roomA: { x: 205, y: 590, w: 730, h: 320, max: 70 }, // 7A: Cart A's total, under its card
-    roomB: { x: 985, y: 590, w: 730, h: 320, max: 70 }, // 7B: Cart B's
+    // 7A, 7B: each cart's calculation panel, under its card, as wide as it (its notch under the card's
+    // middle; panel: its padding and its look, p2.css), clear of the tag over it
+    panel: [{ x: 205, y: 584, w: 730, h: 290 }, { x: 985, y: 584, w: 730, h: 290 }],
     roomAsk: { x: 205, y: 610, w: 1510, h: 150, max: 104 }, // 6: the Choose box of the three equations
     roomEq: { x: 205, y: 640, w: 1510, h: 280, max: 150 }, // 7C: the equation, made of the two totals (under them)
-    // 8, 9: the equation by itself, and its working, in the middle of the screen and big (up to 150 px, as
-    // Part 1's practice); its lowest Choose box's tiles end by y 1056
-    roomSolve: { x: 60, y: 130, w: 1800, h: 740, max: 150 },
+    // 8, 9: the equation by itself, and its working, in the middle of the screen (SIZE: hero, then work);
+    // its lowest Choose box's tiles end by y 1056
+    roomSolve: SOLVE,
   };
   const BASE = 80; // px: the working is measured at this size, then drawn as big as its room lets it
   const MIN = 34;
@@ -76,6 +80,12 @@
   // side, between the two sides; look, after a thing that matters lands), the working written in letter by
   // letter (write: ms a letter), and things going a little slower than before (out).
   const TEMPO = { in: 600, out: 500, apart: 520, side: 800, look: 700, beat: 360, write: 62, fly: 900, move: 900 };
+  // One size for each kind of text in the word problems' working, Q6 to Q9 alike (review of 2026-12-11:
+  // "Check the font size throughout the game. It should be consistent"): an equation by itself (hero: Q6's
+  // and Q7's first try), every working solved together (work: the most it is drawn at; its rows never
+  // shrink as more come, and the whole of it, every step, stands in its room: workSize), and every
+  // calculation panel's expressions (panel; its instructions a size smaller: p2.css, .p2-note).
+  const SIZE = { hero: 150, work: 68, panel: 42 };
 
   // ------------------------------------------------------------------ small pieces
   function pic(a, cls, parent) {
@@ -235,8 +245,9 @@
     pic(A.box, "", S.tag);
     S.tag.txt = CQ.el("span", "q6-tag-txt", S.tag, CQ.richEq(T("q6BoxesAreX")));
     placeTag(S.tag, AT.tagBig);
-    // the working's rooms: Cart A's and Cart B's totals (lists of words), and the equation's
-    S.rooms = { A: room(root, AT.roomA, true), B: room(root, AT.roomB, true), C: room(root, AT.roomAsk) };
+    // each cart's calculation panel, under its card (7A, 7B), and the equation's room
+    S.panels = Q.carts.map((c, i) => panel(root, AT.panel[i]));
+    S.rooms = { C: room(root, AT.roomAsk) };
     // the checks, under the carts at the end
     S.checks = Q.carts.map((c, i) => {
       const el = CQ.el("div", "q6-check", root);
@@ -369,14 +380,14 @@
     const wide = options && options.length ? CQ.richEq(String(widest(options))) : "";
     const rich = (t) => CQ.richEq(t).replace("□", `<span class="p2-slot"><span class="p2-wide">${wide}</span></span>`);
     const at = text.indexOf(" = ");
-    if (at < 0 || text.indexOf(":") >= 0) row.cells = [CQ.el("span", "pall", row, rich(text))];
+    // (a panel's instruction or expression is one piece, from the left, its units in the same row)
+    if (at < 0 || text.indexOf(":") >= 0 || /\bp2-(note|line)\b/.test(cls || "")) row.cells = [CQ.el("span", "pall", row, rich(text))];
     else row.cells = [CQ.el("span", "pl", row, rich(text.slice(0, at))), CQ.el("span", "pe", row, '<span class="op">=</span>'), CQ.el("span", "pr", row, rich(text.slice(at + 3)))];
     CQ.hideNow(row.cells);
     return row;
   }
-  // the size the rows (with extra, about to come; without drop, about to go) are drawn at in room g
-  function fitWith(w, extra, drop, g) {
-    g = g || w.g;
+  // the rows' width and height at BASE (with extra, about to come; without drop, about to go)
+  function measure(w, extra, drop) {
     drop = drop || [];
     const was = w.grid.style.fontSize;
     w.grid.style.fontSize = BASE + "px";
@@ -387,8 +398,59 @@
     drop.forEach((r) => r.cells.forEach((c) => (c.style.display = "")));
     if (extra) extra.remove();
     w.grid.style.fontSize = was;
+    return { W, H };
+  }
+  // the size the rows (with extra, about to come; without drop, about to go) are drawn at in room g: its
+  // own fixed size (w.fixed: SIZE), or the biggest that fits
+  function fitWith(w, extra, drop, g) {
+    if (w.fixed) return w.fixed;
+    g = g || w.g;
+    const { W, H } = measure(w, extra, drop);
     return !W || !H ? w.size : CQ.clamp(Math.floor(BASE * Math.min(g.w / W, g.h / H)), MIN, g.max);
   }
+  // (a working of fixed size that rolls, w.roll: the oldest rows under its equation that must go for row
+  // to fit its room. Only a safety net: workSize makes room for every row a working will have)
+  function rollFor(w, row) {
+    if (!w.fixed || !w.roll) return [];
+    const k = w.fixed / BASE;
+    const older = rowsOf(w).slice(1);
+    const drop = [];
+    while (older.length && measure(w, row, drop).H * k > w.g.h) drop.push(older.shift());
+    return drop;
+  }
+  // The size a working solved together is drawn at, from its first row to its last (review of 2026-12-11:
+  // "Check the font size throughout the game. It should be consistent"; "steps are missed in between"):
+  // the biggest at which the rows there now (the equation) and every row its steps will write (each ask's
+  // with its widest answer in its blank: a fraction stands taller) stand whole in room g, and no bigger
+  // than SIZE.work, so that no row ever has to go to make room for the next.
+  function workSize(w, steps, g) {
+    g = g || w.g;
+    const rows = [];
+    steps.forEach((st) => {
+      if (st.row) rows.push(makeRow(st.row, "p2-op"));
+      if (st.ask) rows.push(makeRow(st.ask, "", st.options));
+    });
+    const was = w.grid.style.fontSize;
+    w.grid.style.fontSize = BASE + "px";
+    rows.forEach((r) => w.grid.appendChild(r));
+    const W = w.grid.offsetWidth;
+    const H = w.grid.offsetHeight;
+    rows.forEach((r) => r.remove());
+    w.grid.style.fontSize = was;
+    return !W || !H ? SIZE.work : CQ.clamp(Math.floor(BASE * Math.min(g.w / W, g.h / H)), MIN, SIZE.work);
+  }
+  // The room's rows glide to another fixed size (the equation by itself, at the hero size, to the
+  // working's, as it is solved together)
+  async function resize(w, size, ms) {
+    const k = w.size / size;
+    w.fixed = size;
+    if (Math.abs(k - 1) < 0.01) return;
+    CQ.flip(cellsOf(w), () => setSize(w, size), ms || TEMPO.move, { scale: k });
+    await wait(ms || TEMPO.move);
+  }
+  // the {{…}} marks of the rows so far back to plain (a new line: only what it is about stays lit;
+  // review of 2026-12-11, "when the statement changes, remove that highlight")
+  const unmark = (w) => w.grid.querySelectorAll(".same:not(.unmark)").forEach((e) => e.classList.add("unmark"));
   function setSize(w, size) {
     w.size = size;
     w.grid.style.fontSize = size + "px";
@@ -398,6 +460,8 @@
   async function addRow(w, text, cls, options) {
     CQ.lit.off();
     const row = makeRow(text, cls, options);
+    const drop = rollFor(w, row); // (a working that rolls: its oldest rows go first)
+    if (drop.length) await dropRows(w, drop);
     const size = fitWith(w, row);
     const k = w.size / size;
     const glide = cellsOf(w).length && !CQ.ff.on ? 480 : 0;
@@ -411,7 +475,8 @@
       GLIDE,
       { scale: Math.abs(k - 1) > 0.01 ? k : undefined }
     );
-    if (!/p2-eq|final/.test(cls || "")) row.classList.add("p2-now");
+    // (the row asked, teal until it is found; an operation, a panel's instruction, the equation: plain)
+    if (!/p2-eq|final|p2-op|p2-note/.test(cls || "")) row.classList.add("p2-now");
     const show = () => {
       row.cells.forEach((c) => (c.style.opacity = ""));
       CQ.audio.play("ui.pop", { volume: 0.5 });
@@ -469,6 +534,9 @@
     CQ.anim(blank, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 420, easing: CQ.EASE.back, keep: false });
     const ch = CQ.choose(blank, options, answer, { once: !!o.once, within: () => ({ l: w.g.x, r: w.g.x + w.g.w }) });
     ch.row = row;
+    // (found: plain, like the rows before it; review of 2026-12-11, "Once we found LHS, this should not be
+    // highlighted. Do this throughout")
+    ch.promise.then((res) => res && res.ok && row.classList.remove("p2-now"));
     return ch;
   }
   // a row already on the board taken by one written as the equation (the Choose box's answer, one piece,
@@ -569,28 +637,101 @@
     CQ.audio.play("thought.pop", { volume: 0.8 });
     await when(popIn(th.cloud, { from: 0.3, ms: 620 }));
   }
-  // An equation's steps worked through together, a row at a time, in room w (content.js: solve): each step's
-  // line said, what it names lit as it is said, then its row with a blank a Choose box; the last answer's
-  // confetti (Q6, Q7)
+  // An equation's steps worked through together, a row at a time, in room w (content.js: solve), one
+  // operation a step, each shown before its result is asked for (review of 2026-12-11: "Do not subtract 2
+  // things at once… 3x + 6 − x = x + 1 − x. Then in next line dropdown will appear. This will happen for
+  // every case"): a step with a row says its line, and as the voice gets to rowOn (or begins) the row is
+  // written, what is done to both sides marked ({{…}}); then what that cancels on each side is struck
+  // through, the left side first. A step with ask (its line said first, if it has one) is a row with a
+  // blank, a Choose box. What a line names is lit as it is said (lit; in "eq": the equation's row, else
+  // the newest). Each new step puts the marks of the one before back to plain; the last answer's confetti.
+  // The working keeps its size (workSize, set before), its every row in view (Q6 to Q9).
   async function solveSteps(w, steps) {
+    w.roll = true;
+    const rowOf = (inn) => {
+      const rows = rowsOf(w);
+      return inn === "eq" ? rows[0] : rows[rows.length - 1];
+    };
     for (const st of steps) {
       await newStep();
-      if (st.say) {
+      unmark(w);
+      if (!st.say) CQ.caption.hide();
+      else {
+        const t = T(st.say);
         say(st.say, { advance: "none" });
-        lightAlong(st.say, st.lit, () => rowsOf(w).slice(-1)[0]);
+        lightAlong(st.say, st.lit, rowOf);
+        if (st.row) {
+          await untilSaid(t, st.rowOn);
+          const row = await addRow(w, st.row, "p2-op");
+          await untilEnd(st.say);
+          await litOff();
+          for (const c of [row.cells[0], row.cells[2]]) if (c) await when(CQ.strikeCancel(c, "pr-strike"));
+          await wait(TEMPO.look);
+          continue;
+        }
         await untilEnd(st.say);
         await litOff();
-      } else CQ.caption.hide();
+      }
+      if (!st.ask) continue;
       const ch = await askRow(w, st.ask, st.options, st.answer);
       await when(ch.promise);
       if (st.final) {
-        ch.row.classList.replace("p2-now", "final");
+        ch.row.classList.add("final");
         const c = CQ.centerOf(ch.row.cells[2] || ch.row.cells[0]);
         CQ.fx.confetti(CQ.ui.layer, c ? c.x : 960, c ? c.y : 420, 44);
         CQ.audio.play("confetti");
       }
       await wait(500);
     }
+  }
+
+  // ------------------------------------------------------------------ the calculation panel
+  // A card worked out under it, in a panel of its own (review of 2026-12-11: "The text is placed directly
+  // below the Cart A panel but is not aligned with the active cart… Consider using a subtle dedicated
+  // calculation panel instead of placing text directly on the brick background… Establish a clear visual
+  // hierarchy between the instruction and the interactive expression… Make the dropdown more prominent and
+  // align the expression and units in a single row"): a soft cream panel as wide as its card, right under
+  // it, a notch pointing up to it (p2.css, .p2-panel); its steps one under another, each an instruction
+  // (noteRow: smaller, a muted brown) and its expression (askRow with cls "p2-line": bold, in the card's
+  // brown, its Choose box a solid gold box with ? and ▾ in it, its units after it in the same row), all at
+  // the panel size (SIZE.panel), the same in every word problem.
+  function panel(root, g) {
+    const w = room(root, g, true);
+    w.el.classList.add("p2-panel");
+    w.fixed = SIZE.panel;
+    setSize(w, SIZE.panel);
+    CQ.hideNow([w.el]);
+    return w;
+  }
+  // it comes (a soft rise), empty, its rows to be written in
+  function panelIn(w) {
+    if (w.shown) return Promise.resolve();
+    w.shown = true;
+    return popIn(w.el, { dy: 24, from: 0.96, ms: TEMPO.in, easing: CQ.EASE.out });
+  }
+  // it fades back with its card while the line is about the other card, or comes back
+  const panelAside = (w, on) => CQ.anim(w.el, [{ opacity: on ? 0.35 : 1 }], { duration: 400, easing: on ? CQ.EASE.in : CQ.EASE.out });
+  // an instruction, written in
+  const noteRow = (w, text) => addRow(w, text, "p2-note");
+  // Everything in the panels fades but what flies on from them (keep: the answers, as they stand), and the
+  // panels with it, so what stays stands by itself, ready to fly
+  async function clearPanels(list, keep) {
+    const fading = [];
+    list.forEach((w) =>
+      rowsOf(w).forEach((r) => {
+        if (!keep.some((k) => r.contains(k))) fading.push(...r.cells);
+        else r.querySelectorAll(".wch").forEach((c) => !keep.some((k) => k.contains(c)) && fading.push(c));
+      })
+    );
+    list.forEach((w) => w.el.classList.add("p2-clear")); // (the panel itself: p2.css, a fade)
+    await when(Promise.all(fading.map((c) => CQ.anim(c, [{ opacity: 0 }], { duration: FADE, easing: CQ.EASE.in, essential: true }))));
+  }
+  // the panel gone, empty, ready to come again
+  function dropPanel(w) {
+    rowsOf(w).forEach((r) => r.remove());
+    CQ.hideNow([w.el]);
+    w.el.classList.remove("p2-clear");
+    w.shown = false;
   }
   // The equation made of two things on the screen (Q6: the carts' totals; Q7: the two scores; Q8: the clues'
   // fractions), one thing at a time, in the order it is read, so it can be followed (asked 2026-12-08: "show
@@ -679,7 +820,8 @@
   CQ.wordKit = {
     TEMPO, ZIPPY_TALL, pic, backdrop, oneByOne, put, zAt, thinkAt, glideTo, popIn, fadeOut, fadeIn, pose, zippyIn, thinkIn, castleBand, darkBehind,
     room, placeRoom, rowsOf, cellsOf, makeRow, fitWith, setSize, addRow, dropRows, moveRoom, askRow, asEquation,
-    formEquation, lightAlong, litOff, solveSteps, handOn,
+    formEquation, lightAlong, litOff, solveSteps, handOn, SIZE, SOLVE, workSize, resize, unmark, panel, panelIn, panelAside, noteRow,
+    clearPanels, dropPanel,
   };
 
   // ------------------------------------------------------------------ the story
@@ -687,15 +829,20 @@
     const Q = C().carts;
     const on = Q.on;
     CQ.next.showNext(false);
-    // "We've used the balance to find x. Now, let's use equations to solve real-life problems." (review of
-    // 2026-12-10), the balance just won still in view: both its pans lit on "the balance"; the castle comes
-    // as the line ends, on "real-life problems" (the line's own step)
+    // "We've used the balance to find x." (review of 2026-12-10), the balance just won still in view: both
+    // its pans lit on "the balance". Then, a screen of its own (review of 2026-12-11: "Split it into two
+    // screens"), "Now, let's use equations to solve real-life problems.": the castle comes on "real-life
+    // problems"
     const t0 = T("qIntro");
-    const intro = say("qIntro", { advance: "auto", pause: 500 });
+    const intro0 = say("qIntro", { advance: "auto", pause: 400 });
     await untilSaid(t0, "the balance");
     CQ.balance.glowSides(true);
-    await untilSaid(t0, "real-life problems");
+    await intro0;
     CQ.balance.glowSides(false);
+    await newStep();
+    const t1 = T("qIntro2");
+    const intro = say("qIntro2", { advance: "auto", pause: 500 });
+    await untilSaid(t1, "real-life problems");
     // (a screen handed over by the one before, if any: it goes as the castle comes)
     const handed = CQ.ui.overlay.querySelector(".activity.handover");
     if (handed) handed.classList.remove("handover");
@@ -819,10 +966,11 @@
         CQ.track("hint_shown", { level: Q.id, tier: 1, step: "form" });
         await wait(600);
         await dropRows(rooms.C, [ch.row]);
+        const panels = S.panels;
         const totals = [];
         for (const i of [0, 1]) {
           const c = Q.carts[i];
-          const w = i ? rooms.B : rooms.A;
+          const w = panels[i];
           const id = i ? "q6CartBHelp" : "q6CartAHelp";
           await newStep();
           const t2 = T(id);
@@ -830,55 +978,60 @@
           await untilSaid(t2, i ? on.cartB : on.cartA);
           aside(S, 1 - i, true);
           aside(S, i, false);
+          if (i) panelAside(panels[0], true); // (Cart A's panel fades back with its card)
           lightCard(S, i, true);
           await said;
           lightCard(S, i, false);
-          // "Charge per box: 2 coins", its charge on the card lit as it is written
+          // its panel comes under its card: "Cart A charges 2 coins per box.", its charge per box on the card
+          // lit as it is written; then "Charge for x boxes = □ coins"
           await newStep();
           CQ.caption.hide();
+          await when(panelIn(w));
           lightRow(S, S.cards[i].per);
-          await addRow(w, T("q6RowPerBox", { n: c.perBox }));
-          await wait(500);
-          // "x boxes: □ coins"
-          const ch2 = await askRow(w, T("q6RowXBoxes", { v: "□" }), c.boxesChoices, c.perBox + "x");
+          await noteRow(w, T("q6RowPerBox", { name: T(c.name), n: c.perBox }));
+          await wait(TEMPO.look);
+          const ch2 = await askRow(w, T("q6RowXBoxes", { v: "□" }), c.boxesChoices, c.perBox + "x", { cls: "p2-line" });
           await when(ch2.promise);
           lightRow(S, null);
           await wait(400);
-          // "Add the fixed charge: 9 coins", that charge lit
+          // "Add the fixed charge of 9 coins.", that charge lit; then "Total charge = □ coins", in green once found
           await newStep();
           lightRow(S, S.cards[i].fixed);
-          await addRow(w, T("q6RowFixed", { n: c.fixed }));
-          await wait(500);
-          // "Cart A: □": its total
-          const ch3 = await askRow(w, T("q6RowTotal", { name: T(c.name), v: "□" }), c.totalChoices, c.total);
+          await noteRow(w, T("q6RowFixed", { n: c.fixed }));
+          await wait(TEMPO.look);
+          const ch3 = await askRow(w, T("q6RowTotal", { v: "□" }), c.totalChoices, c.total, { cls: "p2-line" });
           await when(ch3.promise);
           lightRow(S, null);
-          ch3.row.classList.replace("p2-now", "final");
+          ch3.row.classList.add("final");
           await wait(700);
-          // the rows before it go; the total stays, at the top of its room
-          await dropRows(w, rowsOf(w).filter((r) => r !== ch3.row));
           totals.push(ch3.row);
         }
         aside(S, 0, false);
         aside(S, 1, false);
-        // 7C: "Both carts have the same charge. So, the equation is 2x + 9 = 5x + 3.": both cards lit on "Both
-        // carts"; on "equation is" the two totals fly together into the equation, and its = comes as it is said
+        panelAside(panels[0], false);
+        // 7C: "Both carts have the same charge.": both cards lit on "Both carts", one after the other
         await newStep();
-        const t3 = T("q6Same");
-        const said3 = say("q6Same", { advance: "auto", pause: 600 });
-        await untilSaid(t3, on.bothSame);
-        await oneByOne([0, 1], (i) => lightCard(S, i, true), TEMPO.side);
-        await untilSaid(t3, on.equation);
-        [0, 1].forEach((i) => lightCard(S, i, false));
-        // Cart A's total flies in, then the = as it is said, then Cart B's ("Cart A:" and "Cart B:" go as their
-        // totals leave them, what they named now in the equation)
-        const label = (j) => () => fadeOut(totals[j].cells[0], 300).then(() => totals[j].remove());
-        eqRow = await formEquation(rooms.C, AT.roomEq, Q.eq, totals.map((r) => r.querySelector(".p2-ans") || r.cells[0]), {
-          equals: untilSaid(t3, on.equals),
-          left: label(0),
-          right: label(1),
-        });
-        await said3;
+        {
+          const t3 = T("q6Same");
+          const said3 = say("q6Same", { advance: "auto", pause: 400 });
+          await untilSaid(t3, on.bothSame);
+          await oneByOne([0, 1], (i) => lightCard(S, i, true), TEMPO.side);
+          await said3;
+          [0, 1].forEach((i) => lightCard(S, i, false));
+        }
+        // "So, the equation is 2x + 9 = 5x + 3." (its own screen: review of 2026-12-11, one size of the
+        // question bar's words): as it begins, the panels go but the two totals; on "equation is" Cart A's
+        // total flies in, then the = as it is said, then Cart B's
+        await newStep();
+        const t4 = T("q6Same2");
+        const said4 = say("q6Same2", { advance: "auto", pause: 600 });
+        const ans = totals.map((r) => r.querySelector(".p2-ans") || r.cells[0]);
+        await untilSaid(t4);
+        await clearPanels(panels, ans);
+        await untilSaid(t4, on.equation);
+        eqRow = await formEquation(rooms.C, AT.roomEq, Q.eq, ans, { equals: untilSaid(t4, on.equals) });
+        panels.forEach(dropPanel);
+        await said4;
         await wait(TEMPO.look);
         CQ.lit.off();
       }
@@ -898,13 +1051,18 @@
       await when(Promise.all([...S.cards, ...S.carts, S.tag].map((e) => fadeOut(e, 550))));
       darkBehind(S, true);
       await when(Promise.all([fadeOut(S.bg, 700), castleBand(S, false)]));
+      C6.fixed = SIZE.hero;
       await moveRoom(C6, AT.roomSolve);
       await wait(TEMPO.beat);
-      const t = T("q6Solve");
-      say("q6Solve", { advance: "none" });
+      say("q6Solve", { advance: "auto", pause: 300 });
       lightAlong("q6Solve", [{ on: on.valueX, what: "x" }], () => eqRow);
       await untilEnd("q6Solve");
       await litOff();
+      // "How many boxes will make both carts cost the same?" (its own screen: review of 2026-12-11), then the
+      // Choose box of the number of boxes
+      await newStep();
+      say("q6Solve2", { advance: "none" });
+      await untilEnd("q6Solve2");
       const xs = Q.xChoices.map((n) => T("q6Boxes", { n }));
       const answer = T("q6Boxes", { n: Q.x });
       const ch = await askRow(C6, "□", xs, answer, { once: true, cls: "p2-eq" });
@@ -923,7 +1081,9 @@
         await wait(600);
         await dropRows(C6, [ch.row]);
         await newStep();
-        await say("q6Together", { advance: "auto", pause: 300 });
+        const tog = say("q6Together", { advance: "auto", pause: 300 });
+        await resize(C6, workSize(C6, Q.solve)); // (the equation glides to the working's size as the line is said)
+        await when(tog);
         await solveSteps(C6, Q.solve);
         solved = true;
         await wait(700);
