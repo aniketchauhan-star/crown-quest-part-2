@@ -331,8 +331,9 @@
 
   // On a screen of another shape the stage leaves bands at its sides, where the scene carries on, blurred
   // (styles.css, #viewport::before: the jungle, dark behind the solve). While the castle is up they
-  // carry on the castle: a layer of its own over theirs (p2.css, .q6-band), fading in and out with it.
-  function castleBand(S, on) {
+  // carry on the castle: a layer of its own over theirs (p2.css, .q6-band), fading in and out with it (ms:
+  // as long as the castle takes).
+  function castleBand(S, on, ms) {
     const vp = document.getElementById("viewport");
     if (!vp) return Promise.resolve();
     if (!S.band) {
@@ -341,7 +342,7 @@
       S.band.style.opacity = "0";
       vp.insertBefore(S.band, vp.firstChild);
     }
-    return CQ.anim(S.band, [{ opacity: on ? 1 : 0 }], { duration: 600, easing: on ? CQ.EASE.out : CQ.EASE.in, essential: true });
+    return CQ.anim(S.band, [{ opacity: on ? 1 : 0 }], { duration: ms || 600, easing: on ? CQ.EASE.out : CQ.EASE.in, essential: true });
   }
 
   // Behind the solve, once the castle has gone from behind the equation, the dark fade over the blurred
@@ -353,6 +354,27 @@
   function darkBehind(S, on) {
     S.root.classList.toggle("q6-dark", !!on);
     CQ.soft.set("activity", [], on ? 2 : 0);
+  }
+
+  // The scene steps back for the learning (asked 2026-12-12: "when start its should start normal when
+  // learning thing come when background fade and full focus on the learning section"). The story is told on
+  // the scene (Q6, Q7: the castle; Q8: the room; Q9: the track); as the facts' cards come, it fades to the
+  // dark (darkBehind), the bands round the stage with it (band: the scene's own, castleBand, roomBand,
+  // trackBand), and the learning has the screen to itself through the question, the equation, its help and
+  // its working. The scene comes back (sceneBack) for the ending, where its props play their part. Each goes
+  // once: a second call (the solve's, after a jump) finds it done.
+  const ASIDE_MS = 900;
+  function sceneAside(S, band, ms) {
+    if (S.aside) return Promise.resolve();
+    S.aside = true;
+    darkBehind(S, true);
+    return Promise.all([fadeOut(S.bg, ms || ASIDE_MS), band(S, false, ms || ASIDE_MS)]);
+  }
+  function sceneBack(S, band, ms) {
+    if (!S.aside) return Promise.resolve();
+    S.aside = false;
+    darkBehind(S, false);
+    return Promise.all([fadeIn(S.bg, ms || 700), band(S, true, ms || 700)]);
   }
 
   // ------------------------------------------------------------------ the working
@@ -819,6 +841,7 @@
   // Q6's pieces, for the other word problem (js/targets.js, Q7)
   CQ.wordKit = {
     TEMPO, ZIPPY_TALL, pic, backdrop, oneByOne, put, zAt, thinkAt, glideTo, popIn, fadeOut, fadeIn, pose, zippyIn, thinkIn, castleBand, darkBehind,
+    sceneAside, sceneBack,
     room, placeRoom, rowsOf, cellsOf, makeRow, fitWith, setSize, addRow, dropRows, moveRoom, askRow, asEquation,
     formEquation, lightAlong, litOff, solveSteps, handOn, SIZE, SOLVE, workSize, resize, unmark, panel, panelIn, panelAside, noteRow,
     clearPanels, dropPanel,
@@ -852,8 +875,8 @@
     CQ.soft.set("activity", [], 0);
     CQ.zippy.setVisible(false);
     // behind the castle the jungle, blurred, with no balance, Grumble or bars (p2.css, #world.eq-only; the
-    // balance fades out as the castle comes): under the dark when the castle goes from behind the equation
-    // (8, 9: darkBehind)
+    // balance fades out as the castle comes): under the dark when the castle goes for the learning (3:
+    // sceneAside)
     CQ.world.root.classList.add("eq-only");
     R().onCancel(() => S.band && S.band.remove()); // (a jump to another screen)
     if (handed) fadeOut(handed, 500).then(() => handed.remove());
@@ -890,13 +913,15 @@
       await said;
     }
 
-    // ---- 3. Their charges: on "charges" each cart goes into its card, and its charges come one by one.
-    // The screen stays a while after the line, to read them.
+    // ---- 3. Their charges: on "charges" the castle fades to the dark (the learning begins: sceneAside),
+    // as each cart goes into its card, and its charges come one by one. The screen stays a while after the
+    // line, to read them.
     await newStep();
     {
       const t = T("q6Charges");
       const said = say("q6Charges", { advance: "hold", hold: 2400 });
       await untilSaid(t, on.charges);
+      sceneAside(S, castleBand);
       for (const i of [0, 1]) {
         if (i) await wait(TEMPO.side);
         await intoCard(S, i);
@@ -1037,8 +1062,8 @@
       }
     }
 
-    // ---- 8. Solve the equation: the cards, the tag and the castle go, leaving the dark fade (the equation
-    // by itself: asked 2026-12-04; the dark: 2026-12-09, darkBehind), and the
+    // ---- 8. Solve the equation: the cards and the tag go, leaving the dark fade (the equation by itself:
+    // asked 2026-12-04; the dark: 2026-12-09, darkBehind; the castle has been away since 3), and the
     // equation glides into the middle and grows; x lit on "value of x"; the line said, the Choose box of the
     // number of boxes, a first try
     await newStep();
@@ -1049,8 +1074,7 @@
       eqRow.classList.remove("p2-now", "p2-done");
       CQ.lit.off();
       await when(Promise.all([...S.cards, ...S.carts, S.tag].map((e) => fadeOut(e, 550))));
-      darkBehind(S, true);
-      await when(Promise.all([fadeOut(S.bg, 700), castleBand(S, false)]));
+      await when(sceneAside(S, castleBand, 700)); // (gone already, unless a jump came here)
       C6.fixed = SIZE.hero;
       await moveRoom(C6, AT.roomSolve);
       await wait(TEMPO.beat);
@@ -1098,8 +1122,7 @@
       CQ.caption.hide();
       CQ.lit.off();
       await when(Promise.all(cellsOf(rooms.C).map((c) => fadeOut(c, 400))));
-      darkBehind(S, false);
-      await when(Promise.all([fadeIn(S.bg, 600), castleBand(S, true)]));
+      await when(sceneBack(S, castleBand, 600));
       rowsOf(rooms.C).forEach((r) => r.remove());
       const t = T("q6Done");
       const said = say("q6Done", { advance: "auto", pause: 900 });

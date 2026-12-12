@@ -235,7 +235,7 @@
     CQ.soft.set("activity", [], 0);
     CQ.zippy.setVisible(false);
     // behind the castle the jungle, blurred, with no balance, Grumble or bars, as behind the equations'
-    // board: under the dark when the castle goes from behind the equation (7, 8: js/carts.js, darkBehind)
+    // board: under the dark when the castle goes for the learning (2: js/carts.js, sceneAside)
     CQ.world.root.classList.add("eq-only");
     R().onCancel(() => S.band && S.band.remove()); // (a jump to another screen)
     if (handed) K.fadeOut(handed, 500).then(() => handed.remove());
@@ -255,15 +255,17 @@
       await said;
     }
 
-    // ---- 2. The scores: Zippy and the target make way, and on "scores" the rounds card comes (its 3
-    // targets one by one, then "Score in each round: x + 2 points"), then the final score card. The screen
-    // stays a while after the line, to read them.
+    // ---- 2. The scores: on "scores" Zippy and the target make way and the castle fades to the dark (the
+    // learning begins: js/carts.js, sceneAside); the rounds card comes (its 3 targets one by one, then "Score
+    // in each round: x + 2 points"), then the final score card. The screen stays a while after the line, to
+    // read them.
     await newStep();
     {
       const t = T("q7Scores");
       const said = say("q7Scores", { advance: "hold", hold: 2400 });
       await untilSaid(t, on.scores);
       [S.zippy, S.target].forEach((e) => K.fadeOut(e, 380));
+      K.sceneAside(S, K.castleBand);
       for (const i of [0, 1]) {
         if (i) await wait(K.TEMPO.side);
         await cardIn(S, i);
@@ -406,8 +408,9 @@
       }
     }
 
-    // ---- 7. Find x: the cards go and the castle fades (the equation by itself, as in Q6), the equation
-    // glides up and grows; x lit on "value of x"; the line said, a Choose box of x, a first try
+    // ---- 7. Find x: the cards go (the equation by itself on the dark, as in Q6; the castle has been away
+    // since 2), the equation glides up and grows; x lit on "value of x"; the line said, a Choose box of x, a
+    // first try
     await newStep();
     let solved = false;
     const W = rooms.C;
@@ -417,8 +420,7 @@
       CQ.lit.off();
       [0, 1].forEach((i) => aside(S, i, false));
       await when(Promise.all([...S.cards, S.cup].map((e) => K.fadeOut(e, 550))));
-      K.darkBehind(S, true);
-      await when(Promise.all([K.fadeOut(S.bg, 700), K.castleBand(S, false)]));
+      await when(K.sceneAside(S, K.castleBand, 700)); // (gone already, unless a jump came here)
       W.fixed = K.SIZE.hero; // (the equation by itself: one size in every word problem, js/carts.js)
       await K.moveRoom(W, K.SOLVE);
       await wait(K.TEMPO.beat);
@@ -463,9 +465,8 @@
       await K.dropRows(W, rows.slice(0, -1));
       last.classList.remove("p2-now", "p2-done");
       last.classList.add("final");
-      K.darkBehind(S, false);
       W.fixed = 0; // (x found: as big as its room over Zippy lets it be)
-      await when(Promise.all([K.fadeIn(S.bg, 700), K.castleBand(S, true), K.moveRoom(W, AT.roomAns)]));
+      await when(Promise.all([K.sceneBack(S, K.castleBand, 700), K.moveRoom(W, AT.roomAns)]));
       const t = T("q7Done");
       const said = say("q7Done", { advance: "auto", pause: 900 });
       await untilSaid(t);

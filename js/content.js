@@ -261,8 +261,11 @@ window.CONTENT = {
    * it (…On: an exact piece of the English line):
    *   1 q6Mission: Zippy jumps in on "Zippy"; the treasure boxes, one by one, on "treasure boxes"
    *   2 q6Carts: Cart A rolls in from the left on "delivery carts", then Cart B from the right
-   *   3 q6Charges: on "charges" each cart goes into its card, its fixed charge and its charge per box one by
-   *     one (fixed, perBox: coins)
+   *   3 q6Charges: on "charges" the castle fades to the dark, which stays behind the learning (the facts,
+   *     the question, the equation, its help and its working) until the conclusion brings the castle back
+   *     (2026-12-12: "when learning thing come when background fade and full focus on the learning
+   *     section"; js/carts.js, sceneAside, sceneBack; Q7 to Q9 the same); each cart goes into its card, its
+   *     fixed charge and its charge per box one by one (fixed, perBox: coins)
    *   4 q6Question: Zippy wonders; both cards lit on "both carts"; his thought, Cart A = Cart B, on "cost
    *     the same"
    *   5 q6Variable: the boxes on the cards lit on "number of boxes"; "Number of boxes = x" on "boxes x"
@@ -289,8 +292,9 @@ window.CONTENT = {
    *     once… This will happen for every case"). The working is one size all the way, the biggest at
    *     which the whole of it, every step, stands in its room (js/carts.js, workSize). q6S1, q6S1b and
    *     q6S2 are not on the storyboard: they say what each step does)
-   *  10 q6Done: the carts come back, each with its charge for 2 boxes (check, = value coins), written one
-   *     after the other on "Both carts"; the 2s lit on "2 boxes"; the crown is won, and Next comes
+   *  10 q6Done: the castle comes back, and the carts, each with its charge for 2 boxes (check, = value
+   *     coins), written one after the other on "Both carts"; the 2s lit on "2 boxes"; the crown is won, and
+   *     Next comes
    * art: the pictures, each with its size in px (w, h). The castle, the carts and the box are painted (2026-12-08,
    * from the prompts on claude.ai): the two carts on one canvas, at one height, each right-aligned (its
    * handle reaching left), so that at one width they are one size. Zippy's four poses are painted (2026-12-08,
@@ -344,8 +348,9 @@ window.CONTENT = {
    * 2026-12-08; js/targets.js). Its screens, in the storyboard's order, each thing on the words that name it
    * (on: an exact piece of the English line):
    *   1 q7Challenge: Zippy jumps in on "Zippy"; the target stands up on "target game"
-   *   2 q7Scores: on "scores" the rounds card (its 3 targets one by one, "Score in each round: x + 2
-   *     points"), then the final score card (the trophy, "Total score: x + 1 points")
+   *   2 q7Scores: on "scores" the castle fades to the dark, until 9 (as Q6's); the rounds card (its 3
+   *     targets one by one, "Score in each round: x + 2 points"), then the final score card (the trophy,
+   *     "Total score: x + 1 points")
    *   3 q7Question: Zippy wonders; the rounds card lit on "3 rounds"; his thought, 3 targets = trophy, on
    *     "same as"; the final score card lit on "final score"; then q7Question2, its own screen (review of
    *     2026-12-11: one size of type, a long line split): the x on both cards on "value of x"
@@ -361,8 +366,8 @@ window.CONTENT = {
    *     x + 1 − x), then 6 (review of 2026-12-11: "First subtract x… Once we subtracted x, then in next step
    *     we will subtract 6 from both sides"), then both divided by 2; q7S1 to q7S3 are not on the
    *     storyboard: they say what each step does)
-   *   9 q7Done: x = −5/2 stays, over Zippy cheering; the target stands up; the arrow flies into it, the
-   *     crown is won, and Next comes
+   *   9 q7Done: x = −5/2 stays and the castle comes back, Zippy cheering; the target stands up; the arrow
+   *     flies into it, the crown is won, and Next comes
    * (The storyboard's panel 8 reads "3x − x •= 1 − 6": both taken at once, and since 2026-12-11 one at a
    * time, as above. Its monkey wears
    * a scarf and a backpack, and its castle has torches and banners: the game's own Zippy and its castle here,
@@ -415,7 +420,8 @@ window.CONTENT = {
    *   1 q8Discovery: Zippy jumps in, pointing, on "Zippy"; the chest drops onto the flagstones on "locked
    *     treasure chest", its padlock rattling; two little scrolls pop up on its lid on "two clues", rolled
    *     up and tied with a ribbon (review of 2026-12-11: "Initially above chest scroller should be closed")
-   *   2 q8Clues: Zippy and the chest make way; on "two clues" each little scroll flies to its place, its
+   *   2 q8Clues: Zippy and the chest make way and the room fades to the dark, until 7 (as Q6's); on "two
+   *     clues" each little scroll flies to its place, its
    *     ribbon slips off and it unrolls into its clue, the two rollers parting (clues: name; parts, its
    *     words, a key for each half, so each can be lit), its name, then its words written in
    *   3 q8Challenge: the clues go up to the top and Zippy wonders under them; both clues lit on "Both
@@ -429,7 +435,7 @@ window.CONTENT = {
    *     formChoices)
    *   5B q8Clue2Help: the same for Clue 2. 5C q8Same: both clues lit on "Both clues"; on "equation is" the
    *     two fractions fly together into the equation, and its = comes
-   *   6 q8Solve: the clues and the room go (the equation by itself, as in Q6 and Q7), the equation glides up
+   *   6 q8Solve: the clues go (the equation by itself on the dark, as in Q6 and Q7), the equation glides up
    *     to the middle, at the working's size, with no Zippy beside it (review of 2026-12-11: "Remove zippy
    *     and equation will be in center"); then it is solved together, a row at a time, as Q6's (solve): both
    *     sides times 15, the brackets multiplied out, 3x taken from both sides, then 5 added, then both
@@ -491,8 +497,9 @@ window.CONTENT = {
    * order, each thing on the words that name it (on: an exact piece of the English line):
    *   1 q9Race: Zippy pops up on the castle wall on "Zippy"; the "Castle Race" banner rises on the wall on
    *     "race"; on "two runners" Runner A and Runner B run in along their lanes
-   *   2 q9Runners: Zippy and the banner go; on "two runners" each runner goes into its card, its head start
-   *     and its speed one by one (runners: start, speed, km)
+   *   2 q9Runners: Zippy and the banner go; on "two runners" the track fades to the dark, until the race at
+   *     9 (as Q6's), and each runner goes into its card, its head start and its speed one by one (runners:
+   *     start, speed, km)
    *   3 q9Question: Zippy wonders under the cards; both cards lit on "both runners"; his thought, Runner A =
    *     Runner B, on "same distance", its = lit
    *   4 q9Variable: he points; "Time = x hours" beside him on "x hours", its x lit
@@ -505,15 +512,16 @@ window.CONTENT = {
    *     storyboard: it says where the equation comes from, as Q6's q6Same): both cards lit on "distances
    *     are equal", and q9Same2: on "equation is" the two distances fly together into the equation, its =
    *     on "0.5x + 1.2 ="
-   *   7 q9Solve: the cards and the track go (the equation by itself, as in Q6 to Q8), the equation glides up
+   *   7 q9Solve: the cards go (the equation by itself on the dark, as in Q6 to Q8), the equation glides up
    *     to the middle at the working's size, with no Zippy beside it (as Q8's); then it is solved together,
    *     a row at a time, as Q6's (solve): 0.2x taken from both sides, then 1.2, then both divided by 0.3;
    *     q9S1, q9S1b and q9S3 are not on the storyboard: they say what each step does)
-   *   8 q9Check: the working goes but x = 4, which glides up, and the track comes back; a check card for
+   *   8 q9Check: the working goes but x = 4, which glides up, still on the dark; a check card for
    *     each runner on "each runner"; the 4 lit on "4 hours"; then each card's working written in, a row at
    *     a time (check: 0.5(4) + 1.2, = 2.0 + 1.2, = 3.2 km)
-   *   9 q9Watch (not on the storyboard: it says what the race shows): the cards go; on "race" the start line,
-   *     the runners at their head starts (1.2 km and 2.4 km from it) and the clock (0 hours) come; the race
+   *   9 q9Watch (not on the storyboard: it says what the race shows): the cards go and the track comes
+   *     back; on "race" the start line, the runners at their head starts (1.2 km and 2.4 km from it) and the
+   *     clock (0 hours) come; the race
    *     is run, the clock counting the hours, each runner at its own speed, to where they meet. q9Equal: both
    *     runners lit on "Both runners"; the finish flag on "3.2 km", its sign lit. q9Done: the clock's 4 hours
    *     lit on "After 4 hours", both runners lit on "both runners"; they cheer, Zippy cheers on the wall, the

@@ -201,8 +201,8 @@
 
   // On a screen of another shape the stage leaves bands at its sides, where the scene carries on, blurred
   // (styles.css, #viewport::before). While the room is up they carry on the room (p2.css, .q6-band), fading
-  // in and out with it (as Q6's castle: js/carts.js, castleBand).
-  function roomBand(S, on) {
+  // in and out with it (as Q6's castle: js/carts.js, castleBand; ms: as long as the room takes).
+  function roomBand(S, on, ms) {
     const vp = document.getElementById("viewport");
     if (!vp) return Promise.resolve();
     if (!S.band) {
@@ -211,7 +211,7 @@
       S.band.style.opacity = "0";
       vp.insertBefore(S.band, vp.firstChild);
     }
-    return CQ.anim(S.band, [{ opacity: on ? 1 : 0 }], { duration: 600, easing: on ? CQ.EASE.out : CQ.EASE.in, essential: true });
+    return CQ.anim(S.band, [{ opacity: on ? 1 : 0 }], { duration: ms || 600, easing: on ? CQ.EASE.out : CQ.EASE.in, essential: true });
   }
 
   // ------------------------------------------------------------------ moves
@@ -401,7 +401,7 @@
     CQ.soft.set("activity", [], 0);
     CQ.zippy.setVisible(false);
     // behind the room the jungle, blurred, with no balance, Grumble or bars (p2.css, #world.eq-only): under
-    // the dark when the room goes from behind the equation (6: js/carts.js, darkBehind)
+    // the dark when the room goes for the learning (2: js/carts.js, sceneAside)
     CQ.world.root.classList.add("eq-only");
     R().onCancel(() => S.band && S.band.remove()); // (a jump to another screen)
     if (handed) K.fadeOut(handed, 500).then(() => handed.remove());
@@ -424,15 +424,17 @@
       await said;
     }
 
-    // ---- 2. The clues: on "two clues" Zippy and the chest make way as the two little scrolls fly off the
-    // lid to their places, and each opens out into its clue, Clue 1, then Clue 2: its name, then its words,
-    // written in. The screen stays a while, to read them.
+    // ---- 2. The clues: on "two clues" Zippy and the chest make way and the room fades to the dark (the
+    // learning begins: js/carts.js, sceneAside) as the two little scrolls fly off the lid to their places,
+    // and each opens out into its clue, Clue 1, then Clue 2: its name, then its words, written in. The
+    // screen stays a while, to read them.
     await newStep();
     {
       const t = T("q8Clues");
       const said = say("q8Clues", { advance: "hold", hold: 1200 });
       await untilSaid(t, on.cards);
       [S.zippy, S.chest, S.lock].forEach((e) => K.fadeOut(e, 420));
+      K.sceneAside(S, roomBand);
       await minisFly(S);
       for (const i of [0, 1]) {
         if (i) await wait(K.TEMPO.side);
@@ -563,8 +565,9 @@
       }
     }
 
-    // ---- 6. Solve for x: the clues, the tag and the room go, leaving the dark fade (the equation by
-    // itself, as in Q6 and Q7), and the equation glides to the middle of the screen, at the working's size
+    // ---- 6. Solve for x: the clues and the tag go, leaving the dark fade (the equation by itself, as in
+    // Q6 and Q7; the room has been away since 2), and the equation glides to the middle of the screen, at
+    // the working's size
     // (js/carts.js, workSize), with nothing beside it (review of 2026-12-11: "Remove zippy and equation will
     // be in center"); "Let's solve it together."; then it is solved together, one operation a step, each
     // result a row with a blank, a Choose box (js/carts.js, solveSteps)
@@ -575,8 +578,7 @@
       eqRow.classList.remove("p2-now", "p2-done");
       CQ.lit.off();
       await when(Promise.all([...S.cards, S.tag].map((e) => K.fadeOut(e, 550))));
-      K.darkBehind(S, true);
-      await when(Promise.all([K.fadeOut(S.bg, 700), roomBand(S, false)]));
+      await when(K.sceneAside(S, roomBand, 700)); // (gone already, unless a jump came here)
       W.fixed = K.workSize(W, Q.solve, K.SOLVE); // (all ten rows in view: js/carts.js)
       await K.moveRoom(W, K.SOLVE);
       await wait(K.TEMPO.beat);
@@ -599,9 +601,8 @@
       await K.dropRows(W, rows.slice(0, -1));
       last.classList.remove("p2-now", "p2-done");
       last.classList.add("final");
-      K.darkBehind(S, false);
       W.fixed = 0; // (x found: as big as its room over Zippy lets it be)
-      await when(Promise.all([K.fadeIn(S.bg, 700), roomBand(S, true), K.moveRoom(W, AT.roomAns)]));
+      await when(Promise.all([K.sceneBack(S, roomBand, 700), K.moveRoom(W, AT.roomAns)]));
       const t = T("q8Done");
       const said = say("q8Done", { advance: "auto", pause: 500 });
       await untilSaid(t);

@@ -67,6 +67,10 @@ into an equation and solved.
   in the target game from the 3 rounds, (x + 2) + (x + 2) + (x + 2) = 3(x + 2), and the final score;
   at the chest each clue is written as a fraction, and the two fractions make the equation;
   in the race each runner's distance, from its speed and its head start
+- **The learning in focus.** Each word problem's story is told in its scene (the castle, the
+  treasure room, the race track); as the facts come, the scene fades to dark, so the cards, the
+  equation, its help and its working have the screen to themselves; the scene comes back for the
+  ending, where it plays its part
 - **Teacher-friendly.** A screens list and a replay button sit at the top left, chapter links
   like `index.html#B2` jump straight in, and Esc pauses the game
 - **Runs anywhere.** Works offline from `index.html`, keeps a 16:9 stage on any screen, installs
