@@ -11,7 +11,7 @@
 
   // ------------------------------------------------------------------ the side view
   // the view: the balance at the LEFT, with room round both pans (x about 80–996 on screen, from under
-  // the question bar to near the bottom), and the maths in the room at the right (x 1094–1870). Review,
+  // the question bar to near the bottom), and the maths in the room at the right (x 1072–1892). Review,
   // 2026-11-13: "Reduce the balance slightly to give both pans comfortable margins. Animate the balance
   // moving left and the equation moving right", which the user chose over keeping the balance at the
   // right (2026-11-08 to 11-13, "the balance on the right and the equation steps on the left"; it was
@@ -21,7 +21,7 @@
   // (the balance is drawn bigger since 2026-11-23, BAL.GROW, and its pans wider since 2026-12-04, BAL.REACH,
   // so all the crowns and coins stand on the plates: the view takes in the whole balance, from one plate's
   // far end to the other's, across x 40–1050 on the screen, where it and Balance 2's coins reached before,
-  // clear of the working's room at x 1094; its middle, from the hub's top to the base's foot, stays as high
+  // clear of the working's room at x 1072; its middle, from the hub's top to the base's foot, stays as high
   // on the screen as it was, y 573. It was x 1434.8, y 566, z 1.18.)
   const S = CQ.BAL.S;
   const z = (1050 - 40) / (2 * CQ.BAL.REACH * S);

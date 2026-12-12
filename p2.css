@@ -875,6 +875,18 @@ html.reduced-motion .q6-ember {
   font-size: 80px; /* (js/carts.js sizes it to fit its room) */
   pointer-events: auto;
 }
+/* Its rows closer together, and its fractions bigger (asked 2026-12-12: "utilize the negative space…
+   equation big"): a working of 7 to 10 rows in one column is bound by its height, so the less room each
+   row takes between its lines, the bigger every row is drawn (js/carts.js, workSize); a fraction's
+   numbers a little bigger than Part 1's 0.7em, so Q8's x − 1 over 3 reads at a glance. A Choose box
+   (1.15em and its border) still stands clear of the row over it. */
+.q6-room:not(.q6-list) .pr-work {
+  line-height: 1.1;
+  row-gap: 0.1em;
+}
+.q6-room .pr-work .frac {
+  font-size: 0.8em;
+}
 .q6-room.q6-list .pr-work {
   grid-template-columns: auto;
   justify-items: start;
@@ -893,8 +905,8 @@ html.reduced-motion .q6-ember {
    hierarchy between the instruction and the interactive expression"): a card worked out right under it, in
    a soft cream panel as wide as the card, a notch pointing up to it; in it the steps one under another, each
    an instruction, smaller and in a muted brown (.p2-note), over its expression, bold in the card's own
-   brown (.p2-line): one ink, no outline. Its size is the same in every word problem (wordKit.SIZE.panel). Its
-   Choose box is a solid gold box with its ? and a ▾ in it. As its working flies on (clearPanels), the panel
+   brown (.p2-line): one ink, no outline. Its size is planned once in each word problem, as big as its rows
+   fit it (js/carts.js, panelPlan). Its Choose box is a solid gold box with its ? and a ▾ in it. As its working flies on (clearPanels), the panel
    fades (.p2-clear). */
 .q6 > .q6-room.p2-panel {
   justify-content: flex-start;
@@ -956,13 +968,22 @@ html.reduced-motion .q6-ember {
 .q6 .p2-panel .pr-row.final > * {
   color: #0b7f40;
 }
+/* (a blank's place, before its box comes: as wide as the box will be, so the panel's size is planned
+   with it, js/carts.js, panelPlan, and nothing moves as the box takes its place) */
+.q6 .p2-panel .p2-slot {
+  padding: 0 1em 0 0.32em;
+  border-width: 0.075em;
+}
+/* (solid gold, the gold of the answer tiles that drop out of it, its ? and ▾ in their brown: review of
+   2026-12-11, "The dropdown should be more prominent"; it was a pale cream box on the cream panel, easy to
+   miss. Colours only: its size is the slot's, above) */
 .q6 .p2-panel .pr-box.p2-box {
   padding: 0 1em 0 0.32em;
-  border: 0.075em solid #d39a26;
+  border: 0.075em solid #8a4b00;
   border-radius: 0.24em;
-  background-color: #fff2c4;
-  box-shadow: 0 0.06em 0 rgba(122, 77, 0, 0.35);
-  color: #3b2414;
+  background-color: #ffd21f;
+  box-shadow: inset 0 0.07em 0 rgba(255, 246, 190, 0.85), 0 0.07em 0 #c65a00;
+  color: #5a3500;
 }
 /* (its ▾ in it, at its right, while its tiles are in it: the nodding arrow under a box elsewhere) */
 .q6 .p2-panel .nt-drop::after {
@@ -972,25 +993,27 @@ html.reduced-motion .q6-ember {
   width: 0.24em;
   height: 0.24em;
   margin: -0.2em 0 0;
-  border-right: 0.085em solid #a66a00;
-  border-bottom: 0.085em solid #a66a00;
+  border-right: 0.1em solid #5a3500;
+  border-bottom: 0.1em solid #5a3500;
   border-radius: 0 0 0.05em 0;
 }
 .q6 .p2-panel .nt-drop.nt-shut::after {
   animation: none;
 }
 .q6 .p2-panel .nt-drop.nt-hover {
-  border-color: #f2a300;
-  background-color: #ffe48f;
+  border-color: #8a4b00;
+  background-color: #ffe866;
 }
 .q6 .p2-panel .nt-drop.nt-ok {
   border-color: #2fae64;
   background-color: #dcf5e4;
+  box-shadow: 0 0.07em 0 rgba(11, 127, 64, 0.45);
   color: #0b7f40;
 }
 .q6 .p2-panel .nt-drop.nt-no {
   border-color: #e0604f;
   background-color: #fde2dd;
+  box-shadow: 0 0.07em 0 rgba(179, 38, 30, 0.45);
   color: #b3261e;
 }
 .q6 .p2-panel .pr-box.p2-box.melt {

@@ -117,6 +117,9 @@
     placeTag(S.tag, AT.tagBig);
     // each clue's calculation panel (5A, 5B), and the equation's room
     S.panels = Q.clues.map((c, i) => K.panel(root, AT.panel[i]));
+    // (their one size, as big as their rows fit them: js/carts.js, panelPlan; their last box's fraction
+    // tiles, 150 px tall, chest.css, still under it)
+    K.panelPlan(S.panels, Q.clues.map((c) => [[c.first, "p2-line"], ["□", "p2-line", c.options]]), 870);
     S.rooms = { C: K.room(root, AT.roomAsk) };
     CQ.hideNow([ch, S.lock, ...S.minis, ...S.cards, S.zippy, th, S.tag, ch.open, ch.rays]);
     return S;

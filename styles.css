@@ -2060,12 +2060,14 @@ html.reduced-motion .hand-ring.b {
    and the rows stand in the middle of it, up and down and across (asked 2026-11-25: "This equation
    should right side in middle and it should big"; the room ran from y 186 to 1066, so the rows stood
    low, their middle at y 626). Part 2's balances carry more on their right pan (its plate, wider since
-   2026-12-04, reaches x 1050 in this view: CQ.ASIDE), so the room starts at x 1094, clear of it, and
-   ends 50 px from the edge. */
+   2026-12-04, reaches x 1050 in this view: CQ.ASIDE), so the room starts clear of it. Since 2026-12-12
+   (asked: "utilize the negative space in the game… equation big") it starts at x 1072, just clear of the
+   plate, and ends 28 px from the edge: the rows are bound by the room's width (3x + 2 − x = x + 10 − x),
+   so every pixel of it makes them bigger. */
 body.solving .eq-board {
   left: 1482px;
   top: 140px;
-  width: 776px;
+  width: 820px;
   height: 800px;
   min-width: 0;
   display: flex;
@@ -2074,7 +2076,8 @@ body.solving .eq-board {
   justify-content: center; /* the rows in the middle of the room at the right (asked 2026-11-09: "utilise the negative space") */
   gap: 4px;
   font-size: 80px; /* (js/ui.js, CQ.eqBoard.fit, draws it as big as its rows fit this room) */
-  line-height: 1.22;
+  line-height: 1.12; /* (1.22 until 2026-12-12: closer rows leave room under the last box for its tiles, now
+     that the wider room draws them bigger) */
 }
 /* an unseen copy of the working, each row just as wide as it needs (its = still in its middle), to
    find the size at which the rows fit the board (CQ.eqBoard.fit) */

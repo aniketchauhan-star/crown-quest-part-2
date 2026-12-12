@@ -36,8 +36,10 @@
   // natural"). zAt draws him this tall where a place says max: ZIPPY_TALL.
   const ZIPPY_TALL = 400;
   // the room of an equation solved together, in Q6 to Q9 alike: the middle of the screen, under the
-  // question bar (its foot at y 133), its lowest Choose box's tiles ending by y 1056
-  const SOLVE = { x: 60, y: 136, w: 1800, h: 750, max: 150 };
+  // question bar (its foot at y 133), down to where its lowest Choose box still has its tiles (123 px)
+  // under it, ending by y 1056 (asked 2026-12-12: "utilize the negative space… equation big": every pixel
+  // of height it can have, as its rows are bound by their height)
+  const SOLVE = { x: 60, y: 140, w: 1800, h: 760, max: 150 };
   const AT = {
     // (Zippy is never taller than ZIPPY_H, 300 px, by zAt, but here, beside the treasure boxes: ZIPPY_TALL)
     zippy: { x: 327, y: 500, h: 440, max: ZIPPY_TALL }, // 1: Zippy at the left, on the flagstones
@@ -85,7 +87,11 @@
   // and Q7's first try), every working solved together (work: the most it is drawn at; its rows never
   // shrink as more come, and the whole of it, every step, stands in its room: workSize), and every
   // calculation panel's expressions (panel; its instructions a size smaller: p2.css, .p2-note).
-  const SIZE = { hero: 150, work: 68, panel: 42 };
+  // Since 2026-12-12 (asked: "utilize the negative space in the game… equation big"; until then the working
+  // was held at 68 px, Q8's at 50, in a dark room three times their size) work and panel are the least and
+  // most a working's or a panel's planned size can be: each is drawn as big as its whole set of rows fits
+  // its room (workSize, panelPlan), one size from its first row to its last.
+  const SIZE = { hero: 150, work: 120, panel: 42, panelMax: 84 };
 
   // ------------------------------------------------------------------ small pieces
   function pic(a, cls, parent) {
@@ -247,6 +253,16 @@
     placeTag(S.tag, AT.tagBig);
     // each cart's calculation panel, under its card (7A, 7B), and the equation's room
     S.panels = Q.carts.map((c, i) => panel(root, AT.panel[i]));
+    // (their one size, as big as their rows fit them, each as tall as its rows: panelPlan)
+    panelPlan(
+      S.panels,
+      Q.carts.map((c) => [
+        [T("q6RowPerBox", { name: T(c.name), n: c.perBox }), "p2-note"],
+        [T("q6RowXBoxes", { v: "□" }), "p2-line", c.boxesChoices],
+        [T("q6RowFixed", { n: c.fixed }), "p2-note"],
+        [T("q6RowTotal", { v: "□" }), "p2-line", c.totalChoices],
+      ])
+    );
     S.rooms = { C: room(root, AT.roomAsk) };
     // the checks, under the carts at the end
     S.checks = Q.carts.map((c, i) => {
@@ -716,7 +732,8 @@
   // it, a notch pointing up to it (p2.css, .p2-panel); its steps one under another, each an instruction
   // (noteRow: smaller, a muted brown) and its expression (askRow with cls "p2-line": bold, in the card's
   // brown, its Choose box a solid gold box with ? and ▾ in it, its units after it in the same row), all at
-  // the panel size (SIZE.panel), the same in every word problem.
+  // the panels' size, the same for both panels of a word problem and as big as their rows fit them
+  // (panelPlan; SIZE.panel at least).
   function panel(root, g) {
     const w = room(root, g, true);
     w.el.classList.add("p2-panel");
@@ -724,6 +741,42 @@
     setSize(w, SIZE.panel);
     CQ.hideNow([w.el]);
     return w;
+  }
+  // The calculation panels' one size in a word problem, planned once, before their first row (asked
+  // 2026-12-12: "utilize the negative space in the game… equation big"; until then every panel was drawn
+  // at 42 px, Q8's x − 1 and its fraction small in the corner of an empty panel): the biggest at which
+  // each panel's every row (lists[i]: [text, cls, options], as they will be written in; a blank's slot as
+  // wide as its box will be, p2.css) stands in it between its padding, the same for all of them, no smaller
+  // than SIZE.panel nor bigger than SIZE.panelMax. Then each panel is as tall as its rows need, so no empty
+  // cream is left under them. bottom: the lowest its rows may reach (y), with its last Choose box's tiles
+  // still under it by y 1056.
+  const PANEL_PAD = { x: 60, y: 44 }; // (p2.css, .q6 > .q6-room.p2-panel: its padding, 22 px by 30 px)
+  function panelPlan(ws, lists, bottom) {
+    bottom = bottom || 900;
+    const atBase = (w, rows) => {
+      const was = w.grid.style.fontSize;
+      w.grid.style.fontSize = BASE + "px";
+      const els = rows.map(([text, cls, options]) => makeRow(text, cls, options));
+      els.forEach((r) => w.grid.appendChild(r));
+      const W = w.grid.offsetWidth;
+      const H = w.grid.offsetHeight;
+      els.forEach((r) => r.remove());
+      w.grid.style.fontSize = was;
+      return { W, H };
+    };
+    const sizes = ws.map((w, i) => atBase(w, lists[i]));
+    const fit = ws.map((w, i) => {
+      const { W, H } = sizes[i];
+      if (!W || !H) return SIZE.panel;
+      return Math.floor(BASE * Math.min((w.g.w - PANEL_PAD.x) / W, (bottom - w.g.y - PANEL_PAD.y / 2) / H));
+    });
+    const size = CQ.clamp(Math.min(...fit), SIZE.panel, SIZE.panelMax);
+    ws.forEach((w, i) => {
+      w.fixed = size;
+      setSize(w, size);
+      placeRoom(w, { x: w.g.x, y: w.g.y, w: w.g.w, h: Math.ceil((sizes[i].H * size) / BASE) + PANEL_PAD.y + 6 });
+    });
+    return size;
   }
   // it comes (a soft rise), empty, its rows to be written in
   function panelIn(w) {
@@ -843,7 +896,7 @@
     TEMPO, ZIPPY_TALL, pic, backdrop, oneByOne, put, zAt, thinkAt, glideTo, popIn, fadeOut, fadeIn, pose, zippyIn, thinkIn, castleBand, darkBehind,
     sceneAside, sceneBack,
     room, placeRoom, rowsOf, cellsOf, makeRow, fitWith, setSize, addRow, dropRows, moveRoom, askRow, asEquation,
-    formEquation, lightAlong, litOff, solveSteps, handOn, SIZE, SOLVE, workSize, resize, unmark, panel, panelIn, panelAside, noteRow,
+    formEquation, lightAlong, litOff, solveSteps, handOn, SIZE, SOLVE, workSize, resize, unmark, panel, panelPlan, panelIn, panelAside, noteRow,
     clearPanels, dropPanel,
   };
 

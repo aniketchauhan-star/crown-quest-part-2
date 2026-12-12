@@ -137,6 +137,16 @@
     CQ.pos(S.clock, AT.clock.x, AT.clock.y);
     // each runner's calculation panel (6), and the equation's room
     S.panels = Q.runners.map((r, i) => K.panel(root, AT.panel[i]));
+    // (their one size, as big as their rows fit them, each as tall as its rows: js/carts.js, panelPlan)
+    K.panelPlan(
+      S.panels,
+      Q.runners.map((r) => [
+        [T("q9RowSpeed", { name: T(r.name), v: T("q9Km", { n: r.speed }) }), "p2-note"],
+        [T("q9RowInX", { v: "□" }), "p2-line", r.inXChoices],
+        [T("q9RowStart", { v: T("q9Km", { n: r.start }) }), "p2-note"],
+        [T("q9RowDistance", { v: "□" }), "p2-line", r.distanceChoices],
+      ])
+    );
     S.rooms = { C: K.room(root, AT.roomAsk) };
     CQ.hideNow([S.banner, S.flag, S.start, S.finish, S.zippy, ...S.cards, ...S.runners, th, S.tag, ...S.checks, S.clock]);
     return S;

@@ -93,6 +93,7 @@
     K.put(S.cup, AT.cup);
     // the rounds' total's calculation panel (js/carts.js, wordKit.panel), and the equation's room
     S.panel = K.panel(root, AT.panel);
+    K.panelPlan([S.panel], [[[Q.terms, "q7-terms p2-line"], ["□", "p2-line", Q.roundsChoices]]]); // (js/carts.js)
     S.rooms = { C: K.room(root, AT.roomAsk) };
     CQ.hideNow([...S.cards, S.target, S.arrow, S.zippy, th, S.cup, S.cup.plate]);
     return S;
