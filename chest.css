@@ -228,11 +228,6 @@
 .q8 .q6-cloud .q8-tiny img {
   width: 100%;
 }
-/* (its ? inside the cloud, by Clue 2's corner) */
-.q8 .q6-cloud .q6-qm {
-  right: 40px;
-  top: 24px;
-}
 .q8-tiny > b {
   position: absolute;
   left: 50%;
@@ -261,7 +256,30 @@
   font-size: 0.76em;
 }
 
-/* the 7 flying from x = 7 into the padlock (7) */
+/* Zippy's speech bubble (7): "The secret number is 7." in his words over his head (review of 2026-12-15: in
+   place of x = 7), the game's bubble (styles.css, .bubble: its tail at its bottom left, down to his head)
+   drawn --s times bigger, its words as big as js/chest.js (placeSay) fits them, on one row. Its 7 is lit as
+   it is said in the warm orange the cream takes (as the = in his thought, p2.css), and back to plain as it
+   lands in the padlock. */
+.q8 .q8-say {
+  --s: 1.8;
+  max-width: none;
+  min-height: calc(176px * var(--s));
+  padding: calc(22px * var(--s)) calc(40px * var(--s)) calc(46px * var(--s)) calc(46px * var(--s));
+  border-image: url(assets/elements/speech.webp) 82 132 94 130 fill / calc(82px * var(--s)) calc(132px * var(--s)) calc(94px * var(--s)) calc(130px * var(--s)) stretch;
+  font-weight: 800;
+  white-space: nowrap;
+  filter: drop-shadow(0 10px 8px rgba(10, 4, 18, 0.45));
+}
+.q8-say .cn {
+  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
+}
+.q8-say .said {
+  color: #d9750a;
+  text-shadow: 0 0 14px rgba(255, 200, 60, 0.95), 0 0 30px rgba(255, 180, 40, 0.7);
+}
+
+/* the 7 flying from Zippy's bubble into the padlock (7) */
 .q8-fly {
   translate: -50% -50%;
   font-family: var(--font);
@@ -272,7 +290,7 @@
   white-space: nowrap;
 }
 
-html.reduced-motion :is(.q8-veil, .q8-ph) {
+html.reduced-motion :is(.q8-veil, .q8-ph, .q8-say .cn) {
   transition: none;
 }
 html.reduced-motion .q8-rays.q8-spin {

@@ -60,8 +60,12 @@
     roomEq: { x: 200, y: 620, w: 1520, h: 300, max: 140 }, // 5C: the equation, made of the two fractions
     // 6: the equation and its working, by themselves in the middle of the screen (js/carts.js, SOLVE;
     // review of 2026-12-11: "Remove zippy and equation will be in center")
-    roomAns: { x: 290, y: 340, w: 600, h: 240, max: 150 }, // 7: x = 7, over Zippy's head (zippyCheer), clear of the chest
     zippyCheer: { x: 400, y: 590, h: 440, max: ZH }, // 7: at the left, where he stood at 1
+    // 7: Zippy's speech bubble, "The secret number is 7." (review of 2026-12-15: his words, in place of x = 7
+    // over his head): the tip of its tail (tail) just over his head, the bubble up and to the right of it,
+    // over the chest; its words as big as fit (max px at most, min at least) with its right end at right,
+    // clear of the torch
+    say: { tail: { x: 650, y: 650 }, right: 1700, max: 84, min: 44 },
   };
 
   // ------------------------------------------------------------------ the scene
@@ -94,7 +98,7 @@
     S.zippy = thing(A.zippyPoint, "q6-zippy", root, C().names.zippy);
     S.zippy.pose = "zippyPoint";
     K.put(S.zippy, K.zAt(S.zippy, AT.zippy));
-    // his thought: Clue 1 = Clue 2?
+    // his thought: Clue 1 = Clue 2 (no ? by Clue 2: review of 2026-12-15, "yh question mark hta do")
     const th = (S.think = CQ.el("div", "q6-think q8-think", root));
     th.setAttribute("aria-hidden", "true");
     th.puffs = [CQ.el("i", "q6-puff p1", th), CQ.el("i", "q6-puff p2", th)];
@@ -107,7 +111,6 @@
     tiny(0);
     th.eq = CQ.el("span", "q6-eqs", th.cloud, "=");
     tiny(1);
-    CQ.el("span", "q6-qm", th.cloud, "?");
     const ta = K.thinkAt(S.zippy, AT.zippySmall, AT.think);
     CQ.pos(th, ta.x, ta.y);
     // "Secret number = x", with the padlock
@@ -121,8 +124,33 @@
     // tiles, 150 px tall, chest.css, still under it)
     K.panelPlan(S.panels, Q.clues.map((c) => [[c.first, "p2-line"], ["□", "p2-line", c.options]]), 870);
     S.rooms = { C: K.room(root, AT.roomAsk) };
-    CQ.hideNow([ch, S.lock, ...S.minis, ...S.cards, S.zippy, th, S.tag, ch.open, ch.rays]);
+    // Zippy's speech bubble (7): the line he says, in the game's bubble (styles.css, .bubble); screen readers
+    // have it from the caption
+    S.say = CQ.el("div", "bubble q8-say", root);
+    S.say.setAttribute("aria-hidden", "true");
+    S.say.txt = CQ.el("div", "bubble-text", S.say, CQ.rich(T("q8Done")));
+    CQ.hideNow([ch, S.lock, ...S.minis, ...S.cards, S.zippy, th, S.tag, S.say, ch.open, ch.rays]);
     return S;
+  }
+  // The speech bubble's picture (assets/elements/speech.webp, 264 x 178): the tip of its tail, px from its
+  // left and from its foot (drawn --s times bigger: chest.css, .q8-say)
+  const SAY_TIP = { x: 18, y: 6 };
+  // The bubble set by Zippy (7): its words as big as fit between its tail and AT.say.right, the tip of its
+  // tail at AT.say.tail
+  function placeSay(b) {
+    const p = AT.say;
+    const s = parseFloat(getComputedStyle(b).getPropertyValue("--s")) || 1;
+    const left = p.tail.x - SAY_TIP.x * s;
+    b.style.fontSize = p.max + "px";
+    const pad = b.offsetWidth - b.txt.offsetWidth;
+    b.style.fontSize = CQ.clamp((p.max * (p.right - left - pad)) / b.txt.offsetWidth, p.min, p.max) + "px";
+    CQ.pos(b, left, p.tail.y + SAY_TIP.y * s - b.offsetHeight);
+  }
+  // Zippy says it (7): his bubble pops up from its tail, by his head
+  async function sayIn(S) {
+    placeSay(S.say);
+    CQ.audio.play("ui.pop", { volume: 0.7 });
+    await when(K.popIn(S.say, { from: 0.3, ms: 520 }));
   }
   // A little clue, rolled up (1): the wide scroll's two rollers side by side (chest.css: .q8-rolled, the same
   // slices of its picture as a clue's rollers), a red ribbon tied round them
@@ -331,10 +359,10 @@
     });
     await wait(at);
   }
-  // x = 7 opens the chest (7): a copy of the 7 flies from the answer into the padlock's keyhole; the padlock
-  // shakes, clicks open (its shackle pops up) and drops away; the lid opens in a burst of light, with gold
-  // coins flying up and sparkles
-  async function unlock(S, from) {
+  // The secret number opens the chest (7): a copy of the 7 flies from `from` (the 7 in Zippy's bubble) into
+  // the padlock's keyhole (landed: called as it gets there); the padlock shakes, clicks open (its shackle
+  // pops up) and drops away; the lid opens in a burst of light, with gold coins flying up and sparkles
+  async function unlock(S, from, landed) {
     const lock = S.lock;
     const ch = S.chest;
     const lg = lock.g;
@@ -355,6 +383,7 @@
       );
       f.remove();
     }
+    if (landed) landed();
     await rattle(lock);
     // click: the shackle pops up
     lock.pic.src = S.art.lockOpen.src;
@@ -582,7 +611,7 @@
       CQ.lit.off();
       await when(Promise.all([...S.cards, S.tag].map((e) => K.fadeOut(e, 550))));
       await when(K.sceneAside(S, roomBand, 700)); // (gone already, unless a jump came here)
-      W.fixed = K.workSize(W, Q.solve, K.SOLVE); // (all ten rows in view: js/carts.js)
+      W.fixed = K.workSize(W, Q.solve, K.SOLVE); // (112 px; its oldest steps make way as the room fills: js/carts.js)
       await K.moveRoom(W, K.SOLVE);
       await wait(K.TEMPO.beat);
       await say("q8Solve", { advance: "auto", pause: 300 });
@@ -590,34 +619,33 @@
       await wait(700);
     }
 
-    // ---- 7. Unlock the treasure: the working goes but x = 7, which glides up over where Zippy will be, and
-    // the room comes back; as the line begins Zippy jumps in pointing and the chest drops back in; the 7 lit
-    // on "is 7"; then the 7 flies into the padlock, which clicks open and drops away, and the lid opens in a
-    // burst of light and gold: the crown is won, and Zippy cheers
+    // ---- 7. Unlock the treasure: the working goes, x = 7 with it, and the room comes back; Zippy jumps in
+    // pointing and the chest drops back in, locked. As the line begins Zippy says it in his speech bubble,
+    // "The secret number is 7." (review of 2026-12-15: "instead of x=7 we can write 'The secret number is 7.'
+    // in zippy's speech bubble"; until then x = 7 glided up over his head), its 7 lit on "is 7"; then the 7
+    // flies from his bubble into the padlock; the padlock clicks open and drops away, and the lid opens in a
+    // burst of light and gold: the crown is won, and Zippy cheers under his bubble
     await newStep();
     {
       CQ.caption.hide();
       CQ.lit.off();
-      const rows = K.rowsOf(W);
-      const last = rows[rows.length - 1];
       K.fadeOut(S.zippy, 380);
-      await K.dropRows(W, rows.slice(0, -1));
-      last.classList.remove("p2-now", "p2-done");
-      last.classList.add("final");
-      W.fixed = 0; // (x found: as big as its room over Zippy lets it be)
-      await when(Promise.all([K.sceneBack(S, roomBand, 700), K.moveRoom(W, AT.roomAns)]));
-      const t = T("q8Done");
-      const said = say("q8Done", { advance: "auto", pause: 500 });
-      await untilSaid(t);
+      await K.dropRows(W, K.rowsOf(W));
+      await when(K.sceneBack(S, roomBand, 700));
       CQ.audio.play("zippy.whee", { volume: 0.7 });
       K.zippyIn(S, AT.zippyCheer, "zippyPoint");
       await chestIn(S, AT.chest);
+      await wait(K.TEMPO.beat);
+      const t = T("q8Done");
+      const said = say("q8Done", { advance: "auto", pause: 500 });
+      await untilSaid(t);
+      await sayIn(S);
       await untilSaid(t, on.seven);
-      const seven = last.querySelector(".p2-ans") || last.cells[last.cells.length - 1];
+      const seven = S.say.querySelector(".cn");
       CQ.lit.on([seven]);
       await said;
-      await unlock(S, seven);
-      CQ.lit.off();
+      // (the 7 back to plain as it lands: the number has been found; his bubble stays to the end, as x = 7 did)
+      await unlock(S, seven, () => CQ.lit.off());
       // the crown is won: Zippy cheers, with a shower of confetti
       CQ.audio.play("correct");
       CQ.hud.crowns++;

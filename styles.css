@@ -2106,17 +2106,19 @@ body.solving .eb-row {
   align-items: center;
   width: 100%;
 }
-/* A check's two sides (Balances 1 and 2: js/ui.js, eqBoard.set with opts.side), as Part 1's check showed
-   them (asked 2026-12-01: "the LHS and RHS should same part 1… the alignment should also change. It should
-   small smaller than equation"): under the equation, smaller than it (Part 1: 82 px under a 144 px
-   equation), each starting at the equation's left edge, like lines in a notebook (--tw: the equation's
+/* A check's two sides (Balances 1 to 3: js/ui.js, eqBoard.set with opts.side), as Part 1's check showed
+   them (asked 2026-12-01: "the LHS and RHS should same part 1… the alignment should also change"): under
+   the equation, each starting at the equation's left edge, like lines in a notebook (--tw: the equation's
    columns, js/ui.js, eqBoard.fit), the LHS teal and the RHS orange. The side being written glows in its
-   colour; the side before it fades back a little; on "Both sides…" both light up together. */
+   colour; on "Both sides…" both light up together. They are the board's size, as big as the equation over
+   them and the working's rows (asked 2026-12-15: "jo yh LHS and RHS wali line iska font size chota ho gya
+   hai"): they were 0.58 of it, Part 1's ratio, which came to 46 px in Balance 1 and 41 px in Balance 2
+   once the board kept one size for the whole working (2026-12-11); the board is planned with them at this
+   size (CQ.eqBoard.plan), so they always fit. */
 body.solving .eb-row.side {
   display: block;
   width: var(--tw, auto);
-  margin-top: 0.2em;
-  font-size: 0.58em;
+  margin-top: 0.1em;
   text-align: left;
   white-space: nowrap;
   transition: opacity 0.6s ease, color 0.5s ease, text-shadow 0.5s ease;

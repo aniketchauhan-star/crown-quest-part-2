@@ -1,4 +1,4 @@
-ZIPPY'S SNEAKY SWAP (CROWN QUEST PART 2): EVERY VOICE LINE, 110 CLIPS
+ZIPPY'S SNEAKY SWAP (CROWN QUEST PART 2): EVERY VOICE LINE, 107 CLIPS
 =====================================================================
 Make each line in the studio Ai Wala Human By Aamir
 (https://ai-wala-human-by-aamir-809572708022.asia-southeast1.run.app/):
@@ -20,9 +20,17 @@ Updated 2026-12-11, after the review of that day: the working takes one thing fr
 at a time (first the x term, then the number), so each step has its own line, and lines that
 held two sentences are split, one sentence to a screen. The new and changed lines are vo151 to
 vo175.
+
+Updated 2026-12-15, from a new storyboard for Question 7: its final score is x plus fourteen
+and x is four, so its three lines with those numbers are new: vo176 to vo178. Question 9 no
+longer checks x = 4 (the review of 2026-12-15), so its line vo173 is gone. Question 8's last
+line is now Zippy's, in his speech bubble, and ends with a full stop (the review of
+2026-12-15): vo179, in place of vo120. Also from that review: Question 9's line after the
+race ("Both runners cover the same distance of three point two kilometres!", vo133) and the
+finale's line about the crowns (vo086) are gone; the finale has no voice line now.
 Numbers no longer used: vo008, vo013, vo014, vo016–vo018, vo030, vo032–vo034, vo036–vo039,
-vo044, vo047–vo070, vo072, vo073, vo075–vo085, vo095, vo096, vo098, vo103, vo106, vo109, vo113,
-vo119, vo123, vo127, vo129, vo131, vo150.
+vo044, vo047–vo070, vo072, vo073, vo075–vo086, vo095, vo096, vo098, vo103, vo106, vo109, vo110,
+vo113, vo119, vo120, vo123, vo127, vo129, vo131, vo133, vo150, vo173, vo174, vo175.
 In the game each clip is assets/vo/en/<key>.mp3, by its key in locales/locales.json (vo_map.csv
 gives each number's line; its b1-11l is b1L11l there), so check a line there before recording it.
 
@@ -111,7 +119,7 @@ vo158   Now, subtract nine from both sides.
 vo099   Divide both sides by minus three.
 vo100   Both carts cost the same for two boxes.
 
-QUESTION 7  (the target game: 3(x + 2) = x + 1)
+QUESTION 7  (the target game: 3(x + 2) = x + 14)
 -----------------------------------------------
 (Two of its lines are clips already made: "Let's solve it together." is vo097 and "Divide both
 sides by two." is vo074, in Question 8.)
@@ -121,13 +129,13 @@ vo159   The total score from three rounds is the same as the final score.
 vo160   What is the value of x?
 vo104   Which equation represents the situation?
 vo105   Let's write the total score from three rounds.
-vo174   The final score is x plus one points.
-vo175   So, the equation is three times, x plus two, equals x plus one.
+vo176   The final score is x plus fourteen points.
+vo177   So, the equation is three times, x plus two, equals x plus fourteen.
 vo107   Now, find the value of x.
 vo108   Multiply both terms in the bracket by three.
 vo161   Subtract x from both sides.
 vo162   Now, subtract six from both sides.
-vo110   The value of x is minus five divided by two.
+vo178   The value of x is four.
 
 QUESTION 8  (the locked treasure chest: (x − 1)/3 = (x + 3)/5)
 --------------------------------------------------------------
@@ -146,7 +154,7 @@ vo165   Now, multiply out the brackets.
 vo166   Subtract three x from both sides.
 vo167   Now, add five to both sides.
 vo074   Divide both sides by two.
-vo120   The secret number is seven!
+vo179   The secret number is seven.
 
 QUESTION 9  (the castle race: 0.5x + 1.2 = 0.2x + 2.4)
 ------------------------------------------------------
@@ -162,11 +170,9 @@ vo128   Now, let's solve it together.
 vo171   Subtract zero point two x from both sides.
 vo172   Now, subtract one point two from both sides.
 vo130   Divide both sides by zero point three.
-vo173   Let's check the distance covered by each runner in four hours.
 vo132   Let's watch the race!
-vo133   Both runners cover the same distance of three point two kilometres!
 vo134   After four hours, both runners will be at the same distance.
 
 FINALE
 ------
-vo086   We did it! ज़िप्पी has collected every crown!
+(No line: Zippy only laughs and dances. Its line about the crowns, vo086, is gone.)

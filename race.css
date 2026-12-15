@@ -228,68 +228,31 @@ html.reduced-motion .q9-runner[data-pose="run"] :is(.q9-body, .p-run1, .p-run2) 
   top: 24px;
 }
 
-/* a check (8: "Let's check… in 4 hours."): cream with a gold rim, the runner's name on a pill at its top,
-   and its working under it, each = under the one before */
-.q9-check {
-  width: 760px;
-  height: 480px;
-  border-radius: 34px;
-  background: linear-gradient(#fff8e6, #fbe9c4);
-  border: 8px solid #d9a441;
-  box-shadow: 0 0 0 4px #6b4a10, 0 14px 24px rgba(10, 4, 18, 0.45);
-  color: #3b2414;
-  box-sizing: border-box;
+/* the race's own track (9: js/race.js, S.view, S.world): the wall and lanes over the painted ones, with the
+   lines, the flag, Zippy and the runners on them, sliding left as the camera follows the runners. Its view is
+   the stage, so nothing of it shows past the stage's edges (the blurred bands at a wide screen's sides stay
+   the painted track's). The world moves by transform only. */
+.q6 > .q9-view {
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
 }
-.q9-check-name {
-  position: absolute;
-  left: 50%;
-  top: 18px;
-  translate: -50% 0;
-  height: 74px;
-  padding: 6px 44px 0;
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  border-radius: 37px;
-  border: 5px solid rgba(0, 0, 0, 0.25);
-  font: 800 46px/1 var(--font);
-  color: #fff;
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
-  white-space: nowrap;
-}
-.q9-check-0 .q9-check-name {
-  background: linear-gradient(#4f86f0, #2449b8);
-}
-.q9-check-1 .q9-check-name {
-  background: linear-gradient(#f05a5a, #b8282c);
-}
-.q9-check-rows {
+.q9-world {
   position: absolute;
   left: 0;
-  right: 0;
-  top: 104px;
-  bottom: 18px;
-  display: grid;
-  grid-template-columns: auto auto;
-  align-content: center;
-  justify-content: center;
-  column-gap: 0.25em;
-  font: 800 90px/1.2 var(--font);
-  white-space: nowrap;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
 }
-.q9-check-rows > .q9-eqs {
-  text-align: right;
+.q9-world > * {
+  position: absolute;
+  pointer-events: none;
 }
-.q9-check-rows :is(.v, .cn, .op, .br) {
-  display: inline-block;
-  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
-}
-/* the answer, 3.2 km: in a gold pill, as Q6's checks */
-.q9-check-rows > .q9-is {
-  justify-self: start;
-  padding: 0.02em 0.3em 0;
-  border-radius: 0.45em;
-  background: #ffe27a;
+.q9-world > .q9-near {
+  left: 0;
+  height: auto;
 }
 
 /* the start and finish lines across both lanes (9): the start a white line, the finish a band of purple and
@@ -337,13 +300,13 @@ html.reduced-motion .q9-runner[data-pose="run"] :is(.q9-body, .p-run1, .p-run2) 
   transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
 }
 
-/* what the voice names on the cream (the 4 of a check, the clock's hours): Q6's warm orange light */
-:is(.q9-check, .q9-clock) .said,
+/* what the voice names on the cream (the clock's hours): Q6's warm orange light */
+.q9-clock .said,
 .q9-clock-txt.said {
   color: #d9750a;
   text-shadow: 0 0 12px rgba(255, 200, 60, 0.95), 0 0 28px rgba(255, 180, 40, 0.7);
 }
 
-html.reduced-motion :is(.q9-ico, .q9-val, .q9-flag-sign, .q9-clock-txt, .q9-check-rows :is(.v, .cn, .op, .br)) {
+html.reduced-motion :is(.q9-ico, .q9-val, .q9-flag-sign, .q9-clock-txt) {
   transition: none;
 }

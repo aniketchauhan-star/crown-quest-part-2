@@ -70,13 +70,13 @@ vo159,q7-question,The total score from 3 rounds is the same as the final score.,
 vo160,q7-question-2,What is the value of x?,What is the value of x?
 vo104,q7-form,Which equation represents the situation?,Which equation represents the situation?
 vo105,q7-rounds,Let's write the total score from 3 rounds.,Let's write the total score from three rounds.
-vo174,q7-final,The final score is x + 1 points.,The final score is x plus one points.
-vo175,q7-final-2,"So, the equation is 3(x + 2) = x + 1.","So, the equation is three times, x plus two, equals x plus one."
+vo176,q7-final,The final score is x + 14 points.,The final score is x plus fourteen points.
+vo177,q7-final-2,"So, the equation is 3(x + 2) = x + 14.","So, the equation is three times, x plus two, equals x plus fourteen."
 vo107,q7-solve,"Now, find the value of x.","Now, find the value of x."
 vo108,q7-1,Multiply both terms in the bracket by 3.,Multiply both terms in the bracket by three.
 vo161,q7-2,Subtract x from both sides.,Subtract x from both sides.
 vo162,q7-2b,"Now, subtract 6 from both sides.","Now, subtract six from both sides."
-vo110,q7-done,The value of x is −5/2.,The value of x is minus five divided by two.
+vo178,q7-done,The value of x is 4.,The value of x is four.
 vo111,q8-discovery,Zippy found a locked treasure chest with two clues!,ज़िप्पी found a locked treasure chest with two clues!
 vo112,q8-clues,Here are the two clues.,Here are the two clues.
 vo163,q8-challenge,Both clues give the same result!,Both clues give the same result!
@@ -91,7 +91,7 @@ vo165,q8-1b,"Now, multiply out the brackets.","Now, multiply out the brackets."
 vo166,q8-2,Subtract 3x from both sides.,Subtract three x from both sides.
 vo167,q8-2b,"Now, add 5 to both sides.","Now, add five to both sides."
 vo074,q8-3,Divide both sides by 2.,Divide both sides by two.
-vo120,q8-done,The secret number is 7!,The secret number is seven!
+vo179,q8-done,The secret number is 7.,The secret number is seven.
 vo121,q9-race,Zippy is watching a race between two runners!,ज़िप्पी is watching a race between two runners!
 vo122,q9-runners,Here are the two runners.,Here are the two runners.
 vo168,q9-question,When will both runners have covered the same distance?,When will both runners have covered the same distance?
@@ -104,11 +104,8 @@ vo128,q9-solve,"Now, let's solve it together.","Now, let's solve it together."
 vo171,q9-1,Subtract 0.2x from both sides.,Subtract zero point two x from both sides.
 vo172,q9-1b,"Now, subtract 1.2 from both sides.","Now, subtract one point two from both sides."
 vo130,q9-2,Divide both sides by 0.3.,Divide both sides by zero point three.
-vo173,q9-check,Let's check the distance covered by each runner in 4 hours.,Let's check the distance covered by each runner in four hours.
 vo132,q9-watch,Let's watch the race!,Let's watch the race!
-vo133,q9-equal,Both runners cover the same distance of 3.2 km!,Both runners cover the same distance of three point two kilometres!
 vo134,q9-done,"After 4 hours, both runners will be at the same distance.","After four hours, both runners will be at the same distance."
-vo086,fin-1,We did it! Zippy has collected every crown!,We did it! ज़िप्पी has collected every crown!
 vo019,b2-4c,Divide both sides into two equal groups.,(same clip as b1-14)
 vo020,b2-5,"Each crown has a mass of 4 units. So, x = 4!",(same clip as b1-15)
 vo029,b2-8,Give Zippy the 4-unit bar.,(same clip as b1-18)

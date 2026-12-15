@@ -51,8 +51,8 @@ into an equation and solved.
   Cart B: 3 coins and 5 a box). The child picks the equation that says both cost the same
   (2x + 9 = 5x + 3), then how many boxes make it true, and each cart's charge for 2 boxes checks it
 - **Zippy's target game.** Three rounds of x + 2 points each score the same as a final score of
-  x + 1. The child picks the equation 3(x + 2) = x + 1, then x = −5/2, and Zippy's arrow flies into
-  the bullseye
+  x + 14. The child picks the equation 3(x + 2) = x + 14, solves it a row at a time, x = 4, and
+  Zippy's arrow flies into the bullseye
 - **The locked treasure chest.** Two clues give the same result: subtract 1 from the number, then
   divide by 3; add 3 to it, then divide by 5. The child picks the equation (x − 1)/3 = (x + 3)/5,
   solves it a row at a time, and the 7 flies into the padlock: the chest opens
@@ -146,7 +146,7 @@ crown-quest/
 │   ├── flow.js           # the story: intro, the three balances, finale
 │   ├── part2.js          # the Choose box of a blank
 │   ├── carts.js          # Q6, the delivery carts: a word problem made into an equation and solved
-│   ├── targets.js        # Q7, Zippy's target game: 3 rounds and a final score, 3(x + 2) = x + 1
+│   ├── targets.js        # Q7, Zippy's target game: 3 rounds and a final score, 3(x + 2) = x + 14
 │   ├── chest.js          # Q8, the locked treasure chest: two clues, (x − 1)/3 = (x + 3)/5
 │   ├── race.js           # Q9, the castle race: two runners, 0.5x + 1.2 = 0.2x + 2.4, and the race run
 │   ├── engine.js         # stage scaling, tweens, camera, dragging, pause, save

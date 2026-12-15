@@ -162,16 +162,18 @@
   // voice-over, "without any text", "some magic things happen around him"). The balance, Grumble, the
   // bars and the hanging Zippy are not there (asked 2026-11-19: the last balance showed a moment before
   // it; now the child taps Next on the last equation and the board's dark lifts straight onto the
-  // jungle); a burst of gold sparkles, and there Zippy stands on the paving, the crown on his head and his bag over his shoulder, dancing and laughing to the finale
-  // music: one frame of his sheet per eighth note, so his 8 frames are one bar. Around him a soft gold
+  // jungle); a burst of gold sparkles, and there Zippy stands on the paving, dancing and laughing to the finale
+  // music: one frame of his sheet per eighth note, so his 8 frames are one bar. (No crowns at the end:
+  // asked 2026-12-15, "end mei crowns mat dikhao". The tower of three crowns is painted out of his sheet,
+  // assets/zippy/dance.webp, the top of his head drawn in; the narrator's line, "We did it! Zippy has
+  // collected every crown!", is gone with them.) Around him a soft gold
   // glow breathes, stars twinkle, gold specks float up, and at the start of every bar a little burst of
-  // sparkles pops up somewhere round him. He laughs, and the narrator's line is heard (not shown in the
-  // question bar). Then (asked 2026-11-18: "add a mission complete in a magical way in upper side. Upper
+  // sparkles pops up somewhere round him. He laughs. Then (asked 2026-11-18: "add a mission complete in a magical way in upper side. Upper
   // top. And monkey is dancing for 7 to 8 seconds. And then replay button will come in between. And
   // nothing"): "Mission Complete!" drops in across the top letter by letter, each with a little burst of
   // sparkles, stars twinkling round it and a wave of light running through its letters now and then; he
   // dances for four bars (8 s), then holds his pose, fist up and laughing; and the Play again button pops
-  // up between the title and his crown, breathing gently, to play the quest again from the start.
+  // up under him, breathing gently, to play the quest again from the start.
   // Nothing else: the corner buttons (the screens list, Play this screen again) stay as everywhere.
   // Smooth: the frames sit side by side on one strip behind a window, and the strip slides (transform
   // only: nothing is redrawn), each frame landing on a whole pixel; the frame on show is worked out from
@@ -186,11 +188,12 @@
     // title and the button...
     y: 888, // ...and the paving under them
     // (1.2 until Part 2's own dance, 2026-12-01: drawn smaller, 0.82 times, to fit the tower of three
-    // crowns on his head, so bigger here; the top crown stays clear of the title)
-    scale: 1.35,
+    // crowns on his head, so 1.35 here. The crowns gone, 2026-12-15, he is drawn bigger into the room
+    // they took: the top of his head well under the title, as the top crown was)
+    scale: 1.7,
     beat: 250, // ms a frame: an eighth note of the finale music (120 BPM, js/audio.js)
     still: 2, // with Reduced motion: frame 2 (disco: pointing up at the sky, laughing)
-    body: -270, // his middle, from his feet (stage px)
+    body: -260, // his middle, from his feet (stage px)
   };
   // Where the stars twinkle, from between his feet (stage px): all round him, clear of him, his raised
   // hand and his bag; the top ones clear of the title's letters.
@@ -430,15 +433,9 @@
     await CQ.run.wait(600);
     titleIn();
     await CQ.run.wait(300);
-    // he laughs, then the narrator (not in the question bar: only the title is written on this screen);
-    // the voice goes on by itself, the button doesn't wait for it
-    (async () => {
-      CQ.audio.play("zippy.win", { volume: 1.3 });
-      await CQ.run.wait(Math.max(0, ((C().audio && C().audio.winLaugh) || 1.2) * 1000 - 300));
-      const text = CQ.T("fin1");
-      await CQ.run.when(CQ.audio.speak(CQ.speakable(text), { who: "narrator", line: text }));
-      // (no Grumble here: his snore after the line went with him, user 2026-11-25)
-    })().catch(() => {}); // (cancelled: another screen was chosen)
+    // he laughs (no narrator after it: her line was about the crowns, taken off 2026-12-15, "vo se crown
+    // wala line htado"; only the title is written on this screen)
+    CQ.audio.play("zippy.win", { volume: 1.3 });
     // the dance over (with Reduced motion he stands still meanwhile), he strikes his pose; then Play again
     await CQ.run.when(danceOver);
     const left = DANCE_FOR - (performance.now() - danceStart);

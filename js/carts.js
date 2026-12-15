@@ -38,7 +38,8 @@
   // the room of an equation solved together, in Q6 to Q9 alike: the middle of the screen, under the
   // question bar (its foot at y 133), down to where its lowest Choose box still has its tiles (123 px)
   // under it, ending by y 1056 (asked 2026-12-12: "utilize the negative space… equation big": every pixel
-  // of height it can have, as its rows are bound by their height)
+  // of height it can have). Its rows are drawn at SIZE.work, and when they fill it the oldest steps under
+  // the equation make way (workSize, rollFor)
   const SOLVE = { x: 60, y: 140, w: 1800, h: 760, max: 150 };
   const AT = {
     // (Zippy is never taller than ZIPPY_H, 300 px, by zAt, but here, beside the treasure boxes: ZIPPY_TALL)
@@ -52,14 +53,14 @@
     // 2: Cart A at the left, Cart B at the right, each one's body (its picture's 23% to 98.5%, the handle
     // reaching left of it) as far from its edge of the screen as the other's
     cartBig: [{ x: 170, y: 400, w: 700 }, { x: 1010, y: 400, w: 700 }],
-    // 3 on: the charge cards (730 x 340: p2.css), under the caption (its foot at y 133), not touching it
+    // 3 on: the charge cards (730 x 350: p2.css), under the caption (its foot at y 133), not touching it
     // (asked 2026-12-09: "the panel is overlap with the question template")
     card: [{ x: 205, y: 150 }, { x: 985, y: 150 }],
-    inCard: { dx: 22, dy: 112, w: 280 }, // a cart in its card, under the card's name
+    intoCard: { dx: 245, dy: 110, w: 240 }, // a cart, at its smallest, in its card's middle as it fades (3)
     cartDone: [{ x: 200, y: 190, w: 600 }, { x: 1110, y: 190, w: 600 }], // 10: the carts, each one's body over its check
     check: [{ x: 315, y: 665 }, { x: 1225, y: 665 }], // (500 x 300: p2.css)
     tagBig: { x: 1290, y: 860, size: 80 }, // 5: "Number of boxes = x" (its middle), beside Zippy
-    tagTop: { x: 960, y: 530, size: 38 }, // 6 on: under the cards, between them
+    tagTop: { x: 960, y: 542, size: 38 }, // 6 on: under the cards (their foot at y 500), between them, clear of the panels (y 584)
     think: { x: 730, y: 500, k: 1.3 }, // 4: Zippy's thought, by his head (k: drawn that much bigger than its 640 x 300)
     // the rooms of the working: x, y, w, h, and the biggest its rows are drawn (max). Each leaves room
     // under its lowest Choose box for its tiles (123 px tall, 40 px under it: js/part2.js, CQ.choose).
@@ -84,14 +85,17 @@
   const TEMPO = { in: 600, out: 500, apart: 520, side: 800, look: 700, beat: 360, write: 62, fly: 900, move: 900 };
   // One size for each kind of text in the word problems' working, Q6 to Q9 alike (review of 2026-12-11:
   // "Check the font size throughout the game. It should be consistent"): an equation by itself (hero: Q6's
-  // and Q7's first try), every working solved together (work: the most it is drawn at; its rows never
-  // shrink as more come, and the whole of it, every step, stands in its room: workSize), and every
-  // calculation panel's expressions (panel; its instructions a size smaller: p2.css, .p2-note).
-  // Since 2026-12-12 (asked: "utilize the negative space in the game… equation big"; until then the working
-  // was held at 68 px, Q8's at 50, in a dark room three times their size) work and panel are the least and
-  // most a working's or a panel's planned size can be: each is drawn as big as its whole set of rows fits
-  // its room (workSize, panelPlan), one size from its first row to its last.
-  const SIZE = { hero: 150, work: 120, panel: 42, panelMax: 84 };
+  // and Q7's first try), every working solved together (work: its one size, in all four; its rows never
+  // shrink as more come: workSize), and every calculation panel's expressions (panel; its instructions a
+  // size smaller: p2.css, .p2-note). The panels are planned once in each word problem, as big as their rows
+  // fit them (panelPlan), between panel and panelMax.
+  // The working solved together (asked 2026-12-15, of Q8's (x − 1)/3 = (x + 3)/5 at 54 px: "font size is
+  // small in let's do it together for all 4"): 112 px in Q6 to Q9 alike, the most at which Q9's widest
+  // row (0.5x + 1.2 − 0.2x = 0.2x + 2.4 − 0.2x) fits across the screen. From 2026-12-12 to 12-15 each was
+  // as big as its whole set of rows fitted the room's height (Q6 and Q9 86 px, Q7 75, Q8 54); now its rows
+  // are this big, the equation stays at the top, and when the room is full the oldest steps under it
+  // slide up and fade (the user's choice, 2026-12-15: "Big, newest steps": rollFor, solveSteps).
+  const SIZE = { hero: 150, work: 112, panel: 42, panelMax: 84 };
 
   // ------------------------------------------------------------------ small pieces
   function pic(a, cls, parent) {
@@ -223,9 +227,9 @@
       el.setAttribute("aria-label", T(c.name));
       return put(el, AT.cartBig[i]);
     });
-    // a veil over each card and the cart in it, for while the other cart is being worked out (7A, 7B): the
+    // a veil over each card, for while the other cart is being worked out (7A, 7B): the
     // card fades back but stays solid (at a lower opacity the castle's banners and torches showed through it)
-    S.veils = Q.carts.map((c, i) => CQ.pos(CQ.el("div", "q6-veil", root), AT.card[i].x - 4, AT.card[i].y - 4));
+    S.veils = Q.carts.map((c, i) => CQ.pos(CQ.el("div", "q6-veil q6-veil-cart", root), AT.card[i].x - 4, AT.card[i].y - 4));
     S.zippy = CQ.el("div", "q6-zippy", root);
     S.zippy.pic = pic(A.zippyTalk, "", S.zippy);
     S.zippy.k = A.zippyTalk.h / A.zippyTalk.w;
@@ -274,26 +278,29 @@
     CQ.hideNow([...S.cards, ...S.pile, ...S.carts, S.zippy, th, S.tag, ...S.checks]);
     return S;
   }
-  // a cart's charge card: its name, its fixed charge (coins) and its charge per box (a box): each a picture
-  // and its coins only, no words under them (asked 2026-12-09: "remove the fixed charges text and per box
-  // text. Show only main content"; the voice says which is which, and screen readers still hear it)
+  // a cart's charge card, after the picture the user sent (2026-12-15, "need to show like this"): its name
+  // on a band of its cart's colour across its top, and under it its two charges, each a picture, its coins
+  // in bold and its words under them: "(fixed charge)", "per box" (the words are back: on 2026-12-09 they
+  // had been taken off). No cart in it: the cart goes into its card as the card opens (intoCard).
   function card(c, A, root) {
     const el = CQ.el("div", `q6-card q6-card-${c.id.toLowerCase()}`, root);
-    el.nameEl = CQ.el("div", "q6-card-name", el);
+    const head = CQ.el("div", "q6-head", el);
+    el.nameEl = CQ.el("div", "q6-head-name", head);
     el.nameEl.textContent = T(c.name);
     const rows = CQ.el("div", "q6-card-rows", el);
-    const row = (cls, ico, val) => {
+    const row = (cls, ico, val, words) => {
       const r = CQ.el("div", "q6-crow " + cls, rows);
       r.appendChild(ico);
       const t = CQ.el("span", "q6-txt", r);
       CQ.el("b", "q6-val", t).textContent = val;
+      CQ.el("span", "q6-lbl", t).textContent = words;
       return r;
     };
     const coins = CQ.el("span", "q6-ico q6-coins", null, "<i></i><i></i><i></i>");
     const box = CQ.el("span", "q6-ico q6-box");
     pic(A.box, "", box);
-    el.fixed = row("fixed", coins, T("q6Coins", { n: c.fixed }));
-    el.per = row("per", box, T("q6Coins", { n: c.perBox }));
+    el.fixed = row("fixed", coins, T("q6Coins", { n: c.fixed }), T("q6Fixed"));
+    el.per = row("per", box, T("q6Coins", { n: c.perBox }), T("q6PerBox"));
     el.box = box;
     // (screen readers: the card in one go)
     el.setAttribute("role", "group");
@@ -424,17 +431,18 @@
     CQ.hideNow(row.cells);
     return row;
   }
-  // the rows' width and height at BASE (with extra, about to come; without drop, about to go)
+  // the rows' width and height at BASE (with extra, a row or rows about to come; without drop, about to go)
   function measure(w, extra, drop) {
     drop = drop || [];
+    const more = extra ? [].concat(extra) : [];
     const was = w.grid.style.fontSize;
     w.grid.style.fontSize = BASE + "px";
-    if (extra) w.grid.appendChild(extra);
+    more.forEach((r) => w.grid.appendChild(r));
     drop.forEach((r) => r.cells.forEach((c) => (c.style.display = "none")));
     const W = w.grid.offsetWidth;
     const H = w.grid.offsetHeight;
     drop.forEach((r) => r.cells.forEach((c) => (c.style.display = "")));
-    if (extra) extra.remove();
+    more.forEach((r) => r.remove());
     w.grid.style.fontSize = was;
     return { W, H };
   }
@@ -446,21 +454,31 @@
     const { W, H } = measure(w, extra, drop);
     return !W || !H ? w.size : CQ.clamp(Math.floor(BASE * Math.min(g.w / W, g.h / H)), MIN, g.max);
   }
-  // (a working of fixed size that rolls, w.roll: the oldest rows under its equation that must go for row
-  // to fit its room. Only a safety net: workSize makes room for every row a working will have)
-  function rollFor(w, row) {
+  // A working of fixed size that rolls (w.roll: one solved together): the oldest rows under its equation
+  // that must go for rows (a row, or a step's rows) to fit its room. The equation always stays (asked
+  // 2026-12-15: the working big, "the starting equation stays at the top… the oldest step rows slide up and
+  // fade out, so the newest steps are always in view").
+  function rollFor(w, rows) {
     if (!w.fixed || !w.roll) return [];
     const k = w.fixed / BASE;
     const older = rowsOf(w).slice(1);
     const drop = [];
-    while (older.length && measure(w, row, drop).H * k > w.g.h) drop.push(older.shift());
+    while (older.length && measure(w, rows, drop).H * k > w.g.h) drop.push(older.shift());
     return drop;
   }
+  // Room made in a rolling working for the rows a step will write (solveSteps), before its line is said,
+  // so that each row is still written as the voice gets to it: the oldest rows under the equation slide
+  // up and fade, those after them glide up, and the working stands at the top of its room from then on
+  // (so the equation never moves).
+  async function makeRoom(w, rows) {
+    const drop = rollFor(w, rows);
+    if (drop.length) await dropRows(w, drop, { up: true });
+  }
   // The size a working solved together is drawn at, from its first row to its last (review of 2026-12-11:
-  // "Check the font size throughout the game. It should be consistent"; "steps are missed in between"):
-  // the biggest at which the rows there now (the equation) and every row its steps will write (each ask's
-  // with its widest answer in its blank: a fraction stands taller) stand whole in room g, and no bigger
-  // than SIZE.work, so that no row ever has to go to make room for the next.
+  // "Check the font size throughout the game. It should be consistent"): SIZE.work, unless its widest row
+  // (each ask's with its widest answer in its blank) would not fit across room g, or the equation and the
+  // two rows of a step (a fraction stands taller) would not fit in its height. Its rows never shrink as
+  // more come; when they fill the room, the oldest go (rollFor).
   function workSize(w, steps, g) {
     g = g || w.g;
     const rows = [];
@@ -468,13 +486,9 @@
       if (st.row) rows.push(makeRow(st.row, "p2-op"));
       if (st.ask) rows.push(makeRow(st.ask, "", st.options));
     });
-    const was = w.grid.style.fontSize;
-    w.grid.style.fontSize = BASE + "px";
-    rows.forEach((r) => w.grid.appendChild(r));
-    const W = w.grid.offsetWidth;
-    const H = w.grid.offsetHeight;
-    rows.forEach((r) => r.remove());
-    w.grid.style.fontSize = was;
+    const W = measure(w, rows).W;
+    let H = 0;
+    rows.forEach((r, i) => (H = Math.max(H, measure(w, rows.slice(i, i + 2)).H)));
     return !W || !H ? SIZE.work : CQ.clamp(Math.floor(BASE * Math.min(g.w / W, g.h / H)), MIN, SIZE.work);
   }
   // The room's rows glide to another fixed size (the equation by itself, at the hero size, to the
@@ -498,8 +512,7 @@
   async function addRow(w, text, cls, options) {
     CQ.lit.off();
     const row = makeRow(text, cls, options);
-    const drop = rollFor(w, row); // (a working that rolls: its oldest rows go first)
-    if (drop.length) await dropRows(w, drop);
+    await makeRoom(w, row); // (a working that rolls: its oldest rows go first, if solveSteps has not already)
     const size = fitWith(w, row);
     const k = w.size / size;
     const glide = cellsOf(w).length && !CQ.ff.on ? 480 : 0;
@@ -526,18 +539,24 @@
     await wait(at);
     return row;
   }
-  // Rows go (fading out), what stays glides into their room at the size that fits it now.
-  async function dropRows(w, rows) {
+  // Rows go (fading out), what stays glides into their room at the size that fits it now. o.up (a working
+  // rolling: makeRoom): they rise a little as they fade, as if going on up the room (reduced motion: they
+  // only fade), and the rows stand at the top of the room from then on (p2.css, .p2-top), so the equation
+  // over them stays where it is and only the rows after them glide up.
+  async function dropRows(w, rows, o) {
+    o = o || {};
     rows = rows.filter((r) => r && r.isConnected);
     if (!rows.length) return;
     const size = fitWith(w, null, rows);
     const cells = rows.reduce((a, r) => a.concat([...r.children]), []);
-    await when(Promise.all(cells.map((c) => CQ.anim(c, [{ opacity: 0 }], { duration: FADE, easing: CQ.EASE.in, essential: true }))));
+    const gone = o.up && !CQ.motion.reduced ? { opacity: 0, translate: "0px -0.25em" } : { opacity: 0 };
+    await when(Promise.all(cells.map((c) => CQ.anim(c, [gone], { duration: FADE, easing: CQ.EASE.in, essential: true }))));
     const k = w.size / size;
     CQ.flip(
       cellsOf(w).filter((c) => !rows.includes(c.parentNode)),
       () => {
         rows.forEach((r) => r.remove());
+        if (o.up) w.el.classList.add("p2-top");
         setSize(w, size);
       },
       GLIDE,
@@ -627,8 +646,9 @@
     put(z, zAt(z, g));
     return popIn(z, { dy: 80, from: 0.7, ms: 700 });
   }
-  // A cart goes into its card (3): the card opens round it as it glides into its place under the card's
-  // name, its own name going; then the card's name, then its fixed charge and its charge per box, one by one.
+  // A cart goes into its card (3): the card opens as the cart glides into its middle, growing smaller and
+  // fading as it goes (the card has no cart in it: card), its own name going first; then the card's name on
+  // its band, then its fixed charge and its charge per box, one by one.
   async function intoCard(S, i) {
     const cd = S.cards[i];
     const cart = S.carts[i];
@@ -644,7 +664,8 @@
           easing: CQ.EASE.out,
           essential: true,
         }),
-        glideTo(cart, { x: at.x + AT.inCard.dx, y: at.y + AT.inCard.dy, w: AT.inCard.w }, 800),
+        CQ.motion.reduced ? null : glideTo(cart, { x: at.x + AT.intoCard.dx, y: at.y + AT.intoCard.dy, w: AT.intoCard.w }, 800),
+        fadeOut(cart, 800),
       ])
     );
     CQ.audio.play("ui.pop", { volume: 0.6 });
@@ -683,7 +704,8 @@
   // through, the left side first. A step with ask (its line said first, if it has one) is a row with a
   // blank, a Choose box. What a line names is lit as it is said (lit; in "eq": the equation's row, else
   // the newest). Each new step puts the marks of the one before back to plain; the last answer's confetti.
-  // The working keeps its size (workSize, set before), its every row in view (Q6 to Q9).
+  // The working keeps its size (workSize, set before; Q6 to Q9), the equation at its top; as each step
+  // begins, if its rows will not fit under the rows there, the oldest steps make way (makeRoom).
   async function solveSteps(w, steps) {
     w.roll = true;
     const rowOf = (inn) => {
@@ -693,6 +715,10 @@
     for (const st of steps) {
       await newStep();
       unmark(w);
+      const coming = [];
+      if (st.row) coming.push(makeRow(st.row, "p2-op"));
+      if (st.ask) coming.push(makeRow(st.ask, "", st.options));
+      await makeRoom(w, coming);
       if (!st.say) CQ.caption.hide();
       else {
         const t = T(st.say);

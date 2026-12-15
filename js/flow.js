@@ -1085,13 +1085,10 @@
   async function askOnBoard(st) {
     const eb = CQ.eqBoard;
     if (!st.keepCaption) CQ.caption.hide(); // (a check's "Find the value of…" stays up while the child chooses)
-    await R.when(eb.set(st.ask, { side: st.side }));
+    // (the row measured as it will be, its Choose box as wide as its widest answer, so its = stays under
+    // the others and the box never runs past the board's room)
+    await R.when(eb.set(st.ask, { side: st.side, box: st.options }));
     const row = eb.el.lastElementChild;
-    // (the row as wide as it will be with its widest answer, so its = stays under the others)
-    row.eqText = st.ask.replace("□", widest(st.options));
-    const f = eb.fit([...eb.el.children].map((r) => [r.eqText || "", r.classList.contains("final"), r.side, r.lead]));
-    eb.size = f.size;
-    eb.cols(f);
     const at = [...row.querySelectorAll(".wch")].find((c) => c.textContent === "□");
     const blank = CQ.chooseBlank();
     if (at) at.replaceWith(blank);
@@ -1106,7 +1103,9 @@
       return { l: (eb.el.getBoundingClientRect().left - s.left) / k, r: CQ.W - 40 };
     };
     await R.when(CQ.choose(blank, st.options, st.answer, { within: room }).promise);
+    // (answered: the box melts into the answer, and the row is that wide from now on)
     row.eqText = st.ask.replace("□", st.answer);
+    row.box = null;
     if (st.final) {
       // x found, the last answer of the set: praise, over a shower of confetti from the answer (the
       // learning-section skill; CQ.choose has already chimed it right)
@@ -1273,25 +1272,29 @@
     await R.wait(560 + v * 45);
   }
   // The rows a balance's board will hold, list by list, as CQ.eqBoard.fit takes them ([text, final, side,
-  // lead]): its solve's (the equation, each step's row, each blank with its widest answer) and its check's
-  // for each value tried (vs; the equation, LHS and RHS worked out, x = v if it is said), so the board is
-  // sized once for all of them (CQ.eqBoard.plan: one size, review of 2026-12-11)
+  // lead, box]): its solve's (the equation, each step's row, each blank its Choose box as wide as its
+  // widest answer, x = □ with that answer in) and its check's for each value tried (vs; the equation, LHS and RHS each with its box, x = v if
+  // it is said), so the board is sized once for all of them (CQ.eqBoard.plan: one size, review of
+  // 2026-12-11), the check's rows at the board's size like the rest (2026-12-15)
   function boardRows(L, vs) {
     const lists = [];
     if (L.solve) {
       const rows = [[L.eq, false, null, false]];
       L.solve.forEach((st) => {
         if (st.row) rows.push([st.row, false, null, false]);
-        if (st.ask) rows.push([st.ask.replace("□", widest(st.options)), !!st.final, null, false]);
+        // (x = □ as it ends, big and green, its box gone: wider than it is while asked)
+        if (st.ask) rows.push(st.final ? [st.ask.replace("□", widest(st.options)), true, null, false] : [st.ask, false, null, false, st.options]);
       });
       lists.push(rows);
     }
     (vs || [L.crown]).forEach((v) => {
-      const side = (s) => {
-        const text = CQ.fmt(s, { v });
-        return text.replace("□", sideValue(text) || "00");
+      // (each side with its Choose box and the answers it is asked with, as checkOnBalance)
+      const side = (sd) => {
+        const text = CQ.fmt(L.check[sd], { v });
+        const options = ((L.check.options && L.check.options[v]) || {})[sd] || [sideValue(text) || "00"];
+        return [text, false, sd, false, options];
       };
-      const rows = [[L.eq, false, null, false], [side(L.check.lhs), false, "lhs", false], [side(L.check.rhs), false, "rhs", false]];
+      const rows = [[L.eq, false, null, false], side("lhs"), side("rhs")];
       if (L.check.sol) rows.push([`x = ${v}`, true, null, true]);
       lists.push(rows);
     });

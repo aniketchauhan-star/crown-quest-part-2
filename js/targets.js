@@ -1,8 +1,8 @@
 /*
  * Zippy's Crown Quest, Part 2: Q7, Zippy's target game. A word problem after the delivery carts (storyboard
- * "Zippy's target game", 9 panels, 2026-12-08): Zippy scores x + 2 points in each of 3 rounds, and his final
- * score is x + 1 points. The child picks the equation that says they are the same, 3(x + 2) = x + 1, and
- * solves it: x = −5/2. Its screens and numbers are in js/content.js (targets, with notes on each screen), its
+ * "Zippy's target game", 9 panels, 2026-12-08; its numbers from the new storyboard of 2026-12-15): Zippy scores
+ * x + 2 points in each of 3 rounds, and his final score is x + 14 points. The child picks the equation that says
+ * they are the same, 3(x + 2) = x + 14, and solves it: x = 4. Its screens and numbers are in js/content.js (targets, with notes on each screen), its
  * words in locales/locales.json (q7…), its place in the story in js/flow.js.
  * It is built from Q6's pieces (js/carts.js, CQ.wordKit): pictures placed and moved, Zippy's poses and his
  * thought, the castle in the bands, the rooms of working and their Choose boxes, the equation worked through
@@ -37,7 +37,6 @@
     card: [{ x: 205, y: 140 }, { x: 985, y: 140 }], // 2 on: the rounds card, the final score card (730 x 470: p2.css)
     zippySmall: { x: 250, y: 650, h: 420 }, // 3: under the rounds card
     think: { x: 690, y: 650 }, // 3: his thought, by his head
-    cup: { x: 1167, y: 630, w: 366 }, // 6: the trophy, big, under the final score card
     zippyCheer: { x: 230, y: 610, h: 440 }, // 9: at the left, his head under the arrow's flight
     targetDone: { x: 1150, y: 240, w: 560 }, // 9: at the right
     bull: { x: 0.44, y: 0.4 }, // the bullseye, in the target's picture (its share of the width, the height)
@@ -45,9 +44,10 @@
     // the rooms of the working: x, y, w, h, and the biggest its rows are drawn (max). Each leaves room under
     // its lowest Choose box for its tiles (123 px tall, 40 px under it: js/part2.js, CQ.choose).
     roomAsk: { x: 205, y: 650, w: 1510, h: 130, max: 84 }, // 4: the Choose box of the three equations
-    panel: { x: 205, y: 634, w: 730, h: 250 }, // 5: the rounds' total, in its calculation panel under the rounds card
+    // 5, 6: the calculation panels, one under each card: the rounds' total, then the final score (by itself,
+    // no trophy: asked 2026-12-15, of the big trophy with the score on its plate, "score dikhao without trophy")
+    panel: [{ x: 205, y: 634, w: 730, h: 250 }, { x: 985, y: 634, w: 730, h: 250 }],
     roomEq: { x: 205, y: 790, w: 1510, h: 170, max: 110 }, // 6: the equation, made of the two scores
-    roomAns: { x: 300, y: 130, w: 900, h: 330, max: 150 }, // 9: x, found, over Zippy
   };
 
   // ------------------------------------------------------------------ the scene
@@ -86,16 +86,17 @@
     CQ.el("span", "q6-qm", th.cloud, "?");
     const ta = K.thinkAt(S.zippy, AT.zippySmall, AT.think);
     CQ.pos(th, ta.x, ta.y);
-    // the trophy, big, its plate to be written on (6)
-    S.cup = thing(A.trophy, "q7-cup", root, T("q7Trophy"));
-    S.cup.fs = 0.13; // (its words 0.13 px per px of its width: on its plate, in step with it)
-    S.cup.plate = CQ.el("span", "q7-plate", S.cup, CQ.richEq(Q.final));
-    K.put(S.cup, AT.cup);
-    // the rounds' total's calculation panel (js/carts.js, wordKit.panel), and the equation's room
-    S.panel = K.panel(root, AT.panel);
-    K.panelPlan([S.panel], [[[Q.terms, "q7-terms p2-line"], ["□", "p2-line", Q.roundsChoices]]]); // (js/carts.js)
+    // the calculation panels (js/carts.js, wordKit.panel): the rounds' total under the rounds card (5), the
+    // final score under its card (6); one size for both, as big as their rows fit them (panelPlan)
+    S.panels = AT.panel.map((g) => K.panel(root, g));
+    [S.panel, S.scorePanel] = S.panels;
+    K.panelPlan(S.panels, [
+      [[Q.terms, "q7-terms p2-line"], ["□", "p2-line", Q.roundsChoices]],
+      [[Q.final, "p2-line"]],
+    ]);
+    // the equation's room
     S.rooms = { C: K.room(root, AT.roomAsk) };
-    CQ.hideNow([...S.cards, S.target, S.arrow, S.zippy, th, S.cup, S.cup.plate]);
+    CQ.hideNow([...S.cards, S.target, S.arrow, S.zippy, th]);
     return S;
   }
   // a picture in a box of its own (to move it, and its height from its picture's shape: el.k)
@@ -367,8 +368,10 @@
         ch2.row.classList.add("final");
         await wait(700);
 
-        // ---- 6. The final score: the rounds card fades back, the final score card lit on "final score"; on
-        // "x + 1 points" the trophy comes under it, x + 1 written on its plate
+        // ---- 6. The final score: the rounds card fades back, the final score card lit on "final score"; as
+        // its score is said, its calculation panel comes under it and the score is written in, the score on
+        // the card lit while it is said and written (by itself, no trophy: asked 2026-12-15, "score dikhao
+        // without trophy")
         await newStep();
         const t3 = T("q7FinalHelp");
         const said3 = say("q7FinalHelp", { advance: "auto", pause: 400 });
@@ -379,13 +382,16 @@
         lightCard(S, 1, true);
         await untilSaid(t3, on.plate);
         lightCard(S, 1, false);
-        CQ.audio.play("crown.sparkle", { volume: 0.6 });
-        await when(K.popIn(S.cup, { dy: 60, from: 0.7, ms: 700 }));
-        S.cup.plate.style.opacity = "";
-        await wait(CQ.writeIn(S.cup.plate, 0, 85) + 300);
+        await when(K.panelIn(S.scorePanel));
+        const scoreIn = K.addRow(S.scorePanel, Q.final, "p2-line");
+        scoreIn.catch(() => {}); // (a jump meanwhile: it is let go)
+        const val = S.cards[1].val;
+        CQ.lit.on([val, ...val.querySelectorAll(".v, .cn, .op, .br")]); // (after addRow, which puts the lights out)
+        const score = (await scoreIn).cells[0];
         await said3;
-        // "So, the equation is 3(x + 2) = x + 1." (its own screen, as Q6's q6Same2: review of 2026-12-11, one
-        // size of the question bar's words): as it begins, the rounds' working makes way (3(x + 2) stays); on
+        CQ.lit.off();
+        // "So, the equation is …" (q7FinalHelp2: its own screen, as Q6's q6Same2: review of 2026-12-11, one
+        // size of the question bar's words): as it begins, the rounds' working makes way (its total stays); on
         // "equation is" the two scores fly together into the equation, and its = comes as it is said
         await newStep();
         const t4 = T("q7FinalHelp2");
@@ -396,12 +402,13 @@
         await K.clearPanels([S.panel], [total]);
         await untilSaid(t4, on.equation);
         aside(S, 0, false);
-        // the rounds' total flies in, then the = as it is said, then the final score from the trophy's plate
-        // (the trophy goes as its score leaves it)
-        eqRow = await K.formEquation(rooms.C, AT.roomEq, Q.eq, [total, S.cup.plate], {
+        // the rounds' total flies in, then the = as it is said, then the final score from its panel (kept
+        // cream until then, so its dark ink never stands on the dark; the empty panel goes as its score
+        // leaves it)
+        eqRow = await K.formEquation(rooms.C, AT.roomEq, Q.eq, [total, score], {
           equals: untilSaid(t4, on.equals),
           left: () => K.dropPanel(S.panel), // (what it said is in the equation now)
-          right: () => K.fadeOut(S.cup.pic, 500),
+          right: () => K.fadeOut(S.scorePanel.el, 500).then(() => K.dropPanel(S.scorePanel)),
         });
         await said4;
         await wait(K.TEMPO.look);
@@ -420,7 +427,7 @@
       eqRow.classList.remove("p2-now", "p2-done");
       CQ.lit.off();
       [0, 1].forEach((i) => aside(S, i, false));
-      await when(Promise.all([...S.cards, S.cup].map((e) => K.fadeOut(e, 550))));
+      await when(Promise.all(S.cards.map((e) => K.fadeOut(e, 550))));
       await when(K.sceneAside(S, K.castleBand, 700)); // (gone already, unless a jump came here)
       W.fixed = K.SIZE.hero; // (the equation by itself: one size in every word problem, js/carts.js)
       await K.moveRoom(W, K.SOLVE);
@@ -454,32 +461,23 @@
       }
     }
 
-    // ---- 9. The conclusion: the working goes but x = −5/2, which glides up over where Zippy will be, and
-    // the castle comes back; Zippy jumps in cheering and the target stands up as the line begins; its x lit
-    // on "value of x", the answer on "x is"; then the arrow flies into the bullseye and the crown is won
+    // ---- 9. The conclusion: all the working goes, x = 4 with it (review of 2026-12-15: not needed here,
+    // the line says it), and the castle comes back, as in Q6; Zippy jumps in cheering and the target stands
+    // up as the line begins; then the arrow flies into the bullseye and the crown is won
     await newStep();
     if (solved) {
       CQ.caption.hide();
       CQ.lit.off();
-      const rows = K.rowsOf(W);
-      const last = rows[rows.length - 1];
-      await K.dropRows(W, rows.slice(0, -1));
-      last.classList.remove("p2-now", "p2-done");
-      last.classList.add("final");
-      W.fixed = 0; // (x found: as big as its room over Zippy lets it be)
-      await when(Promise.all([K.sceneBack(S, K.castleBand, 700), K.moveRoom(W, AT.roomAns)]));
+      await when(Promise.all(K.cellsOf(W).map((c) => K.fadeOut(c, 400))));
+      await when(K.sceneBack(S, K.castleBand, 700));
+      K.rowsOf(W).forEach((r) => r.remove());
       const t = T("q7Done");
       const said = say("q7Done", { advance: "auto", pause: 900 });
       await untilSaid(t);
       CQ.audio.play("zippy.whee", { volume: 0.7 });
       K.zippyIn(S, AT.zippyCheer, "zippyCheer");
       await standUp(S.target, AT.targetDone);
-      await untilSaid(t, on.valueX);
-      CQ.lit.on(CQ.lit.find(last.cells[0], "x"));
-      await untilSaid(t, on.answer);
-      CQ.lit.on([last.querySelector(".p2-ans")]);
       await said;
-      CQ.lit.off();
       await shoot(S);
       // the crown is won: Zippy giggles, with a shower of confetti
       CQ.audio.play("crown.sparkle");

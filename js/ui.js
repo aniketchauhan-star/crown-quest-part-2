@@ -1912,22 +1912,36 @@
         ? `<span class="eb-all">${CQ.richEq(text)}</span>`
         : `<span class="eb-l">${CQ.richEq(text.slice(0, i))}</span><span class="eb-eq"><span class="op">=</span></span><span class="eb-r">${CQ.richEq(text.slice(i + 3))}</span>`;
     },
-    // The biggest size (px) at which these rows, [text, final, side, lead], fit the board, and the widths of
-    // its two columns at that size: { size, lw (the longest left side), rw (the longest right side), tw (both
-    // columns and the = between them) }. Measured in the unseen copy at BASE, and scaled. The answer row
+    // A row on the board as fit takes it: [text, final, side, lead, box] (box: its Choose box is open, and
+    // these are its answers: askOnBoard, js/flow.js).
+    spec(r) {
+      return [r.eqText || "", r.classList.contains("final"), r.side, r.lead, r.box || null];
+    },
+    // The biggest size (px) at which these rows, [text, final, side, lead, box], fit the board, and the widths
+    // of its two columns at that size: { size, lw (the longest left side), rw (the longest right side), tw
+    // (both columns and the = between them) }. Measured in the unseen copy at BASE, and scaled. The answer row
     // (final) is a box of its own round its = (its two sides as wide as each other: CSS), moved over so its
-    // = stands under the others: it needs its width and that move. A check's side (LHS, RHS: smaller) starts
-    // where the columns do, so they are made at least as wide as it; so does a lead row (the check's x = 4).
+    // = stands under the others: it needs its width and that move. A check's side (LHS, RHS: the board's
+    // size) starts where the columns do, so they are made at least as wide as it; so does a lead row (the
+    // check's x = 4). A row with box (its answers) has its □ measured as its Choose box will be, as wide as
+    // its widest answer (CQ.fitBlank), with its padding and border (2026-12-15: measured as the bare answer,
+    // the LHS row's box stood 40 px past the row's width, by the screen's edge, once the check's rows were
+    // the board's size).
     fit(rows) {
       const p = this.probe;
       p.style.fontSize = this.BASE + "px";
       p.replaceChildren(
-        ...rows.map(([text, final, side, lead]) => {
+        ...rows.map(([text, final, side, lead, box]) => {
           const r = CQ.el("div", "eb-row" + (final ? " final" : "") + (side ? " side " + side : "") + (lead ? " lead" : ""));
-          r.innerHTML = this.rowHTML(text, side || lead);
+          const html = this.rowHTML(text, side || lead);
+          const boxed = box && box.length && text.includes("□");
+          r.innerHTML = boxed ? html.replace("□", '<span class="pr-box p2-box">?</span>') : html;
+          if (boxed) r.boxOptions = box;
           return r;
         })
       );
+      // (each box as wide as its widest answer, as CQ.choose's is: it is in the page now, to be measured)
+      [...p.children].forEach((r) => r.boxOptions && CQ.fitBlank(r.querySelector(".pr-box"), r.boxOptions));
       const k = CQ.stage.scale || 1;
       const wd = (e) => (e ? e.getBoundingClientRect().width / k : 0);
       let L = 0;
@@ -2056,9 +2070,9 @@
     },
     // The next step: a new row under the others, written in letter by letter, while the earlier rows
     // fade back. Resolves when it is written. opts.side ("lhs", "rhs"): a check's side, as Part 1's check
-    // showed it (asked 2026-12-01: "the LHS and RHS should same part 1… smaller than equation"): smaller,
-    // starting at the equation's left edge, in its side's colour and lit as it is written; the equation
-    // stays bright over it, and the side before it fades back a little (styles.css, .eb-row.side).
+    // showed it (asked 2026-12-01: "the LHS and RHS should same part 1"): starting at the equation's left
+    // edge, in its side's colour and lit as it is written, at the board's size like the equation over it
+    // (asked 2026-12-15: they were smaller, and read too small; styles.css, .eb-row.side).
     // opts.along: the text of the line being said, when it reads the row out word for word ("So, we
     // write 3x + 2 = x + 10."): each part of the row is written as the voice says it, "3x + 2" with
     // "3x + 2", "=" with "equals", "x + 10" with "x + 10" (CQ.writeAlong; asked 2026-12-01, "the audio will
@@ -2068,7 +2082,8 @@
     // writeHeld (the balances' taps: the left pan's things off first, then the right pan's; review of
     // 2026-12-10, "Till we remove from the right side do not show = 11"). opts.lead (with final): the
     // answer starting at the left, as the check's LHS and RHS over it do (review of 2026-12-10: "Correct
-    // the alignment", the check's x = 4 stood centred on its = under them).
+    // the alignment", the check's x = 4 stood centred on its = under them). opts.box: the answers of the
+    // Choose box its □ will be (askOnBoard, js/flow.js), so the row is measured with that box in it.
     set(text, opts) {
       const side = (opts && opts.side) || null;
       const lead = !!(opts && opts.lead);
@@ -2080,7 +2095,8 @@
       const before = Array.from(this.el.children).map((r) => [r, anchor(r).getBoundingClientRect()]);
       const was = this.size;
       const final = !!(opts && opts.final); // (the answer, x = 4: green, in its outline)
-      const f = this.fit(before.map(([r]) => [r.eqText || "", r.classList.contains("final"), r.side, r.lead]).concat([[text, final, side, lead]]));
+      const box = (opts && opts.box) || null; // (its blank's answers: its Choose box is measured as it will be)
+      const f = this.fit(before.map(([r]) => this.spec(r)).concat([[text, final, side, lead, box]]));
       this.size = f.size;
       this.cols(f);
       if (side)
@@ -2095,6 +2111,7 @@
       row.eqText = text;
       row.side = side;
       row.lead = lead;
+      row.box = box;
       row.innerHTML = this.rowHTML(text, side || lead);
       // (held: unseen, but in their places, so nothing moves as they are written in)
       const hold = !!(opts && opts.hold) && !!row.querySelector(".eb-l");
@@ -2167,7 +2184,7 @@
       if (!gone.length) return;
       await Promise.all(gone.map((r) => CQ.anim(r, [{ opacity: 0 }], { duration: 380, easing: CQ.EASE.in, essential: true })));
       const was = this.size;
-      const f = this.fit(keepRows.map((r) => [r.eqText || "", r.classList.contains("final"), r.side, r.lead]));
+      const f = this.fit(keepRows.map((r) => this.spec(r)));
       CQ.flip(
         keepRows,
         () => {
