@@ -1038,11 +1038,14 @@
   // Both sides shared into two equal groups ("Divide both sides into two equal groups."), each group in a
   // dashed box of its own, lilac and pink, as the storyboard drew them (review of 2026-12-04): the left pan,
   // then a moment later the right one, each on its own words (rightWhen: "…equal groups"). The balance
-  // stays level.
-  async function makeGroups(rightWhen) {
+  // stays level. grouped(side): what comes once that pan is in its groups (its side of the step's row:
+  // solveOnBalance), one thing at a time: the left pan, its side of the row, then the right pan (on its
+  // words, and not before the left pan's side is written), its side; resolves when both have come.
+  async function makeGroups(rightWhen, grouped) {
     const b = CQ.balance;
+    let done = Promise.resolve(); // (the pan before is in its groups, and what comes with it has come)
     for (const side of SIDES) {
-      if (side !== SIDES[0]) await (rightWhen ? Promise.all([rightWhen(), R.wait(CQ.PACE.side / 2)]) : R.wait(CQ.PACE.side));
+      if (side !== SIDES[0]) await Promise.all([done, rightWhen ? Promise.all([rightWhen(), R.wait(CQ.PACE.side / 2)]) : R.wait(CQ.PACE.side)]);
       CQ.audio.play("ui.swoosh");
       glidePans(() =>
         ["crown", "coin"].forEach((type) => {
@@ -1052,8 +1055,9 @@
       );
       if (CQ.ff.on) b.p2 && b.groupBoxes(side); // (at once while the story runs on to a step: CQ.ff)
       else setTimeout(() => b.p2 && b.groupBoxes(side), 420); // (round them once they have glided into their groups)
+      if (grouped) done = R.wait(420).then(() => grouped(side)); // (as its boxes come round them)
     }
-    await R.wait(500);
+    await Promise.all([R.wait(500), done]);
   }
   // One group stays on each pan (x = 4: one crown balances 4 coins): the boxes go, the other group rises
   // away, and what stays glides to the middle.
@@ -1165,7 +1169,8 @@
   // learning-section skill: "a mark lands as the line that names it is said, never a beat earlier"; "one
   // thing at a time"): what the line is about lights up (glowOn), things are counted (countOn), its row of
   // working is written (rowOn), both sides are shared into two groups (groupsOn, the right pan on
-  // groupsRightOn), the level beam lights up (beamOn). Each beat waits for its own words and nothing else.
+  // groupsRightOn; the row's left side with the left pan's groups, its = and right side with the right
+  // pan's), the level beam lights up (beamOn). Each beat waits for its own words and nothing else.
   // What a step lights goes off as the step ends. A tap step (tapStep) waits for the child.
   async function solveOnBalance(steps) {
     const eb = CQ.eqBoard;
@@ -1204,16 +1209,23 @@
           const list = thingsOf(st.count);
           return oneByOne(list, lightUp, list.length > 5 ? CQ.PACE.count : CQ.PACE.each);
         });
-      if (st.row) beat(st.rowOn, () => R.when(eb.set(st.row)));
+      // (a row the pans are shared for, 2x ÷ 2 = 8 ÷ 2, is written with them: groups, below)
+      if (st.row && !st.groups) beat(st.rowOn, () => R.when(eb.set(st.row)));
       if (st.beamOn) beat(st.beamOn, beamLit);
       // a line about one pan ("There are still 2 coins on the left side."): the other one fades back
       if (st.about) beat(st.aboutOn, () => b.onlySide(st.about));
       // what the line names in the working lights up as it is said (in the newest row, or the equation's)
       if (st.lit) beats.push(CQ.lit.along(text, st.lit, (w) => (w === "eq" ? eb.el.firstElementChild : eb.el.lastElementChild)));
+      // Both pans shared into groups, and the step's row follows them, as it follows the taps (tapStep): its
+      // left side, 2x ÷ 2, once the left pan is in its two groups; its = and right side, = 8 ÷ 2, only once
+      // the right pan is (review of 2026-12-10, "Till we remove from the right side do not show = 11",
+      // asked again 2026-12-15: "jab tk dono side remove na ho = ke baad wala na aae"; until then the whole
+      // row was written on "Divide both", before either pan was shared)
       if (st.groups)
         beat(st.groupsOn, () => {
           b.clearGlow();
-          return makeGroups(st.groupsRightOn ? () => on(st.groupsRightOn) : null);
+          const half = st.row ? (side) => R.when(side === SIDES[0] ? eb.set(st.row, { hold: true }) : eb.writeHeld()) : null;
+          return makeGroups(st.groupsRightOn ? () => on(st.groupsRightOn) : null, half);
         });
       await Promise.all(beats);
       b.clearGlow();

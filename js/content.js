@@ -141,7 +141,10 @@ window.CONTENT = {
    *   say: the line; glow: { crowns: [left, right], coins: [left, right] } lit on glowOn; count: those lit
    *   one after another, as if counted, on countOn; row: written in the working on rowOn; groups: both sides
    *   shared into two equal groups, each in a dashed box, the left pan on groupsOn and the right one on
-   *   groupsRightOn; ask: a row with a blank (□) and its Choose list (options, answer); final: that row is
+   *   groupsRightOn, and the step's row written with them, not on rowOn: its left side (2x ÷ 2) once the left
+   *   pan is in its groups, its = and right side (= 8 ÷ 2) only once the right pan is (as a take step's row;
+   *   asked again 2026-12-15: "jab tk dono side remove na ho = ke baad wala na aae");
+   *   ask: a row with a blank (□) and its Choose list (options, answer); final: that row is
    *   the answer; keepOne: once it is answered, one group stays on each pan; onlyX: as the line begins, the
    *   working goes but for x = …; lit: what the line names in the working, lit as it is said ([{ on, what,
    *   in }]: on = the words, what = "x", "xterm" (3x, lit as one term), "=", a number…; in: "eq" for the
@@ -199,7 +202,7 @@ window.CONTENT = {
         { say: "levelAgain", beamOn: "level again" },
         { ask: "2x = □", options: ["12", "8"], answer: "8" },
         { say: "b1L13", glow: { crowns: [2, 0] }, glowOn: "2 crowns", count: { coins: [0, 8] }, countOn: "8 coins", lit: [{ on: "2 crowns", what: "xterm" }, { on: "8 coins", what: "8" }] },
-        { say: "b1L14", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "Divide both", groups: true, groupsOn: "2 equal", groupsRightOn: "equal groups" },
+        { say: "b1L14", row: "2x {{÷ 2}} = 8 {{÷ 2}}", groups: true, groupsOn: "2 equal", groupsRightOn: "equal groups" },
         { ask: "x = □", options: ["4", "8"], answer: "4", final: true, keepOne: true },
         { say: "b1L15", glow: { crowns: [1, 0] }, glowOn: "Each crown", count: { coins: [0, 4] }, countOn: "4 units", lit: [{ on: "x = 4", what: "4" }] },
       ],
@@ -226,7 +229,7 @@ window.CONTENT = {
         { ask: "2x = □", options: ["14", "8"], answer: "8" },
         // ("2 crowns balance 8 units." and "But what is the mass of 1 crown?" were here: review of 2026-12-10,
         // "Remove the two screens")
-        { say: "b2L4c", row: "2x {{÷ 2}} = 8 {{÷ 2}}", rowOn: "Divide both", groups: true, groupsOn: "2 equal", groupsRightOn: "equal groups" },
+        { say: "b2L4c", row: "2x {{÷ 2}} = 8 {{÷ 2}}", groups: true, groupsOn: "2 equal", groupsRightOn: "equal groups" },
         { ask: "x = □", options: ["4", "8"], answer: "4", final: true, keepOne: true },
         { say: "b2L5", onlyX: true, glow: { crowns: [1, 0] }, glowOn: "Each crown", count: { coins: [0, 4] }, countOn: "4 units", lit: [{ on: "x = 4", what: "4" }] },
       ],
