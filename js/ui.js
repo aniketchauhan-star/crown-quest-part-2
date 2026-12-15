@@ -439,6 +439,13 @@
       this.busy = false;
       const n = ++this.line;
       this.el.classList.remove("hidden");
+      // A line a character says in its own speech bubble (opts.bar false: Q8's "The secret number is 7.",
+      // review of 2026-12-15, "this dialouge will not come in question template only monkey will say this")
+      // is not shown in the bar: the bar stays unseen (styles.css, .caption.no-bar) but holds the line, so
+      // what waits for its words (when) still comes as the voice says them, and screen readers still hear
+      // it (its live text). The next line, or hide, puts the bar back.
+      const noBar = this.opts.bar === false;
+      this.el.classList.toggle("no-bar", noBar);
       this.layout();
       this.sr.textContent = CQ.speakable(text);
       this.words = wordsOf(text);
@@ -458,11 +465,12 @@
           this.shownAt = CQ.clock.now();
           this.reveal(n);
         });
-      CQ.anim(this.el, [{ transform: "translateY(-12px)", opacity: 0.2 }, { transform: "translateY(0)", opacity: 1 }], {
-        duration: 420,
-        easing: CQ.EASE.out,
-        keep: false,
-      });
+      if (!noBar)
+        CQ.anim(this.el, [{ transform: "translateY(-12px)", opacity: 0.2 }, { transform: "translateY(0)", opacity: 1 }], {
+          duration: 420,
+          easing: CQ.EASE.out,
+          keep: false,
+        });
     },
     // The line on one row in the room the bar has now (limits): at the bar's own size (styles.css,
     // --cap-base) where it fits; a line too long for that a little smaller (--cap-size), just small enough
@@ -741,8 +749,10 @@
       this.busy = false;
       this.mode = "whole";
       this.heard = -1;
-      if (now || this.el.classList.contains("hidden")) {
+      // (a bar left unseen for a speech bubble's line, opts.bar false: hidden at once, nothing to fade)
+      if (now || this.el.classList.contains("hidden") || this.el.classList.contains("no-bar")) {
         this.el.classList.add("hidden");
+        this.el.classList.remove("no-bar");
         return;
       }
       CQ.anim(this.el, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, keep: false }).then(() => {
@@ -793,11 +803,13 @@
   // the page is hidden, or the child is replaying the line (🔊). Teachers can skip ahead with → (or a
   // presenter clicker); notebook pages also have Back. Resolves 'next', or 'back' when Back was pressed.
   //   opts.quiet: a prompt brought back after a hint is shown again but not said again
+  //   opts.bar false: said, but not shown in the question bar (a character says it in its own speech bubble:
+  //   CQ.caption.set)
   CQ.say = async function (id, opts) {
     opts = opts || {};
     // (while the story runs on to a step, CQ.ff: the line is shown, not said, and the story goes straight on)
     if (CQ.ff.on) {
-      CQ.caption.set(opts.text || CQ.T(id, opts.vars), { id, who: opts.who, quiet: true });
+      CQ.caption.set(opts.text || CQ.T(id, opts.vars), { id, who: opts.who, quiet: true, bar: opts.bar });
       if ((opts.advance || "hold") === "none") return null;
       await CQ.run.when(null);
       return "next";
@@ -806,7 +818,7 @@
     // its voice come (asked 2026-11-09: "do not mix the voice")
     if (!opts.quiet && CQ.grumble) await CQ.run.when(CQ.grumble.quiet());
     const text = opts.text || CQ.T(id, opts.vars);
-    CQ.caption.set(text, { id, who: opts.who, quiet: opts.quiet });
+    CQ.caption.set(text, { id, who: opts.who, quiet: opts.quiet, bar: opts.bar });
     const line = CQ.caption.line;
     CQ.track("step_start", { id });
     const speech = opts.quiet

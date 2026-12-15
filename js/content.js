@@ -453,7 +453,9 @@ window.CONTENT = {
    *     (review of 2026-12-15: his words in place of x = 7 over his head), its 7 lit on "is 7"; then the 7
    *     flies from the bubble into the padlock, which clicks open and drops away, and the lid opens in a burst
    *     of light and gold coins: the crown is won, Zippy cheers under his bubble (it stays, as x = 7 did), and
-   *     Next comes
+   *     Next comes. The line is said, but shown only in his bubble, a small one, not in the question bar
+   *     (asked 2026-12-15: "dialouge box small and this dialouge will not come in question template only
+   *     monkey will say this")
    * (The storyboard's monkey wears a vest and a scarf, and its room is a dark dungeon: the game's own Zippy
    * here, in a bright treasure room.)
    * art: the pictures, each with its size in px (w, h): painted (2026-12-08; the prompts are on claude.ai),

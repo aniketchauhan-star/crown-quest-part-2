@@ -1494,6 +1494,14 @@ html.reduced-motion .bar-slot:is(.glow, .looked) .gbar::before {
   outline: 4px solid #ffd84d;
   outline-offset: 4px;
 }
+/* a line a character says in its own speech bubble (js/ui.js, CQ.caption.set with opts.bar false: Q8's
+   "The secret number is 7.", review of 2026-12-15, "this dialouge will not come in question template only
+   monkey will say this"): the bar stays unseen and untouchable, its line still in it for the voice's timing
+   and for screen readers (!important: over the bar's own fades too) */
+.caption.no-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 .cap-text {
   flex: 1;
   min-width: 0;

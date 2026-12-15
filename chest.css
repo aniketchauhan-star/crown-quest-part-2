@@ -258,11 +258,13 @@
 
 /* Zippy's speech bubble (7): "The secret number is 7." in his words over his head (review of 2026-12-15: in
    place of x = 7), the game's bubble (styles.css, .bubble: its tail at its bottom left, down to his head)
-   drawn --s times bigger, its words as big as js/chest.js (placeSay) fits them, on one row. Its 7 is lit as
+   drawn --s times bigger, its words as big as js/chest.js (placeSay) fits them, on one row. Small (asked
+   2026-12-15, "dialouge box small": it was 1.8 times the bubble, its words 84 px, as wide as the room
+   from his head to the torch), and the line only in it, not in the question bar. Its 7 is lit as
    it is said in the warm orange the cream takes (as the = in his thought, p2.css), and back to plain as it
    lands in the padlock. */
 .q8 .q8-say {
-  --s: 1.8;
+  --s: 1.15;
   max-width: none;
   min-height: calc(176px * var(--s));
   padding: calc(22px * var(--s)) calc(40px * var(--s)) calc(46px * var(--s)) calc(46px * var(--s));

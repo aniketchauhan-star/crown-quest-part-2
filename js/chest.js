@@ -64,8 +64,9 @@
     // 7: Zippy's speech bubble, "The secret number is 7." (review of 2026-12-15: his words, in place of x = 7
     // over his head): the tip of its tail (tail) just over his head, the bubble up and to the right of it,
     // over the chest; its words as big as fit (max px at most, min at least) with its right end at right,
-    // clear of the torch
-    say: { tail: { x: 650, y: 650 }, right: 1700, max: 84, min: 44 },
+    // clear of the torch. Small (asked 2026-12-15, "dialouge box small": its words were 84 px, the bubble
+    // as wide as the room to the torch; chest.css, .q8-say --s)
+    say: { tail: { x: 650, y: 650 }, right: 1700, max: 54, min: 40 },
   };
 
   // ------------------------------------------------------------------ the scene
@@ -125,7 +126,7 @@
     K.panelPlan(S.panels, Q.clues.map((c) => [[c.first, "p2-line"], ["□", "p2-line", c.options]]), 870);
     S.rooms = { C: K.room(root, AT.roomAsk) };
     // Zippy's speech bubble (7): the line he says, in the game's bubble (styles.css, .bubble); screen readers
-    // have it from the caption
+    // have it from the caption, whose bar stays unseen for it (CQ.say, bar: false)
     S.say = CQ.el("div", "bubble q8-say", root);
     S.say.setAttribute("aria-hidden", "true");
     S.say.txt = CQ.el("div", "bubble-text", S.say, CQ.rich(T("q8Done")));
@@ -624,7 +625,10 @@
     // "The secret number is 7." (review of 2026-12-15: "instead of x=7 we can write 'The secret number is 7.'
     // in zippy's speech bubble"; until then x = 7 glided up over his head), its 7 lit on "is 7"; then the 7
     // flies from his bubble into the padlock; the padlock clicks open and drops away, and the lid opens in a
-    // burst of light and gold: the crown is won, and Zippy cheers under his bubble
+    // burst of light and gold: the crown is won, and Zippy cheers under his bubble. The line is only in his
+    // bubble, a small one, never in the question bar (asked 2026-12-15: "dialouge box small and this
+    // dialouge will not come in question template only monkey will say this"): it is still said, and the
+    // bubble and its 7 still come with the voice (the bar keeps the line, unseen: CQ.say, bar: false).
     await newStep();
     {
       CQ.caption.hide();
@@ -637,7 +641,7 @@
       await chestIn(S, AT.chest);
       await wait(K.TEMPO.beat);
       const t = T("q8Done");
-      const said = say("q8Done", { advance: "auto", pause: 500 });
+      const said = say("q8Done", { advance: "auto", pause: 500, bar: false }); // (his bubble only)
       await untilSaid(t);
       await sayIn(S);
       await untilSaid(t, on.seven);
