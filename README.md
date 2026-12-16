@@ -162,13 +162,18 @@ crown-quest/
 
 Every word lives in `locales/locales.json` and every number in `js/content.js`, so they can be changed
 without touching the game logic. After editing `locales.json`, run `python3 tools/gen_locales.py`, so
-that the game opened from disk reads the same words. None of Part 2's voice lines is recorded yet. Each
-one is to be recorded in one woman's voice (Aamir's studio, Female Teacher) as
-`assets/vo/en/<key>.mp3`, with its word timings in `js/vo_lines.js`. Until it is, the device's own voice
-reads it: a woman's where the device has one, Indian English first. How the lines are recorded, and the
-tools that make the clips, sounds and timings, are in Part 1's folder: `crown quest/docs/VOICEOVER.md`
-and `crown quest/tools/` (`vo_studio.mjs` drives the studio). Comments in the code that name `docs/` or
-`tools/` mean that folder; a few name tools that are only in this repo's history (`git show da54eb3^:<path>`).
+that the game opened from disk reads the same words. Every voice line is recorded in one woman's voice
+(Aamir's studio, Female Teacher), one clip per line as `assets/vo/en/<key>.mp3`, with its word timings
+in `js/vo_lines.js`. A line said in more than one place has one clip, under the key that says it first;
+the game finds a clip by the line's words. The 107 clips (2026-12-16) were cut from one recording of
+every line read in order: a speech recogniser (Whisper small) found each line's words, each cut is in
+the pause between two lines, and the recording was brought up 1.5 dB to Part 1's loudness (−18.7 LUFS)
+with a limiter. A line whose words change has no clip until it is recorded again; until then the
+device's own voice reads it: a woman's where the device has one, Indian English first. How the lines
+are recorded, and the tools that make the clips, sounds and timings, are in Part 1's folder:
+`crown quest/docs/VOICEOVER.md` and `crown quest/tools/` (`vo_studio.mjs` drives the studio). Comments
+in the code that name `docs/` or `tools/` mean that folder; a few name tools that are only in this
+repo's history (`git show da54eb3^:<path>`).
 
 ## Exceptions
 
