@@ -32,18 +32,11 @@
   color: #fff3c4;
   text-shadow: 0 0.06em 0 #3d0a5c, 0 0 0.12em rgba(61, 10, 92, 0.6);
 }
-/* the finish flag (9): the distance on its wooden sign */
-.q9-flag {
-  transform-origin: 30.7% 100%;
-}
+/* the finish flag (9): where they meet on its wooden sign, the number alone. It stands still, never lit or
+   moved (review of 2026-12-16: "yh static hi rkhdo no animation and km hta do") */
 .q9-flag-sign {
   color: #fff6d8;
   text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 0 0.06em 0 #4a2508;
-  transition: color 0.3s ease-out, text-shadow 0.3s ease-out;
-}
-.q9-flag-sign.said {
-  color: #ffe14d;
-  text-shadow: 0 0 2px #4a2508, 0 0 2px #4a2508, 0 0.06em 0 #4a2508, 0 0 14px rgba(255, 220, 80, 0.95), 0 0 30px rgba(255, 190, 40, 0.8);
 }
 
 /* a runner: four poses on one canvas, one shown at a time (data-pose); running, the two strides in turn, a
@@ -229,9 +222,10 @@ html.reduced-motion .q9-runner[data-pose="run"] :is(.q9-body, .p-run1, .p-run2) 
 }
 
 /* the race's own track (9: js/race.js, S.view, S.world): the wall and lanes over the painted ones, with the
-   lines, the flag, Zippy and the runners on them, sliding left as the camera follows the runners. Its view is
-   the stage, so nothing of it shows past the stage's edges (the blurred bands at a wide screen's sides stay
-   the painted track's). The world moves by transform only. */
+   lines, Zippy and the runners on them, sliding left as the camera follows the runners (the finish flag is
+   not on it: it stands still behind it). Its view is the stage, so nothing of it shows past the stage's
+   edges (the blurred bands at a wide screen's sides stay the painted track's). The world moves by transform
+   only. */
 .q6 > .q9-view {
   left: 0;
   top: 0;
@@ -307,6 +301,6 @@ html.reduced-motion .q9-runner[data-pose="run"] :is(.q9-body, .p-run1, .p-run2) 
   text-shadow: 0 0 12px rgba(255, 200, 60, 0.95), 0 0 28px rgba(255, 180, 40, 0.7);
 }
 
-html.reduced-motion :is(.q9-ico, .q9-val, .q9-flag-sign, .q9-clock-txt) {
+html.reduced-motion :is(.q9-ico, .q9-val, .q9-clock-txt) {
   transition: none;
 }

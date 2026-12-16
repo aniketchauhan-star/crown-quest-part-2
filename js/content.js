@@ -531,15 +531,16 @@ window.CONTENT = {
    *   (8, the storyboard's check of x = 4 for each runner: removed in the review of 2026-12-15, "remove
    *     checking from q4")
    *   9 q9Watch (not on the storyboard: it says what the race shows): the working goes and the track comes
-   *     back; on "race" the start line, the runners at their head starts (1.2 km and 2.4 km from it) and the
-   *     clock (0 hours) come; the race
-   *     is run, the clock counting the hours, each runner at its own speed, to where they meet, the camera
-   *     following them: the track slides by, the start line goes off the left edge and the finish line, its
-   *     flag's sign 3.2 km, comes on from the right (review of 2026-12-15: "yh start line ke pass hi hai 4
-   *     hours mei"). q9Done: the clock's 4 hours lit on "After 4 hours", both runners lit on "both runners";
-   *     they cheer, Zippy pops up on the wall to cheer, the crown is won, and Next comes. (q9Equal, "Both
-   *     runners cover the same distance of 3.2 km!", between them: taken off in that review, "yh wala
-   *     statement ka jrurat ni... next wala shi hai".)
+   *     back, the finish flag with it at the right, 3.2 on its sign; on "race" the start line, the runners at
+   *     their head starts (1.2 km and 2.4 km from it) and the clock (0 hours) come; the race is run, the
+   *     clock counting the hours, each runner at its own speed, to where they meet, the camera following
+   *     them: the track slides by, the start line goes off the left edge and the finish line comes on from
+   *     the right (review of 2026-12-15: "yh start line ke pass hi hai 4 hours mei"), to under the flag,
+   *     which stands still all along, its sign the number alone (review of 2026-12-16, the sign circled: "yh
+   *     static hi rkhdo no animation and km hta do"). q9Done: the clock's 4 hours lit on "After 4 hours",
+   *     both runners lit on "both runners"; they cheer, Zippy pops up on the wall to cheer, the crown is won,
+   *     and Next comes. (q9Equal, "Both runners cover the same distance of 3.2 km!", between them: taken off
+   *     in the review of 2026-12-15, "yh wala statement ka jrurat ni... next wala shi hai".)
    * (The storyboard's monkey wears a scarf and a backpack: the game's own Zippy here.)
    * art: the pictures, each with its size in px (w, h): painted (2026-12-09; the prompts are on claude.ai),
    * cut out and aligned in assets/race/: the track without the banners that hung over its corners (they sat
@@ -566,7 +567,7 @@ window.CONTENT = {
     ],
     x: "4",
     hours: 4, // (the race: the clock counts up to it)
-    meet: "3.2", // km: where they meet, the flag's sign
+    meet: "3.2", // km: where they meet (the flag's sign: the number alone, no km)
     solve: [
       { say: "q9S1", row: "0.5x + 1.2 {{− 0.2x}} = 0.2x + 2.4 {{− 0.2x}}" },
       { ask: "□ + 1.2 = 2.4", options: ["0.3x", "0.7x"], answer: "0.3x" },

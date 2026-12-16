@@ -6,7 +6,9 @@
  * solved together, and the race is run: after 4 hours both are 3.2 km along (x = 4 is not checked: the
  * storyboard's panel 8, removed in the review of 2026-12-15, "remove checking from q4"). The race is followed
  * along the track, the wall and the lanes sliding by, so that after 4 hours the start line is far behind
- * them, off the screen (review of 2026-12-15: "yh start line ke pass hi hai 4 hours mei"). Its screens and
+ * them, off the screen (review of 2026-12-15: "yh start line ke pass hi hai 4 hours mei"), while the finish
+ * flag stands still at the right, 3.2 on its sign (review of 2026-12-16: "yh static hi rkhdo no animation
+ * and km hta do"). Its screens and
  * numbers are in js/content.js (race, with notes on each screen), its words in locales/locales.json (q9…), its
  * place in the story in js/flow.js, its look in race.css.
  * It is built from Q6's pieces (js/carts.js, CQ.wordKit), as Q7 and Q8 are: pictures placed and moved,
@@ -69,7 +71,11 @@
     // 7: the equation and its working, by themselves in the middle of the screen (js/carts.js, SOLVE; as
     // Q8's, review of 2026-12-11: "Remove zippy and equation will be in center")
     clock: { x: 960, y: 230 }, // 9: the clock of the race (its middle)
-    flagH: 420, // 9: the finish flag, on the wall (its top well under Back and Next)
+    // 9: the finish flag, at the right on the grass just behind the wall (its top well under Back and Next).
+    // It stands still all through the race, where the finish line comes to under it (review of 2026-12-16,
+    // its sign circled: "yh static hi rkhdo no animation"): it is not on the race's track, which slides by
+    // in front of it
+    flagH: 420,
     flagDx: 140, // (its pole just past where they meet, not over Runner A's head: the finish line marks the place)
   };
 
@@ -81,10 +87,19 @@
     const S = { root, art: A };
     CQ.el("div", "nb-dim", root); // (the dark behind the solve, under the track: js/carts.js, darkBehind)
     S.bg = K.backdrop(A.track, root);
+    // The finish flag, the place they meet on its sign (the number alone: review of 2026-12-16, "km hta
+    // do"). It stands still on the painted track, where the race ends (AT.race.pan), its foot on the grass
+    // just over the race's track (art.near.y), which is drawn after it: the track slides by in front of it
+    // and the runners and Zippy pass in front of it
+    S.flag = thing(A.flag, "q9-flag", root, null);
+    S.flag.sign = onCloth(S.flag, A.flag.sign, "q9-flag-sign", Q.meet);
+    S.flag.fs = 0.22; // (its number as big as the sign's wood lets it be)
+    const fw = AT.flagH / S.flag.k;
+    K.put(S.flag, { x: meetX(Q) - AT.race.pan + AT.flagDx - fw * A.flag.pole, y: A.near.y - AT.flagH, w: fw });
     // The race's own track (9), over the painted one: the same wall and lanes, mirrored on past the right
-    // edge (art.near), to slide by as the camera follows the runners; the start and finish lines and the
-    // flag stand on it, and Zippy and the runners join it for the race. Its view is the stage: nothing of it
-    // past the stage's edges.
+    // edge (art.near), to slide by as the camera follows the runners; the start and finish lines stand on
+    // it, and Zippy and the runners join it for the race. Its view is the stage: nothing of it past the
+    // stage's edges.
     S.view = CQ.el("div", "q9-view", root);
     S.world = CQ.el("div", "q9-world", S.view);
     S.near = K.pic(A.near, "q9-near", S.world);
@@ -94,12 +109,6 @@
     S.banner.txt = onCloth(S.banner, A.banner.cloth, "q9-banner-txt", T("q9Title"));
     S.banner.fs = 0.1; // (its words a tenth of its width)
     K.put(S.banner, { x: AT.banner.x, y: A.track.wall - AT.banner.w * S.banner.k, w: AT.banner.w });
-    // the finish flag, the place they meet on its sign
-    S.flag = thing(A.flag, "q9-flag", S.world, null);
-    S.flag.sign = onCloth(S.flag, A.flag.sign, "q9-flag-sign", T("q9Km", { n: Q.meet }));
-    S.flag.fs = 0.18;
-    const fw = AT.flagH / S.flag.k;
-    K.put(S.flag, { x: meetX(Q) + AT.flagDx - fw * A.flag.pole, y: A.track.wall - AT.flagH, w: fw });
     // the start and finish lines, across both lanes
     const laneTop = A.track.wall + 164;
     S.start = CQ.pos(CQ.el("div", "q9-line q9-start", S.world), AT.race.x0, laneTop);
@@ -351,8 +360,8 @@
   // from its head start to where they meet), the clock counting the hours as they go; they stop together, at
   // the finish. The camera follows them (AT.race.pan): the track slides left under them at one speed, the
   // start line going off the left edge and Zippy left behind with it (he fades as he goes), the finish line
-  // and its flag coming on from the right. (Reduced motion: they are there at once, the track moved on, the
-  // clock at its last hour.)
+  // coming on from the right to under its flag, which stands still behind the wall all along (AT.flagH).
+  // (Reduced motion: they are there at once, the track moved on, the clock at its last hour.)
   async function race(S, Q) {
     const ms = AT.race.hourMs * Q.hours;
     const X = meetX(Q);
@@ -605,20 +614,21 @@
     // (No check of x = 4 here: the storyboard's panel 8, removed in the review of 2026-12-15, "remove
     // checking from q4". The race shows it.)
 
-    // ---- 9. The race: the working goes, and the track comes back for the race (js/carts.js, sceneBack); as
-    // "Let's watch the race!" begins Zippy pops up on the wall to watch; on "race" the start line, the
-    // runners at their head starts and the clock (0 hours) come; then the race is run, the clock counting the
-    // hours, the camera following the runners (race)
+    // ---- 9. The race: the working goes, and the track comes back for the race (js/carts.js, sceneBack), the
+    // finish flag with it, standing still at the right; as "Let's watch the race!" begins Zippy pops up on
+    // the wall to watch; on "race" the start line, the runners at their head starts and the clock (0 hours)
+    // come; then the race is run, the clock counting the hours, the camera following the runners (race)
     await newStep();
     {
       CQ.caption.hide();
       CQ.lit.off();
       await when(Promise.all(K.cellsOf(W).map((e) => K.fadeOut(e, 450))));
       K.rowsOf(W).forEach((r) => r.remove());
-      await when(K.sceneBack(S, trackBand, 700));
-      // the race's track over the painted one, the same picture (nothing changes yet), its finish line and
-      // flag waiting past the right edge; Zippy and the runners stand on it now, to go along with it
-      [S.near, S.finish, S.flag].forEach((e) => (e.style.opacity = "1"));
+      // (the flag fades in with the track, no more: it never moves)
+      await when(Promise.all([K.sceneBack(S, trackBand, 700), K.fadeIn(S.flag, 700)]));
+      // the race's track over the painted one, the same picture (nothing changes yet), its finish line
+      // waiting past the right edge; Zippy and the runners stand on it now, to go along with it
+      [S.near, S.finish].forEach((e) => (e.style.opacity = "1"));
       S.world.append(S.zippy, ...S.runners);
       const t = T("q9Watch");
       const said = say("q9Watch", { advance: "auto", pause: 400 });
@@ -643,8 +653,8 @@
     }
 
     // (No "Both runners cover the same distance of 3.2 km!" after the race: review of 2026-12-15, "yh wala
-    // statement ka jrurat ni... next wala shi hai". The finish line and its flag, 3.2 km on its sign, came on
-    // with the track as they ran.)
+    // statement ka jrurat ni... next wala shi hai". The finish line came on with the track as they ran, to
+    // under the flag, 3.2 on its sign, that stood there all along.)
 
     // ---- 9. The conclusion: the clock's 4 hours lit on "After 4 hours"; both runners lit on "both runners";
     // the crown is won: the runners cheer, Zippy pops up on the wall again to cheer (left behind at the start,
