@@ -293,9 +293,10 @@ window.CONTENT = {
    *     in blue, struck out once the next row has them; ask: a row with its blank, □, a Choose box (options,
    *     answer); final: x found, its confetti). One thing is done to both sides at a time, each its own
    *     line and row: the x term first, then the number (review of 2026-12-11: "Do not subtract 2 things at
-   *     once… This will happen for every case"). The working is one size all the way, 112 px in Q6 to Q9
-   *     (2026-12-15: "font size is small in let's do it together"); the equation stays at its top, and when
-   *     the room is full the oldest steps under it slide up and fade (js/carts.js, workSize, makeRoom). q6S1, q6S1b and
+   *     once… This will happen for every case"). The working is one size all the way, as big as all of
+   *     its rows fit the screen, every step in view to the last (review of 2026-12-16: "jab neeche steps
+   *     aare toh upar se hat rhe hai"; from 2026-12-15 it was 112 px, its oldest steps sliding up and
+   *     fading as the room filled), the equation at its top (js/carts.js, workSize, toTop). q6S1, q6S1b and
    *     q6S2 are not on the storyboard: they say what each step does)
    *  10 q6Done: the castle comes back, and the carts, each with its charge for 2 boxes (check, = value
    *     coins), written one after the other on "Both carts"; the 2s lit on "2 boxes"; the crown is won, and

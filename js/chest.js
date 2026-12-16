@@ -612,7 +612,7 @@
       CQ.lit.off();
       await when(Promise.all([...S.cards, S.tag].map((e) => K.fadeOut(e, 550))));
       await when(K.sceneAside(S, roomBand, 700)); // (gone already, unless a jump came here)
-      W.fixed = K.workSize(W, Q.solve, K.SOLVE); // (112 px; its oldest steps make way as the room fills: js/carts.js)
+      W.fixed = K.workSize(W, Q.solve, K.SOLVE); // (all ten rows in view to the last: js/carts.js)
       await K.moveRoom(W, K.SOLVE);
       await wait(K.TEMPO.beat);
       await say("q8Solve", { advance: "auto", pause: 300 });

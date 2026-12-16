@@ -905,8 +905,8 @@ html.reduced-motion .q6-ember {
 .q6-room.q6-list {
   align-items: flex-start;
 }
-/* (a working solved together, once its oldest steps have begun to make way: at the top of its room, so
-   the equation stays put as rows go: js/carts.js, dropRows) */
+/* (a working solved together: at the top of its room from its first step, so the equation stays put as
+   each row is written under the ones before: js/carts.js, toTop) */
 .q6-room.p2-top {
   align-items: flex-start;
 }
@@ -915,9 +915,9 @@ html.reduced-motion .q6-ember {
   pointer-events: auto;
 }
 /* Its rows close together, and its fractions bigger (asked 2026-12-12: "utilize the negative space…
-   equation big"; 2026-12-15, the working solved together at 112 px: "font size is small in let's do it
-   together"): the less room each row takes between its lines, the more steps of a working stand under its
-   equation at once (js/carts.js, rollFor); a fraction's numbers a little bigger than Part 1's 0.7em, so
+   equation big"; 2026-12-15: "font size is small in let's do it together"): the less room each row takes
+   between its lines, the bigger a working can be drawn with every step of it in view (js/carts.js,
+   workSize; review of 2026-12-16); a fraction's numbers a little bigger than Part 1's 0.7em, so
    Q8's x − 1 over 3 reads at a glance. A Choose box (1.15em and its border) still stands clear of the row
    over it, and a blank's slot is measured as tall as the box that takes its place. */
 .q6-room:not(.q6-list) .pr-work {
