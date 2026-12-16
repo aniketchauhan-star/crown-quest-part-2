@@ -532,13 +532,14 @@ window.CONTENT = {
    *   (8, the storyboard's check of x = 4 for each runner: removed in the review of 2026-12-15, "remove
    *     checking from q4")
    *   9 q9Watch (not on the storyboard: it says what the race shows): the working goes and the track comes
-   *     back, the finish flag with it at the right, 3.2 on its sign; on "race" the start line, the runners at
+   *     back, the finish flag with it at the right; on "race" the start line, the runners at
    *     their head starts (1.2 km and 2.4 km from it) and the clock (0 hours) come; the race is run, the
    *     clock counting the hours, each runner at its own speed, to where they meet, the camera following
    *     them: the track slides by, the start line goes off the left edge and the finish line comes on from
    *     the right (review of 2026-12-15: "yh start line ke pass hi hai 4 hours mei"), to under the flag,
-   *     which stands still all along, its sign the number alone (review of 2026-12-16, the sign circled: "yh
-   *     static hi rkhdo no animation and km hta do"). q9Done: the clock's 4 hours lit on "After 4 hours",
+   *     which stands still all along (review of 2026-12-16: "yh static hi rkhdo no animation"), a plain
+   *     flag with no sign on its pole (the same review, the sign circled: "remove this"). q9Done: the
+   *     clock's 4 hours lit on "After 4 hours",
    *     both runners lit on "both runners"; they cheer, Zippy pops up on the wall to cheer, the crown is won,
    *     and Next comes. (q9Equal, "Both runners cover the same distance of 3.2 km!", between them: taken off
    *     in the review of 2026-12-15, "yh wala statement ka jrurat ni... next wala shi hai".)
@@ -568,7 +569,7 @@ window.CONTENT = {
     ],
     x: "4",
     hours: 4, // (the race: the clock counts up to it)
-    meet: "3.2", // km: where they meet (the flag's sign: the number alone, no km)
+    meet: "3.2", // km: where they meet (the finish line, under the flag)
     solve: [
       { say: "q9S1", row: "0.5x + 1.2 {{− 0.2x}} = 0.2x + 2.4 {{− 0.2x}}" },
       { ask: "□ + 1.2 = 2.4", options: ["0.3x", "0.7x"], answer: "0.3x" },
@@ -586,7 +587,7 @@ window.CONTENT = {
       track: { src: "assets/race/track.webp", w: 1920, h: 1080, wall: 622, lanes: [878, 1034] },
       near: { src: "assets/race/track-near.webp", w: 2560, h: 474, y: 606 },
       banner: { src: "assets/race/banner.webp", w: 1102, h: 699, cloth: [0.086, 0.333, 0.913, 0.568] }, // (its cloth: x, y, x, y shares)
-      flag: { src: "assets/race/flag.webp", w: 505, h: 903, sign: [0.071, 0.398, 0.927, 0.544], pole: 0.307 }, // (its sign; its pole's middle)
+      flag: { src: "assets/race/flag.webp", w: 505, h: 903, pole: 0.307 }, // (its pole's middle; its sign painted out, 2026-12-16)
       runnerAReady: { src: "assets/race/runner-a-ready.webp", w: 391, h: 581, feet: 574 },
       runnerARun1: { src: "assets/race/runner-a-run1.webp", w: 391, h: 581, feet: 574 },
       runnerARun2: { src: "assets/race/runner-a-run2.webp", w: 391, h: 581, feet: 574 },

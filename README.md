@@ -59,7 +59,7 @@ into an equation and solved.
 - **The castle race.** Runner A starts 1.2 km ahead and runs 0.5 km an hour; Runner B starts 2.4 km
   ahead and runs 0.2 km an hour. The child picks the equation 0.5x + 1.2 = 0.2x + 2.4, solves it a
   row at a time, and the race is run, a clock counting the hours and the track sliding by, until both
-  reach the finish line together, under the flag that stands still at the right with 3.2 on its sign
+  reach the finish line together, under the finish flag that stands still at the right
 - **Help when it is needed.** A wrong first answer is worked through together, a row at a time,
   one operation on both sides per step (the x term first, then the number), the whole working in view
   at one size; a wrong equation is built in a small calculation panel under each card, an instruction

@@ -7,8 +7,8 @@
  * storyboard's panel 8, removed in the review of 2026-12-15, "remove checking from q4"). The race is followed
  * along the track, the wall and the lanes sliding by, so that after 4 hours the start line is far behind
  * them, off the screen (review of 2026-12-15: "yh start line ke pass hi hai 4 hours mei"), while the finish
- * flag stands still at the right, 3.2 on its sign (review of 2026-12-16: "yh static hi rkhdo no animation
- * and km hta do"). Its screens and
+ * flag stands still at the right (review of 2026-12-16: "yh static hi rkhdo no animation"), with no sign
+ * on its pole (the same day, the sign circled: "remove this"). Its screens and
  * numbers are in js/content.js (race, with notes on each screen), its words in locales/locales.json (q9…), its
  * place in the story in js/flow.js, its look in race.css.
  * It is built from Q6's pieces (js/carts.js, CQ.wordKit), as Q7 and Q8 are: pictures placed and moved,
@@ -87,13 +87,11 @@
     const S = { root, art: A };
     CQ.el("div", "nb-dim", root); // (the dark behind the solve, under the track: js/carts.js, darkBehind)
     S.bg = K.backdrop(A.track, root);
-    // The finish flag, the place they meet on its sign (the number alone: review of 2026-12-16, "km hta
-    // do"). It stands still on the painted track, where the race ends (AT.race.pan), its foot on the grass
-    // just over the race's track (art.near.y), which is drawn after it: the track slides by in front of it
-    // and the runners and Zippy pass in front of it
+    // The finish flag, a plain flag on its pole: no sign, no number (review of 2026-12-16, its sign
+    // circled: "remove this"; the sign painted out of the picture). It stands still on the painted track,
+    // where the race ends (AT.race.pan), its foot on the grass just over the race's track (art.near.y),
+    // which is drawn after it: the track slides by in front of it and the runners and Zippy pass in front of it
     S.flag = thing(A.flag, "q9-flag", root, null);
-    S.flag.sign = onCloth(S.flag, A.flag.sign, "q9-flag-sign", Q.meet);
-    S.flag.fs = 0.22; // (its number as big as the sign's wood lets it be)
     const fw = AT.flagH / S.flag.k;
     K.put(S.flag, { x: meetX(Q) - AT.race.pan + AT.flagDx - fw * A.flag.pole, y: A.near.y - AT.flagH, w: fw });
     // The race's own track (9), over the painted one: the same wall and lanes, mirrored on past the right
@@ -654,7 +652,7 @@
 
     // (No "Both runners cover the same distance of 3.2 km!" after the race: review of 2026-12-15, "yh wala
     // statement ka jrurat ni... next wala shi hai". The finish line came on with the track as they ran, to
-    // under the flag, 3.2 on its sign, that stood there all along.)
+    // under the flag that stood there all along.)
 
     // ---- 9. The conclusion: the clock's 4 hours lit on "After 4 hours"; both runners lit on "both runners";
     // the crown is won: the runners cheer, Zippy pops up on the wall again to cheer (left behind at the start,
